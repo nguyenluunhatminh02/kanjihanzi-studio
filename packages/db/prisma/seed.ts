@@ -245,118 +245,416 @@ function chunkArray<T>(arr: T[], size: number): T[][] {
   return result;
 }
 
-function buildJaCurriculum(): Map<string, SeedLessonUnit[]> {
-  const allJa = jaSeedCharacters.map((c) => c.glyph);
-  const levelGlyphs: Record<string, string[]> = {
-    N5: allJa.slice(0, 10),
-    N4: allJa.slice(10, 18),
-    N3: allJa.slice(18, 26),
-    N2: allJa.slice(26, 33),
-    N1: allJa.slice(33, 40),
-  };
+// --- Curriculum designs --------------------------------------------------
+// Source-of-truth track designs (units -> lessons -> glyphs). Converted into
+// the level-keyed SeedLessonUnit map below; `minutes` documents the intended
+// lesson length from the design.
 
-  const unitDefs: Record<string, SeedLessonUnit[]> = {
-    N5: [
-      {
-        title: 'Unit 01 - Numbers',
-        lessonTitles: [
-          'Lesson 01 - Numbers 1-5',
-          'Lesson 02 - Numbers 6-10',
-          'Lesson 03 - Large Numbers',
-        ],
-        characters: levelGlyphs.N5,
-      },
-    ],
-    N4: [
-      {
-        title: 'Unit 02 - Time & Calendar',
-        lessonTitles: ['Lesson 04 - Time', 'Lesson 05 - Calendar'],
-        characters: levelGlyphs.N4,
-      },
-    ],
-    N3: [
-      {
-        title: 'Unit 03 - Nature & Elements',
-        lessonTitles: ['Lesson 06 - Nature', 'Lesson 07 - Elements'],
-        characters: levelGlyphs.N3,
-      },
-    ],
-    N2: [
-      {
-        title: 'Unit 04 - People & Society',
-        lessonTitles: ['Lesson 08 - People', 'Lesson 09 - Society'],
-        characters: levelGlyphs.N2,
-      },
-    ],
-    N1: [
-      {
-        title: 'Unit 05 - Abstract Concepts',
-        lessonTitles: ['Lesson 10 - Abstract Vocabulary'],
-        characters: levelGlyphs.N1,
-      },
-    ],
-  };
-
-  return new Map(Object.entries(unitDefs));
+interface CurriculumDesignLesson {
+  title: string;
+  glyphs: string[];
+  minutes: number;
 }
 
+interface CurriculumDesignUnit {
+  title: string;
+  lessons: CurriculumDesignLesson[];
+}
+
+interface CurriculumDesign {
+  track: string;
+  units: CurriculumDesignUnit[];
+}
+
+const JA_CURRICULUM_DESIGN: CurriculumDesign = {
+  track: 'ja-jlpt',
+  units: [
+    {
+      title: 'Unit 01 - Numbers',
+      lessons: [
+        {
+          title: 'Lesson 01 - Numbers 1-5',
+          glyphs: ['一', '二', '三', '四', '五'],
+          minutes: 15,
+        },
+        {
+          title: 'Lesson 02 - Numbers 7-10 & Large Numbers',
+          glyphs: ['七', '八', '九', '十', '百', '千', '万', '円'],
+          minutes: 22,
+        },
+      ],
+    },
+    {
+      title: 'Unit 02 - Time & Calendar',
+      lessons: [
+        {
+          title: 'Lesson 03 - Time & Clock',
+          glyphs: ['年', '月', '日', '時', '午', '今'],
+          minutes: 18,
+        },
+        {
+          title: 'Lesson 04 - Duration & Order',
+          glyphs: ['分', '前', '後', '先', '毎', '朝'],
+          minutes: 18,
+        },
+        {
+          title: 'Lesson 05 - Seasons & Night',
+          glyphs: ['春', '夏', '秋', '冬', '夜'],
+          minutes: 15,
+        },
+      ],
+    },
+    {
+      title: 'Unit 03 - Body & Senses',
+      lessons: [
+        {
+          title: 'Lesson 06 - Body Parts & Strength',
+          glyphs: ['口', '目', '耳', '手', '足', '立', '力'],
+          minutes: 20,
+        },
+      ],
+    },
+    {
+      title: 'Unit 04 - People & Family',
+      lessons: [
+        {
+          title: 'Lesson 07 - People & Family',
+          glyphs: ['人', '男', '女', '子', '生'],
+          minutes: 15,
+        },
+      ],
+    },
+    {
+      title: 'Unit 05 - Nature & Elements',
+      lessons: [
+        {
+          title: 'Lesson 08 - Landscape & Trees',
+          glyphs: ['山', '川', '林', '森', '土', '木'],
+          minutes: 18,
+        },
+        {
+          title: 'Lesson 09 - Water, Fire & Sky',
+          glyphs: ['水', '火', '金', '田', '空', '気'],
+          minutes: 18,
+        },
+        {
+          title: 'Lesson 10 - Weather & Sea',
+          glyphs: ['天', '風', '雨', '雪', '花', '海'],
+          minutes: 18,
+        },
+      ],
+    },
+    {
+      title: 'Unit 06 - Places & Directions',
+      lessons: [
+        {
+          title: 'Lesson 11 - Position & Directions',
+          glyphs: ['上', '下', '中', '左', '右', '東', '西'],
+          minutes: 20,
+        },
+        {
+          title: 'Lesson 12 - Compass & Towns',
+          glyphs: ['南', '北', '駅', '町', '村', '市', '県'],
+          minutes: 20,
+        },
+        {
+          title: 'Lesson 13 - Country & Boundaries',
+          glyphs: ['国', '外', '内', '間', '門'],
+          minutes: 15,
+        },
+      ],
+    },
+    {
+      title: 'Unit 07 - Learning & Thinking',
+      lessons: [
+        {
+          title: 'Lesson 14 - School & Reading',
+          glyphs: ['学', '校', '書', '本', '読'],
+          minutes: 15,
+        },
+        {
+          title: 'Lesson 15 - Communication',
+          glyphs: ['話', '聞', '問', '教', '名'],
+          minutes: 15,
+        },
+        {
+          title: 'Lesson 16 - Speech & Thought',
+          glyphs: ['言', '知', '思', '考', '何'],
+          minutes: 15,
+        },
+      ],
+    },
+    {
+      title: 'Unit 08 - Actions & Movement',
+      lessons: [
+        {
+          title: 'Lesson 17 - Seeing & Moving',
+          glyphs: ['見', '行', '来', '出', '歩'],
+          minutes: 15,
+        },
+        {
+          title: 'Lesson 18 - Daily Actions',
+          glyphs: ['休', '食', '買', '売', '始'],
+          minutes: 15,
+        },
+      ],
+    },
+    {
+      title: 'Unit 09 - Descriptions & Adjectives',
+      lessons: [
+        {
+          title: 'Lesson 19 - Size & Distance',
+          glyphs: ['大', '小', '高', '安', '多', '少', '近', '遠'],
+          minutes: 22,
+        },
+        {
+          title: 'Lesson 20 - Age & Color',
+          glyphs: ['新', '古', '長', '白', '黒', '青', '赤'],
+          minutes: 20,
+        },
+      ],
+    },
+    {
+      title: 'Unit 10 - Modern Life',
+      lessons: [
+        {
+          title: 'Lesson 21 - Transport & Signals',
+          glyphs: ['車', '電', '音', '番', '通'],
+          minutes: 15,
+        },
+      ],
+    },
+  ],
+};
+
+// Design unit indexes per JA level (units stay in design order: N5 -> N1).
+const JA_LEVEL_UNIT_INDEXES: Record<string, number[]> = {
+  N5: [0, 1],
+  N4: [2, 3],
+  N3: [4, 5],
+  N2: [6, 7],
+  N1: [8, 9],
+};
+
+/**
+ * Flatten a track design into the level-keyed SeedLessonUnit record. Each
+ * design lesson becomes one SeedLessonUnit entry (its unit title + a single
+ * lesson title + that lesson's glyphs) so seedLessonsForLevel's chunking
+ * reproduces the design's per-lesson glyph lists exactly.
+ */
+function designToUnitDefs(
+  design: CurriculumDesign,
+  levelUnitIndexes: Record<string, number[]>,
+): Record<string, SeedLessonUnit[]> {
+  const unitDefs: Record<string, SeedLessonUnit[]> = {};
+  for (const [levelCode, indexes] of Object.entries(levelUnitIndexes)) {
+    unitDefs[levelCode] = indexes.flatMap((unitIndex) => {
+      const unit = design.units[unitIndex];
+      if (!unit) {
+        throw new Error(`${design.track}: missing design unit at index ${unitIndex}`);
+      }
+      return unit.lessons.map((lesson) => ({
+        title: unit.title,
+        lessonTitles: [lesson.title],
+        characters: [...lesson.glyphs],
+      }));
+    });
+  }
+  return unitDefs;
+}
+
+function buildJaCurriculum(): Map<string, SeedLessonUnit[]> {
+  return new Map(Object.entries(designToUnitDefs(JA_CURRICULUM_DESIGN, JA_LEVEL_UNIT_INDEXES)));
+}
+
+const ZH_CURRICULUM_DESIGN: CurriculumDesign = {
+  track: 'zh-general',
+  units: [
+    {
+      title: 'Unit 01 - Numbers & Counting',
+      lessons: [
+        {
+          title: 'Lesson 01 - Numbers 1-7',
+          glyphs: ['一', '二', '三', '四', '五', '六', '七'],
+          minutes: 14,
+        },
+        {
+          title: 'Lesson 02 - Numbers 8-10 & Large Numbers',
+          glyphs: ['八', '九', '十', '百', '千', '万', '个'],
+          minutes: 14,
+        },
+      ],
+    },
+    {
+      title: 'Unit 02 - Pronouns & Question Words',
+      lessons: [
+        {
+          title: 'Lesson 03 - I, You, They & This',
+          glyphs: ['我', '你', '他', '她', '们', '这'],
+          minutes: 12,
+        },
+        {
+          title: 'Lesson 04 - That, Which & Questions',
+          glyphs: ['那', '哪', '谁', '什', '么', '几'],
+          minutes: 12,
+        },
+      ],
+    },
+    {
+      title: 'Unit 03 - Core Grammar Words',
+      lessons: [
+        {
+          title: 'Lesson 05 - Essential Function Words',
+          glyphs: ['的', '了', '也', '就', '都', '和'],
+          minutes: 12,
+        },
+        {
+          title: 'Lesson 06 - Degree, Existence & Copula',
+          glyphs: ['很', '不', '在', '有', '是'],
+          minutes: 10,
+        },
+      ],
+    },
+    {
+      title: 'Unit 04 - Essential Verbs',
+      lessons: [
+        {
+          title: 'Lesson 07 - Can, Go, Come & Want',
+          glyphs: ['会', '到', '去', '来', '要'],
+          minutes: 10,
+        },
+        {
+          title: 'Lesson 08 - Say, See, Think & Know',
+          glyphs: ['说', '看', '想', '知', '道'],
+          minutes: 10,
+        },
+      ],
+    },
+    {
+      title: 'Unit 05 - Family & People',
+      lessons: [
+        {
+          title: 'Lesson 09 - Family & Love',
+          glyphs: ['人', '妈', '爸', '家', '孩', '名', '爱'],
+          minutes: 14,
+        },
+      ],
+    },
+    {
+      title: 'Unit 06 - Body & Health',
+      lessons: [
+        {
+          title: 'Lesson 10 - Body Parts',
+          glyphs: ['口', '手', '头', '目', '心', '体'],
+          minutes: 12,
+        },
+      ],
+    },
+    {
+      title: 'Unit 07 - Nature & Elements',
+      lessons: [
+        {
+          title: 'Lesson 11 - Earth & Elements',
+          glyphs: ['山', '水', '火', '木', '土', '田', '石'],
+          minutes: 14,
+        },
+        {
+          title: 'Lesson 12 - Sky & Weather',
+          glyphs: ['金', '天', '风', '云', '雪', '花'],
+          minutes: 12,
+        },
+      ],
+    },
+    {
+      title: 'Unit 08 - Time & Calendar',
+      lessons: [
+        {
+          title: 'Lesson 13 - Time & Calendar',
+          glyphs: ['年', '月', '日', '时', '今', '明', '间'],
+          minutes: 14,
+        },
+      ],
+    },
+    {
+      title: 'Unit 09 - Position & Directions',
+      lessons: [
+        {
+          title: 'Lesson 14 - Position & Left/Right',
+          glyphs: ['上', '下', '里', '外', '前', '后'],
+          minutes: 12,
+        },
+        {
+          title: 'Lesson 15 - Cardinal Directions',
+          glyphs: ['左', '右', '东', '西', '南', '北'],
+          minutes: 12,
+        },
+      ],
+    },
+    {
+      title: 'Unit 10 - Places, Home & Transport',
+      lessons: [
+        {
+          title: 'Lesson 16 - Places & Buildings',
+          glyphs: ['地', '门', '窗', '房', '中', '国', '车'],
+          minutes: 14,
+        },
+      ],
+    },
+    {
+      title: 'Unit 11 - Everyday Actions',
+      lessons: [
+        {
+          title: 'Lesson 17 - Study & Everyday Needs',
+          glyphs: ['听', '读', '写', '吃', '喝'],
+          minutes: 10,
+        },
+        {
+          title: 'Lesson 18 - Movement Verbs',
+          glyphs: ['走', '跑', '坐', '站', '做'],
+          minutes: 10,
+        },
+      ],
+    },
+    {
+      title: 'Unit 12 - Descriptions & Qualities',
+      lessons: [
+        {
+          title: 'Lesson 19 - Size, Quantity & Quality',
+          glyphs: ['大', '小', '好', '多', '少', '高'],
+          minutes: 12,
+        },
+        {
+          title: 'Lesson 20 - Length, Newness & Colors',
+          glyphs: ['长', '新', '红', '白', '黑'],
+          minutes: 10,
+        },
+      ],
+    },
+    {
+      title: 'Unit 13 - Learning & Writing',
+      lessons: [
+        {
+          title: 'Lesson 21 - Learning & Writing Materials',
+          glyphs: ['学', '书', '字', '纸', '本'],
+          minutes: 10,
+        },
+      ],
+    },
+  ],
+};
+
+// Design unit indexes per ZH level (units stay in design order: Beginner -> Advanced).
+const ZH_LEVEL_UNIT_INDEXES: Record<string, number[]> = {
+  BEGINNER: [0, 1, 2],
+  ELEMENTARY: [3, 4],
+  PRE_INTERMEDIATE: [5, 6],
+  INTERMEDIATE: [7, 8],
+  UPPER_INTERMEDIATE: [9, 10],
+  ADVANCED: [11, 12],
+};
+
 function buildZhCurriculum(): Map<string, SeedLessonUnit[]> {
-  const allZh = zhSeedCharacters.map((c) => c.glyph);
-  const levelGlyphs: Record<string, string[]> = {
-    BEGINNER: allZh.slice(0, 10),
-    ELEMENTARY: allZh.slice(10, 18),
-    PRE_INTERMEDIATE: allZh.slice(18, 26),
-    INTERMEDIATE: allZh.slice(26, 33),
-    UPPER_INTERMEDIATE: allZh.slice(33, 38),
-    ADVANCED: allZh.slice(38, 40),
-  };
-
-  const unitDefs: Record<string, SeedLessonUnit[]> = {
-    BEGINNER: [
-      {
-        title: 'Unit 01 - Basic Characters',
-        lessonTitles: ['Lesson 01 - Foundational', 'Lesson 02 - Everyday Words'],
-        characters: levelGlyphs.BEGINNER,
-      },
-    ],
-    ELEMENTARY: [
-      {
-        title: 'Unit 02 - Time & Nature',
-        lessonTitles: ['Lesson 03 - Time', 'Lesson 04 - Nature'],
-        characters: levelGlyphs.ELEMENTARY,
-      },
-    ],
-    PRE_INTERMEDIATE: [
-      {
-        title: 'Unit 03 - Actions & Descriptions',
-        lessonTitles: ['Lesson 05 - Actions', 'Lesson 06 - Descriptions'],
-        characters: levelGlyphs.PRE_INTERMEDIATE,
-      },
-    ],
-    INTERMEDIATE: [
-      {
-        title: 'Unit 04 - Daily Life',
-        lessonTitles: ['Lesson 07 - Daily Life', 'Lesson 08 - Common Verbs'],
-        characters: levelGlyphs.INTERMEDIATE,
-      },
-    ],
-    UPPER_INTERMEDIATE: [
-      {
-        title: 'Unit 05 - Elements',
-        lessonTitles: ['Lesson 09 - Elements & Materials'],
-        characters: levelGlyphs.UPPER_INTERMEDIATE,
-      },
-    ],
-    ADVANCED: [
-      {
-        title: 'Unit 06 - Advanced',
-        lessonTitles: ['Lesson 10 - Advanced Vocabulary'],
-        characters: levelGlyphs.ADVANCED,
-      },
-    ],
-  };
-
-  return new Map(Object.entries(unitDefs));
+  return new Map(Object.entries(designToUnitDefs(ZH_CURRICULUM_DESIGN, ZH_LEVEL_UNIT_INDEXES)));
 }
 
 // ---------------------------------------------------------------------------
@@ -473,7 +771,7 @@ export async function seed(client: PrismaClient = prisma): Promise<void> {
         sortOrder: r.sortOrder,
       })),
       meanings: ch.meanings.map((m, i) => ({ meaning: m, language: 'en', sortOrder: i })),
-      vocabulary: SEED_VOCABULARY[ch.glyph] ?? [],
+      vocabulary: ch.vocabulary?.length ? ch.vocabulary : (SEED_VOCABULARY[ch.glyph] ?? []),
     });
     jaCharMap.set(ch.glyph, char.id);
   }
@@ -494,7 +792,7 @@ export async function seed(client: PrismaClient = prisma): Promise<void> {
         sortOrder: r.sortOrder,
       })),
       meanings: ch.meanings.map((m, i) => ({ meaning: m, language: 'en', sortOrder: i })),
-      vocabulary: SEED_VOCABULARY[ch.glyph] ?? [],
+      vocabulary: ch.vocabulary?.length ? ch.vocabulary : (SEED_VOCABULARY[ch.glyph] ?? []),
     });
     zhCharMap.set(ch.glyph, char.id);
   }
