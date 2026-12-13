@@ -99,9 +99,7 @@ export function DatasetSourcesList() {
         )}
 
         {!isLoading && !isError && sources?.length === 0 && (
-          <p className="text-sm text-muted-foreground">
-            No dataset sources registered yet.
-          </p>
+          <p className="text-sm text-muted-foreground">No dataset sources registered yet.</p>
         )}
 
         {!isLoading && !isError && sources && sources.length > 0 && (
@@ -150,7 +148,11 @@ export function DatasetSourcesList() {
 
               <div>
                 <Label htmlFor="licenseName">License Name</Label>
-                <Input id="licenseName" placeholder="e.g., CC-BY-4.0" {...register('licenseName')} />
+                <Input
+                  id="licenseName"
+                  placeholder="e.g., CC-BY-4.0"
+                  {...register('licenseName')}
+                />
                 {errors.licenseName && (
                   <p className="mt-1 text-xs text-destructive">{errors.licenseName.message}</p>
                 )}
@@ -213,9 +215,7 @@ function SourceItem({ source }: { source: DatasetSourceSummary }) {
             </span>
           </div>
           {source.copyrightNotice && (
-            <p className="pt-2 text-xs text-muted-foreground">
-              {source.copyrightNotice}
-            </p>
+            <p className="pt-2 text-xs text-muted-foreground">{source.copyrightNotice}</p>
           )}
         </div>
         <div className="text-right text-xs text-muted-foreground">

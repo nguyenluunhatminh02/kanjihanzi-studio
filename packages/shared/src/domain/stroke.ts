@@ -2,7 +2,7 @@
  * Canvas input, normalization and reference stroke data (PRD sections 16.4–16.8).
  */
 
-import type { ScriptVariant, StrokeQualityStatus } from "./types";
+import type { ScriptVariant, StrokeQualityStatus } from './types';
 
 /** Normalized canvas point in the 0..1 coordinate space (PRD section 16.5). */
 export interface NormalizedPoint {
@@ -63,14 +63,14 @@ export interface CharacterStrokeData {
 
 /** Stroke-level evaluation error codes (PRD section 17.10). */
 export type StrokeErrorCode =
-  | "WRONG_ORDER"
-  | "WRONG_DIRECTION"
-  | "START_POINT_MISMATCH"
-  | "END_POINT_MISMATCH"
-  | "SHAPE_MISMATCH"
-  | "STROKE_TOO_SHORT"
-  | "STROKE_TOO_LONG"
-  | "INSUFFICIENT_COVERAGE";
+  | 'WRONG_ORDER'
+  | 'WRONG_DIRECTION'
+  | 'START_POINT_MISMATCH'
+  | 'END_POINT_MISMATCH'
+  | 'SHAPE_MISMATCH'
+  | 'STROKE_TOO_SHORT'
+  | 'STROKE_TOO_LONG'
+  | 'INSUFFICIENT_COVERAGE';
 
 /** Numeric diagnostics produced by the evaluator (PRD section 17.10). */
 export interface StrokeEvaluationMetrics {

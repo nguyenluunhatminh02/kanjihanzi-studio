@@ -7,22 +7,22 @@
  * Element.prototype so DOM-based canvas tests can run in jsdom.
  */
 
-if (typeof Element !== "undefined") {
+if (typeof Element !== 'undefined') {
   const elementProto = Element.prototype as unknown as Record<string, unknown>;
 
-  if (typeof elementProto.setPointerCapture !== "function") {
+  if (typeof elementProto.setPointerCapture !== 'function') {
     elementProto.setPointerCapture = function setPointerCapture() {
       // No-op: jsdom has no real pointer capture.
     };
   }
 
-  if (typeof elementProto.releasePointerCapture !== "function") {
+  if (typeof elementProto.releasePointerCapture !== 'function') {
     elementProto.releasePointerCapture = function releasePointerCapture() {
       // No-op.
     };
   }
 
-  if (typeof elementProto.hasPointerCapture !== "function") {
+  if (typeof elementProto.hasPointerCapture !== 'function') {
     elementProto.hasPointerCapture = function hasPointerCapture() {
       return false;
     };
@@ -30,7 +30,7 @@ if (typeof Element !== "undefined") {
 }
 
 // jsdom ships PointerEvent since v25; older versions need a MouseEvent-based shim.
-if (typeof PointerEvent === "undefined" && typeof MouseEvent !== "undefined") {
+if (typeof PointerEvent === 'undefined' && typeof MouseEvent !== 'undefined') {
   class PointerEventPolyfill extends MouseEvent {
     readonly pointerId: number;
     readonly pressure: number;

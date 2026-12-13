@@ -9,13 +9,7 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiBearerAuth,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 import type {
   ReviewDueItem,
   CompleteReviewRequest,
@@ -104,9 +98,7 @@ export class ReviewController {
   @Get('stats')
   @ApiOperation({ summary: 'Get review statistics' })
   @ApiResponse({ status: 200, description: 'Review statistics' })
-  async getReviewStats(
-    @Req() req: { user: { id: string } },
-  ): Promise<{ data: ReviewStats }> {
+  async getReviewStats(@Req() req: { user: { id: string } }): Promise<{ data: ReviewStats }> {
     const stats = await this.reviewService.getReviewStats(req.user.id);
     return { data: stats };
   }

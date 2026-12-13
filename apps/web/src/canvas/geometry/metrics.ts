@@ -3,7 +3,7 @@
  * (PRD sections 17.5-17.6 evaluation pipeline helpers).
  */
 
-import type { BoundingBox, NormalizedPoint } from "./types";
+import type { BoundingBox, NormalizedPoint } from './types';
 
 /**
  * Euclidean distance between two points.
@@ -30,9 +30,7 @@ export function pathLength(points: readonly NormalizedPoint[]): number {
  * Axis-aligned bounding box of a point set.
  * Returns null for an empty input; a single point yields a zero-size box.
  */
-export function boundingBox(
-  points: readonly NormalizedPoint[],
-): BoundingBox | null {
+export function boundingBox(points: readonly NormalizedPoint[]): BoundingBox | null {
   if (points.length === 0) return null;
 
   let minX = Number.POSITIVE_INFINITY;

@@ -1,9 +1,4 @@
-import {
-  Injectable,
-  Logger,
-  NotFoundException,
-  ConflictException,
-} from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, ConflictException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import type {
   AdminCharacterResponse,
@@ -90,25 +85,27 @@ export class AdminService {
         });
 
         // Create readings if provided
-        const readingRows = dto.readings?.map((r, idx) => ({
-          characterId: character.id,
-          readingType: r.type,
-          reading: r.value,
-          sortOrder: r.sortOrder ?? idx,
-          notes: r.notes,
-        })) ?? [];
+        const readingRows =
+          dto.readings?.map((r, idx) => ({
+            characterId: character.id,
+            readingType: r.type,
+            reading: r.value,
+            sortOrder: r.sortOrder ?? idx,
+            notes: r.notes,
+          })) ?? [];
 
         if (readingRows.length > 0) {
           await tx.characterReading.createMany({ data: readingRows });
         }
 
         // Create meanings if provided
-        const meaningRows = dto.meanings?.map((m, idx) => ({
-          characterId: character.id,
-          meaning: m.meaning,
-          language: m.language,
-          sortOrder: m.sortOrder ?? idx,
-        })) ?? [];
+        const meaningRows =
+          dto.meanings?.map((m, idx) => ({
+            characterId: character.id,
+            meaning: m.meaning,
+            language: m.language,
+            sortOrder: m.sortOrder ?? idx,
+          })) ?? [];
 
         if (meaningRows.length > 0) {
           await tx.characterMeaning.createMany({ data: meaningRows });
@@ -137,13 +134,8 @@ export class AdminService {
 
       return this.formatCharacterResponse(result.id);
     } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002'
-      ) {
-        throw new ConflictException(
-          'Character with this language/script/unicode already exists',
-        );
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new ConflictException('Character with this language/script/unicode already exists');
       }
       throw error;
     }
@@ -171,16 +163,11 @@ export class AdminService {
         // Update character fields
         const updateData: Prisma.CharacterUpdateInput = {};
         if (dto.glyph !== undefined) updateData.glyph = dto.glyph;
-        if (dto.unicodeSequence !== undefined)
-          updateData.unicodeSequence = dto.unicodeSequence;
-        if (dto.languageCode !== undefined)
-          updateData.languageCode = dto.languageCode;
-        if (dto.scriptVariant !== undefined)
-          updateData.scriptVariant = dto.scriptVariant;
-        if (dto.strokeCount !== undefined)
-          updateData.strokeCount = dto.strokeCount;
-        if (dto.meaningSummary !== undefined)
-          updateData.meaningSummary = dto.meaningSummary;
+        if (dto.unicodeSequence !== undefined) updateData.unicodeSequence = dto.unicodeSequence;
+        if (dto.languageCode !== undefined) updateData.languageCode = dto.languageCode;
+        if (dto.scriptVariant !== undefined) updateData.scriptVariant = dto.scriptVariant;
+        if (dto.strokeCount !== undefined) updateData.strokeCount = dto.strokeCount;
+        if (dto.meaningSummary !== undefined) updateData.meaningSummary = dto.meaningSummary;
         if (dto.radical !== undefined) updateData.radical = dto.radical;
 
         if (Object.keys(updateData).length > 0) {
@@ -243,13 +230,8 @@ export class AdminService {
 
       return this.formatCharacterResponse(characterId);
     } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002'
-      ) {
-        throw new ConflictException(
-          'Character with this language/script/unicode already exists',
-        );
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new ConflictException('Character with this language/script/unicode already exists');
       }
       throw error;
     }
@@ -259,10 +241,7 @@ export class AdminService {
    * Create lesson with optional character links (PRD 20.9, 29.1).
    * Atomic transaction with audit logging.
    */
-  async createLesson(
-    adminUserId: string,
-    dto: CreateLessonDto,
-  ): Promise<{ id: string }> {
+  async createLesson(adminUserId: string, dto: CreateLessonDto): Promise<{ id: string }> {
     // Verify level exists
     const level = await this.prisma.learningLevel.findUnique({
       where: { id: dto.levelId },
@@ -349,14 +328,11 @@ export class AdminService {
     await this.prisma.$transaction(async (tx) => {
       // Update lesson fields
       const updateData: Prisma.LessonUpdateInput = {};
-      if (dto.levelId !== undefined)
-        updateData.level = { connect: { id: dto.levelId } };
+      if (dto.levelId !== undefined) updateData.level = { connect: { id: dto.levelId } };
       if (dto.title !== undefined) updateData.title = dto.title;
-      if (dto.description !== undefined)
-        updateData.description = dto.description;
+      if (dto.description !== undefined) updateData.description = dto.description;
       if (dto.sortOrder !== undefined) updateData.sortOrder = dto.sortOrder;
-      if (dto.estimatedMinutes !== undefined)
-        updateData.estimatedMinutes = dto.estimatedMinutes;
+      if (dto.estimatedMinutes !== undefined) updateData.estimatedMinutes = dto.estimatedMinutes;
       if (dto.status !== undefined) updateData.status = dto.status;
 
       if (Object.keys(updateData).length > 0) {
@@ -403,9 +379,7 @@ export class AdminService {
   /**
    * Format character response with readings and meanings for admin UI.
    */
-  private async formatCharacterResponse(
-    characterId: string,
-  ): Promise<AdminCharacterResponse> {
+  private async formatCharacterResponse(characterId: string): Promise<AdminCharacterResponse> {
     const character = await this.prisma.character.findUniqueOrThrow({
       where: { id: characterId },
       include: {
@@ -465,10 +439,7 @@ export class AdminService {
   async listCharacters(
     query: ListAdminCharactersQueryDto,
   ): Promise<PaginatedApiSuccess<AdminCharacterSummary>> {
-    const limit = Math.min(
-      Math.max(query.limit ?? DEFAULT_LIMIT, 1),
-      MAX_LIMIT,
-    );
+    const limit = Math.min(Math.max(query.limit ?? DEFAULT_LIMIT, 1), MAX_LIMIT);
     const cursor = query.cursor ? this.decodeCharacterCursor(query.cursor) : undefined;
 
     const where = {
@@ -503,11 +474,7 @@ export class AdminService {
 
     const rows = await this.prisma.character.findMany({
       where,
-      orderBy: [
-        { languageCode: 'asc' },
-        { unicodeSequence: 'asc' },
-        { id: 'asc' },
-      ],
+      orderBy: [{ languageCode: 'asc' }, { unicodeSequence: 'asc' }, { id: 'asc' }],
       take: limit + 1,
       select: {
         id: true,
@@ -615,21 +582,14 @@ export class AdminService {
   async listLessons(
     query: ListAdminLessonsQueryDto,
   ): Promise<PaginatedApiSuccess<AdminLessonSummary>> {
-    const limit = Math.min(
-      Math.max(query.limit ?? DEFAULT_LIMIT, 1),
-      MAX_LIMIT,
-    );
+    const limit = Math.min(Math.max(query.limit ?? DEFAULT_LIMIT, 1), MAX_LIMIT);
     const cursor = query.cursor ? this.decodeLessonCursor(query.cursor) : undefined;
 
     const where = {
       ...(query.levelId ? { levelId: query.levelId } : {}),
-      ...(query.trackId
-        ? { level: { trackId: query.trackId } }
-        : {}),
+      ...(query.trackId ? { level: { trackId: query.trackId } } : {}),
       ...(query.status ? { status: query.status } : {}),
-      ...(query.q
-        ? { title: { contains: query.q, mode: 'insensitive' as const } }
-        : {}),
+      ...(query.q ? { title: { contains: query.q, mode: 'insensitive' as const } } : {}),
       ...(cursor
         ? {
             OR: [
@@ -650,11 +610,7 @@ export class AdminService {
 
     const rows = await this.prisma.lesson.findMany({
       where,
-      orderBy: [
-        { levelId: 'asc' },
-        { sortOrder: 'asc' },
-        { id: 'asc' },
-      ],
+      orderBy: [{ levelId: 'asc' }, { sortOrder: 'asc' }, { id: 'asc' }],
       take: limit + 1,
       select: {
         id: true,
@@ -748,19 +704,12 @@ export class AdminService {
   async listStrokeData(
     query: ListAdminStrokeDataQueryDto,
   ): Promise<PaginatedApiSuccess<AdminStrokeDataSetSummary>> {
-    const limit = Math.min(
-      Math.max(query.limit ?? DEFAULT_LIMIT, 1),
-      MAX_LIMIT,
-    );
+    const limit = Math.min(Math.max(query.limit ?? DEFAULT_LIMIT, 1), MAX_LIMIT);
     const cursor = query.cursor ? this.decodeStrokeDataCursor(query.cursor) : undefined;
 
     const where = {
-      ...(query.status
-        ? { qualityStatus: this.mapPipelineStatusToQuality(query.status) }
-        : {}),
-      ...(query.scriptVariant
-        ? { character: { scriptVariant: query.scriptVariant } }
-        : {}),
+      ...(query.status ? { qualityStatus: this.mapPipelineStatusToQuality(query.status) } : {}),
+      ...(query.scriptVariant ? { character: { scriptVariant: query.scriptVariant } } : {}),
       ...(query.q
         ? {
             OR: [
@@ -826,13 +775,8 @@ export class AdminService {
   /**
    * GET /admin/users — cursor-paginated user account list.
    */
-  async listUsers(
-    query: ListAdminUsersQueryDto,
-  ): Promise<PaginatedApiSuccess<AdminUserSummary>> {
-    const limit = Math.min(
-      Math.max(query.limit ?? DEFAULT_LIMIT, 1),
-      MAX_LIMIT,
-    );
+  async listUsers(query: ListAdminUsersQueryDto): Promise<PaginatedApiSuccess<AdminUserSummary>> {
+    const limit = Math.min(Math.max(query.limit ?? DEFAULT_LIMIT, 1), MAX_LIMIT);
     const cursor = query.cursor ? this.decodeUserCursor(query.cursor) : undefined;
 
     const where = {
@@ -978,9 +922,7 @@ export class AdminService {
 
   private decodeCharacterCursor(encoded: string): CharacterCursor {
     try {
-      const parsed = JSON.parse(
-        Buffer.from(encoded, 'base64url').toString('utf-8'),
-      );
+      const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf-8'));
       if (
         typeof parsed !== 'object' ||
         parsed === null ||
@@ -1002,9 +944,7 @@ export class AdminService {
 
   private decodeLessonCursor(encoded: string): LessonCursor {
     try {
-      const parsed = JSON.parse(
-        Buffer.from(encoded, 'base64url').toString('utf-8'),
-      );
+      const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf-8'));
       if (
         typeof parsed !== 'object' ||
         parsed === null ||
@@ -1026,9 +966,7 @@ export class AdminService {
 
   private decodeStrokeDataCursor(encoded: string): StrokeDataCursor {
     try {
-      const parsed = JSON.parse(
-        Buffer.from(encoded, 'base64url').toString('utf-8'),
-      );
+      const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf-8'));
       if (
         typeof parsed !== 'object' ||
         parsed === null ||
@@ -1049,9 +987,7 @@ export class AdminService {
 
   private decodeUserCursor(encoded: string): UserCursor {
     try {
-      const parsed = JSON.parse(
-        Buffer.from(encoded, 'base64url').toString('utf-8'),
-      );
+      const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf-8'));
       if (
         typeof parsed !== 'object' ||
         parsed === null ||

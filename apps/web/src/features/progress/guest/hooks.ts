@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /**
  * React hooks for guest progress management (PRD section 23).
@@ -6,25 +6,25 @@
  * sync state.
  */
 
-import * as React from "react";
-import type { GuestProgressRecord } from "@kanjihanzi/shared";
+import * as React from 'react';
+import type { GuestProgressRecord } from '@kanjihanzi/shared';
 import {
   getAllGuestProgress,
   getGuestProgressBySyncState,
   getSyncStateCounts,
   hasPendingSync,
   saveGuestProgress,
-} from "./indexeddb";
-import { syncAllPending, retryFailedSync, getSyncStatus } from "./syncService";
-import { isOnline, onConnectivityChange } from "./offlineDetection";
+} from './indexeddb';
+import { syncAllPending, retryFailedSync, getSyncStatus } from './syncService';
+import { isOnline, onConnectivityChange } from './offlineDetection';
 import type {
   GuestProgressRecordWithSync,
   PendingSyncSummary,
   SyncBatchResult,
   SyncConfig,
   SyncState,
-} from "./types";
-import { DEFAULT_SYNC_CONFIG } from "./types";
+} from './types';
+import { DEFAULT_SYNC_CONFIG } from './types';
 
 /**
  * Hook to save a guest progress record.
@@ -36,9 +36,9 @@ export function useSaveGuestProgress() {
 
   const save = React.useCallback(
     async (
-      record: Omit<GuestProgressRecordWithSync, "syncState" | "createdAt" | "updatedAt"> & {
+      record: Omit<GuestProgressRecordWithSync, 'syncState' | 'createdAt' | 'updatedAt'> & {
         recordId?: string;
-      }
+      },
     ): Promise<GuestProgressRecordWithSync> => {
       setIsSaving(true);
       setError(null);
@@ -53,7 +53,7 @@ export function useSaveGuestProgress() {
         setIsSaving(false);
       }
     },
-    []
+    [],
   );
 
   return { save, isSaving, error };
@@ -73,7 +73,7 @@ export function usePendingSyncSummary(): {
   const refresh = React.useCallback(async () => {
     setIsLoading(true);
     try {
-      const pending = await getGuestProgressBySyncState("pending");
+      const pending = await getGuestProgressBySyncState('pending');
       if (pending.length === 0) {
         setSummary(null);
         return;
@@ -120,9 +120,7 @@ export function useSyncProgress(config: SyncConfig = DEFAULT_SYNC_CONFIG): {
   refreshStatus: () => Promise<void>;
 } {
   const [isSyncing, setIsSyncing] = React.useState(false);
-  const [lastResults, setLastResults] = React.useState<SyncBatchResult[] | null>(
-    null
-  );
+  const [lastResults, setLastResults] = React.useState<SyncBatchResult[] | null>(null);
   const [error, setError] = React.useState<Error | null>(null);
   const [status, setStatus] = React.useState<{
     pending: number;

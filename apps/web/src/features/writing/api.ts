@@ -9,7 +9,7 @@
  *   learners (PRD 20.6). Guests persist to IndexedDB instead (PRD 23.1).
  */
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from '@tanstack/react-query';
 import type {
   ApiSuccess,
   CharacterDetail,
@@ -18,10 +18,10 @@ import type {
   CreateAttemptResponse,
   LessonDetail,
   StrokeDataResponse,
-} from "@kanjihanzi/shared";
-import { createAttemptRequestSchema } from "@kanjihanzi/shared";
-import { apiClient } from "@/lib/api/client";
-import { queryKeys } from "@/lib/api/hooks/queryKeys";
+} from '@kanjihanzi/shared';
+import { createAttemptRequestSchema } from '@kanjihanzi/shared';
+import { apiClient } from '@/lib/api/client';
+import { queryKeys } from '@/lib/api/hooks/queryKeys';
 
 /**
  * Resolve a stroke asset URL to an absolute URL.
@@ -32,8 +32,7 @@ import { queryKeys } from "@/lib/api/hooks/queryKeys";
 export function resolveStrokeAssetUrl(assetUrl: string): string {
   if (/^https?:\/\//i.test(assetUrl)) return assetUrl;
 
-  const apiBase =
-    process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1";
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
   try {
     return new URL(assetUrl, apiBase).toString();
   } catch {
@@ -47,9 +46,9 @@ export function resolveStrokeAssetUrl(assetUrl: string): string {
  */
 interface StrokeAssetPayload {
   characterId?: string;
-  strokes?: CharacterStrokeData["strokes"];
+  strokes?: CharacterStrokeData['strokes'];
   strokeCount?: number;
-  coordinateSystem?: CharacterStrokeData["coordinateSystem"];
+  coordinateSystem?: CharacterStrokeData['coordinateSystem'];
   datasetVersion?: string;
 }
 
@@ -62,9 +61,9 @@ function toCharacterStrokeData(
     characterId: metadata.characterId,
     scriptVariant: metadata.scriptVariant,
     writingStandard: metadata.writingStandard,
-    datasetVersion: metadata.datasetVersion || asset.datasetVersion || "unknown",
-    coordinateSystem:
-      asset.coordinateSystem ?? metadata.coordinateSystem ?? { width: 1, height: 1 },
+    datasetVersion: metadata.datasetVersion || asset.datasetVersion || 'unknown',
+    coordinateSystem: asset.coordinateSystem ??
+      metadata.coordinateSystem ?? { width: 1, height: 1 },
     strokeCount: asset.strokeCount ?? metadata.strokeCount ?? strokes.length,
     strokes,
   };
@@ -82,9 +81,7 @@ export function usePracticeStrokeData(characterId: string) {
         `/characters/${characterId}/stroke-data`,
       );
 
-      const response = await fetch(
-        resolveStrokeAssetUrl(metadata.data.assetUrl),
-      );
+      const response = await fetch(resolveStrokeAssetUrl(metadata.data.assetUrl));
       if (!response.ok) {
         throw new Error(`Stroke asset fetch failed (${response.status})`);
       }
@@ -126,7 +123,7 @@ export function usePracticeCharacter(characterId: string) {
  */
 export function usePracticeLesson(lessonId: string | null) {
   return useQuery({
-    queryKey: queryKeys.lessons.detail(lessonId ?? ""),
+    queryKey: queryKeys.lessons.detail(lessonId ?? ''),
     queryFn: async (): Promise<LessonDetail> => {
       const res = await apiClient.get<ApiSuccess<LessonDetail>>(
         `/lessons/${encodeURIComponent(lessonId as string)}`,
@@ -145,12 +142,12 @@ export function usePracticeLesson(lessonId: string | null) {
  * is unavailable.
  */
 export function generateIdempotencyKey(): string {
-  if (typeof crypto !== "undefined" && crypto.randomUUID) {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
     return crypto.randomUUID();
   }
-  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
     const r = (Math.random() * 16) | 0;
-    const v = c === "x" ? r : (r & 0x3) | 0x8;
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
     return v.toString(16);
   });
 }
@@ -167,16 +164,14 @@ export interface SubmitAttemptResult {
  * Validate a payload against the shared Zod contract before sending
  * (PRD 20.6 server validation rules mirrored client-side).
  */
-export function parseAttemptRequest(
-  payload: CreateAttemptRequest,
-): CreateAttemptRequest {
+export function parseAttemptRequest(payload: CreateAttemptRequest): CreateAttemptRequest {
   const parsed = createAttemptRequestSchema.safeParse(payload);
   if (!parsed.success) {
     const first = parsed.error.issues[0];
     throw new Error(
       first
-        ? `Invalid attempt payload (${first.path.join(".")}: ${first.message})`
-        : "Invalid attempt payload",
+        ? `Invalid attempt payload (${first.path.join('.')}: ${first.message})`
+        : 'Invalid attempt payload',
     );
   }
   return parsed.data;
@@ -192,11 +187,11 @@ export async function submitPracticeAttempt(
 ): Promise<CreateAttemptResponse> {
   const validated = parseAttemptRequest(payload);
   const res = await apiClient.post<ApiSuccess<CreateAttemptResponse>>(
-    "/practice/attempts",
+    '/practice/attempts',
     validated,
     {
       headers: {
-        "Idempotency-Key": validated.idempotencyKey,
+        'Idempotency-Key': validated.idempotencyKey,
       },
     },
   );

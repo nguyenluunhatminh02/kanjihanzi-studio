@@ -1,16 +1,16 @@
-"use client";
+'use client';
 
 /**
  * Session completion summary shown after the last due item is rated
  * (FR-043: learner completes the review exercise and sees the outcome).
  */
 
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import type { ReviewOutcome } from "@kanjihanzi/shared";
-import type { UseReviewSessionResult } from "../useReviewSession";
-import { formatDueAt } from "../utils";
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import type { ReviewOutcome } from '@kanjihanzi/shared';
+import type { UseReviewSessionResult } from '../useReviewSession';
+import { formatDueAt } from '../utils';
 
 export interface ReviewSummaryProps {
   session: UseReviewSessionResult;
@@ -18,10 +18,10 @@ export interface ReviewSummaryProps {
 }
 
 const OUTCOME_LABELS: Record<ReviewOutcome, string> = {
-  FAILED: "Again",
-  DIFFICULT: "Difficult",
-  GOOD: "Good",
-  EASY: "Easy",
+  FAILED: 'Again',
+  DIFFICULT: 'Difficult',
+  GOOD: 'Good',
+  EASY: 'Easy',
 };
 
 export function ReviewSummary({ session, onDone }: ReviewSummaryProps) {
@@ -59,7 +59,7 @@ export function ReviewSummary({ session, onDone }: ReviewSummaryProps) {
             <h2 className="mt-3 text-xl font-bold">Session complete</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               You reviewed {results.length} character
-              {results.length === 1 ? "" : "s"}. The schedule has been updated.
+              {results.length === 1 ? '' : 's'}. The schedule has been updated.
             </p>
           </div>
 
@@ -82,17 +82,14 @@ export function ReviewSummary({ session, onDone }: ReviewSummaryProps) {
                 >
                   <span
                     className="text-xl"
-                    style={{ fontFamily: "var(--font-noto-serif-jp), serif" }}
+                    style={{ fontFamily: 'var(--font-noto-serif-jp), serif' }}
                     aria-hidden="true"
                   >
                     {result.item.glyph}
                   </span>
-                  <span className="text-muted-foreground">
-                    {OUTCOME_LABELS[result.outcome]}
-                  </span>
+                  <span className="text-muted-foreground">{OUTCOME_LABELS[result.outcome]}</span>
                   <span className="text-right text-xs text-muted-foreground">
-                    next {result.intervalDays}d ·{" "}
-                    {formatDueAt(result.nextReviewAt)}
+                    next {result.intervalDays}d · {formatDueAt(result.nextReviewAt)}
                   </span>
                 </li>
               ))}

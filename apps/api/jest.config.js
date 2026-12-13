@@ -19,10 +19,7 @@ module.exports = {
   // process.env at import time; SESSION_SECRET is required by SessionService).
   // reflect-metadata must also load before any decorated class so Nest can
   // read design:paramtypes when @nestjs/* itself is loaded as native ESM.
-  setupFiles: [
-    'reflect-metadata',
-    '<rootDir>/test/support/setup-env.ts',
-  ],
+  setupFiles: ['reflect-metadata', '<rootDir>/test/support/setup-env.ts'],
   transform: {
     '^.+\\.tsx?$': [
       'ts-jest',

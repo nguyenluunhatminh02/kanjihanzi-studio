@@ -75,9 +75,7 @@ export class AnalyticsService {
 
     if (valid.length > 0) {
       const count = await this.repository.insertMany(valid);
-      this.logger.log(
-        `Ingested ${count} analytics events (rejected ${rejected})`,
-      );
+      this.logger.log(`Ingested ${count} analytics events (rejected ${rejected})`);
     }
 
     return {

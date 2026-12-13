@@ -11,7 +11,11 @@ function makeQueryClient() {
         gcTime: 1000 * 60 * 30, // 30 minutes (formerly cacheTime)
         retry: (failureCount, error) => {
           // Don't retry on 4xx errors
-          if (error instanceof ApiClientError && error.statusCode >= 400 && error.statusCode < 500) {
+          if (
+            error instanceof ApiClientError &&
+            error.statusCode >= 400 &&
+            error.statusCode < 500
+          ) {
             return false;
           }
           return failureCount < 3;

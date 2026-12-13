@@ -2,14 +2,14 @@
  * Shared loading and error views for learning pages.
  */
 
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface LoadingPageProps {
   label?: string;
 }
 
-export function LearningPageLoading({ label = "Loading" }: LoadingPageProps) {
+export function LearningPageLoading({ label = 'Loading' }: LoadingPageProps) {
   return (
     <div className="space-y-6" aria-busy="true" aria-label={label}>
       <div className="space-y-2">
@@ -33,7 +33,7 @@ interface ErrorPageProps {
 }
 
 export function LearningPageError({
-  title = "Something went wrong",
+  title = 'Something went wrong',
   message,
   onRetry,
 }: ErrorPageProps) {
@@ -44,7 +44,7 @@ export function LearningPageError({
     >
       <p className="text-lg font-semibold text-destructive">{title}</p>
       <p className="mt-2 text-sm text-muted-foreground">
-        {message ?? "An unexpected error occurred. Please try again."}
+        {message ?? 'An unexpected error occurred. Please try again.'}
       </p>
       {onRetry && (
         <Button variant="outline" className="mt-6" onClick={onRetry}>
@@ -64,9 +64,7 @@ export function LearningPageEmpty({ title, description }: EmptyStateProps) {
   return (
     <div className="rounded-xl border border-border bg-muted/40 px-6 py-16 text-center">
       <p className="text-lg font-semibold">{title}</p>
-      {description && (
-        <p className="mt-2 text-sm text-muted-foreground">{description}</p>
-      )}
+      {description && <p className="mt-2 text-sm text-muted-foreground">{description}</p>}
     </div>
   );
 }

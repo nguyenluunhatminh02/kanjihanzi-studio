@@ -8,9 +8,9 @@
  * no timers, no React).
  */
 
-import type { CharacterStrokeData, ReferenceStroke } from "@kanjihanzi/shared";
-import type { CanvasMode, LayerRenderer, RenderContext } from "../types";
-import { denormalizePoint } from "../geometry/coordinates";
+import type { CharacterStrokeData, ReferenceStroke } from '@kanjihanzi/shared';
+import type { CanvasMode, LayerRenderer, RenderContext } from '../types';
+import { denormalizePoint } from '../geometry/coordinates';
 
 /** Visual style of the faint reference glyph. */
 export interface CharacterStyle {
@@ -40,16 +40,16 @@ export interface CharacterStyle {
 
 /** Default reference character style. */
 export const DEFAULT_CHARACTER_STYLE: CharacterStyle = {
-  guideColor: "#9ca3af",
-  animationColor: "#3b82f6",
+  guideColor: '#9ca3af',
+  animationColor: '#3b82f6',
   lineWidth: 2,
   animationLineWidth: 3,
-  outlineFill: "#9ca3af",
+  outlineFill: '#9ca3af',
   traceOpacity: 0.25,
   freehandOpacity: 0.15,
   animationOpacity: 0.85,
-  startColor: "#22c55e",
-  endColor: "#ef4444",
+  startColor: '#22c55e',
+  endColor: '#ef4444',
   anchorRadius: 5,
 };
 
@@ -112,13 +112,12 @@ export function drawReferenceGlyphStroke(
   style: CharacterStyle,
 ): void {
   const { width, height, strokeData, mode } = state;
-  const isAnimating = mode === "ANIMATION";
+  const isAnimating = mode === 'ANIMATION';
   const color = isAnimating ? style.animationColor : style.guideColor;
   const lineWidth = isAnimating ? style.animationLineWidth : style.lineWidth;
 
   // Prefer the outline asset when present; fall back to the centerline.
-  const outlinePath =
-    strokeData ? buildOutlinePath(stroke, strokeData.coordinateSystem) : null;
+  const outlinePath = strokeData ? buildOutlinePath(stroke, strokeData.coordinateSystem) : null;
 
   if (outlinePath) {
     ctx.save();
@@ -137,8 +136,8 @@ export function drawReferenceGlyphStroke(
 
   ctx.strokeStyle = color;
   ctx.lineWidth = lineWidth;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
   ctx.beginPath();
   const first = denormalizePoint(stroke.centerline[0]!, width, height);
   ctx.moveTo(first.x, first.y);
@@ -164,15 +163,12 @@ export function drawPartialCenterline(
   }
 
   const totalPoints = centerline.length;
-  const pointsToDraw = Math.min(
-    totalPoints,
-    Math.max(2, Math.ceil(totalPoints * progress)),
-  );
+  const pointsToDraw = Math.min(totalPoints, Math.max(2, Math.ceil(totalPoints * progress)));
 
   ctx.strokeStyle = color;
   ctx.lineWidth = lineWidth;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
   ctx.beginPath();
 
   const first = denormalizePoint(centerline[0]!, width, height);
@@ -214,19 +210,19 @@ export function drawAnimationMarkers(
   ctx.arc(end.x, end.y, style.anchorRadius, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = "#1f2937";
-  ctx.font = "bold 14px sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
+  ctx.fillStyle = '#1f2937';
+  ctx.font = 'bold 14px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
   ctx.fillText(String(stroke.index + 1), start.x + 12, start.y - 12);
 }
 
 /** Resolves the layer opacity for the current writing mode. */
 export function resolveGuideOpacity(mode: CanvasMode, style: CharacterStyle): number {
-  if (mode === "ANIMATION") {
+  if (mode === 'ANIMATION') {
     return style.animationOpacity;
   }
-  if (mode === "TRACE") {
+  if (mode === 'TRACE') {
     return style.traceOpacity;
   }
   return style.freehandOpacity;
@@ -247,7 +243,7 @@ export function characterRenderer(
   }
 
   // FREEHAND without guide hides the reference entirely (PRD 16.7 Mode C).
-  if (mode === "FREEHAND" && !showGuide) {
+  if (mode === 'FREEHAND' && !showGuide) {
     return;
   }
 
@@ -260,14 +256,11 @@ export function characterRenderer(
 
   for (const stroke of strokeData.strokes) {
     // During animation, only reveal strokes up to the current index.
-    if (mode === "ANIMATION" && animation) {
+    if (mode === 'ANIMATION' && animation) {
       if (stroke.index > animation.currentStrokeIndex) {
         continue;
       }
-      if (
-        stroke.index === animation.currentStrokeIndex &&
-        animation.progress < 1
-      ) {
+      if (stroke.index === animation.currentStrokeIndex && animation.progress < 1) {
         drawPartialCenterline(
           ctx,
           stroke.centerline,
@@ -284,7 +277,7 @@ export function characterRenderer(
 
     drawReferenceGlyphStroke(ctx, stroke, state, style);
 
-    if (mode === "ANIMATION") {
+    if (mode === 'ANIMATION') {
       drawAnimationMarkers(ctx, stroke, width, height, style);
     }
   }

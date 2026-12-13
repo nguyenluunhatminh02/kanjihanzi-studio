@@ -9,12 +9,7 @@
 import type { INestApplication } from '@nestjs/common';
 import { createTestApp } from './support/app';
 import { assertDatabaseReachable, closeDb, getDb } from './support/db';
-import {
-  API,
-  agentFor,
-  findSeededCharacter,
-  registerUser,
-} from './support/fixtures';
+import { API, agentFor, findSeededCharacter, registerUser } from './support/fixtures';
 
 describe('review (due queue and scheduling)', () => {
   let app: INestApplication;

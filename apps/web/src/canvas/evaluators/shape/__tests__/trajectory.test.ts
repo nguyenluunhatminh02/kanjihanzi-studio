@@ -53,7 +53,7 @@ describe('trajectorySimilarity', () => {
     // Hand-computed for reversed 3-point line:
     // normalizedDtw ≈ (2/3)/sqrt(2) ≈ 0.4714, normalizedFrechet = 1/sqrt(2) ≈ 0.7071
     // blended ≈ 0.5*0.4714 + 0.5*0.7071 ≈ 0.5892, similarity ≈ 0.4108
-    expect(flippedOrder.similarity).toBeCloseTo(1 - 0.5 * ((2 / 3) / Math.SQRT2 + 1 / Math.SQRT2), 4);
+    expect(flippedOrder.similarity).toBeCloseTo(1 - 0.5 * (2 / 3 / Math.SQRT2 + 1 / Math.SQRT2), 4);
   });
 
   it('respects custom DTW/Frechet weights', () => {
@@ -70,7 +70,7 @@ describe('trajectorySimilarity', () => {
     });
 
     // With only DTW: similarity = 1 - (2/3)/sqrt(2)
-    expect(dtwOnly.similarity).toBeCloseTo(1 - (2 / 3) / Math.SQRT2, 10);
+    expect(dtwOnly.similarity).toBeCloseTo(1 - 2 / 3 / Math.SQRT2, 10);
     // With only Frechet: similarity = 1 - 1/sqrt(2)
     expect(frechetOnly.similarity).toBeCloseTo(1 - 1 / Math.SQRT2, 10);
     expect(frechetOnly.similarity).toBeLessThan(dtwOnly.similarity);
@@ -79,7 +79,10 @@ describe('trajectorySimilarity', () => {
   it('always returns values within [0, 1]', () => {
     const cases: Array<[NormalizedPoint[], NormalizedPoint[]]> = [
       [[p(0, 0)], [p(1, 1)]],
-      [[p(0, 0), p(1, 1)], [p(1, 0), p(0, 1)]],
+      [
+        [p(0, 0), p(1, 1)],
+        [p(1, 0), p(0, 1)],
+      ],
       [[p(0.2, 0.3)], [p(0.2, 0.3)]],
       [[], [p(0, 0)]],
     ];

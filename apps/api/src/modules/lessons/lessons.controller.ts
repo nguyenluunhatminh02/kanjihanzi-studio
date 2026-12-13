@@ -8,13 +8,7 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import {
-  ApiBearerAuth,
-  ApiOperation,
-  ApiParam,
-  ApiResponse,
-  ApiTags,
-} from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { CompleteLessonResponse } from '@kanjihanzi/shared';
 import { SessionAuthGuard } from '../auth/session-auth.guard';
 import { LessonsService } from './lessons.service';

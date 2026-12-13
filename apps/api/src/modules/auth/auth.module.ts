@@ -5,11 +5,7 @@ import { AuthRepository } from './auth.repository';
 import { PasswordService } from './password.service';
 import { RateLimitGuard } from './rate-limit.guard';
 import { SessionAuthGuard } from './session-auth.guard';
-import {
-  SESSION_CONFIG,
-  SessionService,
-  sessionConfigFromEnv,
-} from './session.service';
+import { SESSION_CONFIG, SessionService, sessionConfigFromEnv } from './session.service';
 
 /**
  * Auth Module (PRD sections 18.3, 20.2, 22.1).

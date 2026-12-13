@@ -19,19 +19,14 @@ export function extractFieldErrors(error: unknown): Record<string, string> {
       for (const item of details) {
         if (item && typeof item === 'object' && 'message' in item) {
           const record = item as { field?: unknown; message: unknown };
-          const field =
-            typeof record.field === 'string' && record.field
-              ? record.field
-              : '_';
+          const field = typeof record.field === 'string' && record.field ? record.field : '_';
           if (!fieldErrors[field]) {
             fieldErrors[field] = String(record.message);
           }
         }
       }
     } else if (details && typeof details === 'object') {
-      for (const [key, value] of Object.entries(
-        details as Record<string, unknown>,
-      )) {
+      for (const [key, value] of Object.entries(details as Record<string, unknown>)) {
         if (typeof value === 'string' && value) {
           fieldErrors[key] = value;
         } else if (Array.isArray(value)) {

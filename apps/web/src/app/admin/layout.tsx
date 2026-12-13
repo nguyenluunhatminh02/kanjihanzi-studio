@@ -13,11 +13,7 @@ import { Button, Badge } from '@/components/ui';
  * Wraps every /admin page with the role guard, sidebar navigation and
  * a top bar showing the signed-in admin identity.
  */
-export default function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <AdminGuard>
       <AdminShell>{children}</AdminShell>
@@ -55,10 +51,7 @@ function AdminShell({ children }: { children: React.ReactNode }) {
         </Button>
       </div>
       {mobileNavOpen && (
-        <div
-          id="admin-mobile-nav"
-          className="border-b bg-background lg:hidden"
-        >
+        <div id="admin-mobile-nav" className="border-b bg-background lg:hidden">
           <AdminSidebar onNavigate={closeMobileNav} />
         </div>
       )}
@@ -103,12 +96,7 @@ function AdminShell({ children }: { children: React.ReactNode }) {
               >
                 View site
               </Link>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleLogout}
-              >
+              <Button type="button" variant="outline" size="sm" onClick={handleLogout}>
                 Sign out
               </Button>
             </div>

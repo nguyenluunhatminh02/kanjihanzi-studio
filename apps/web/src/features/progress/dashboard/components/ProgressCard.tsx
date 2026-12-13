@@ -1,15 +1,15 @@
-"use client";
+'use client';
 
 /**
  * Per-language progress card (PRD section 10.2).
  * Shows completed lessons, mastered/learning counts, and progress bar.
  */
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { Badge } from "@/components/ui/badge";
-import type { LanguageProgressStats, LanguageCode } from "@kanjihanzi/shared";
-import { languageLabel } from "../stats";
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { Badge } from '@/components/ui/badge';
+import type { LanguageProgressStats, LanguageCode } from '@kanjihanzi/shared';
+import { languageLabel } from '../stats';
 
 interface ProgressCardProps {
   language: LanguageCode;
@@ -18,17 +18,14 @@ interface ProgressCardProps {
 }
 
 export function ProgressCard({ language, stats, trackName }: ProgressCardProps) {
-  const completionPercent = stats.totalLessons > 0
-    ? Math.round((stats.completedLessons / stats.totalLessons) * 100)
-    : 0;
+  const completionPercent =
+    stats.totalLessons > 0 ? Math.round((stats.completedLessons / stats.totalLessons) * 100) : 0;
 
   return (
     <Card>
       <CardHeader>
         <CardTitle className="text-lg">{languageLabel(language)} Progress</CardTitle>
-        {trackName && (
-          <p className="text-sm text-muted-foreground">{trackName}</p>
-        )}
+        {trackName && <p className="text-sm text-muted-foreground">{trackName}</p>}
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Progress bar */}
@@ -40,9 +37,7 @@ export function ProgressCard({ language, stats, trackName }: ProgressCardProps) 
             </span>
           </div>
           <Progress value={completionPercent} />
-          <p className="text-xs text-muted-foreground text-right">
-            {completionPercent}%
-          </p>
+          <p className="text-xs text-muted-foreground text-right">{completionPercent}%</p>
         </div>
 
         {/* Character stats */}
@@ -59,9 +54,7 @@ export function ProgressCard({ language, stats, trackName }: ProgressCardProps) 
 
         {/* Summary badge */}
         <div className="flex items-center gap-2 pt-2">
-          <Badge variant="secondary">
-            {stats.completedLessons} lessons
-          </Badge>
+          <Badge variant="secondary">{stats.completedLessons} lessons</Badge>
           <Badge variant="outline">
             {stats.charactersMastered + stats.charactersLearning} characters
           </Badge>

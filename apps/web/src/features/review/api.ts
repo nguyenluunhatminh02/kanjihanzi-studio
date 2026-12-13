@@ -6,13 +6,10 @@
  * for the writing canvas used inside a review session.
  */
 
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { apiClient } from "@/lib/api/client";
-import { queryKeys } from "@/lib/api/hooks/queryKeys";
-import {
-  useCompleteReview,
-  useReviewStats,
-} from "@/lib/api/hooks/useReview";
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { apiClient } from '@/lib/api/client';
+import { queryKeys } from '@/lib/api/hooks/queryKeys';
+import { useCompleteReview, useReviewStats } from '@/lib/api/hooks/useReview';
 import type {
   ApiSuccess,
   CharacterStrokeData,
@@ -20,7 +17,7 @@ import type {
   PaginatedApiSuccess,
   ReviewDueItem,
   StrokeDataResponse,
-} from "@kanjihanzi/shared";
+} from '@kanjihanzi/shared';
 
 export { useCompleteReview, useReviewStats };
 
@@ -33,7 +30,7 @@ const QUEUE_PAGE_SIZE = 50;
  */
 export function useDueReviewQueue(language?: LanguageCode) {
   const filters = {
-    language: language ?? "all",
+    language: language ?? 'all',
     limit: QUEUE_PAGE_SIZE,
   };
 
@@ -41,13 +38,11 @@ export function useDueReviewQueue(language?: LanguageCode) {
     queryKey: queryKeys.review.due(filters),
     queryFn: async ({ pageParam }) => {
       const params = new URLSearchParams();
-      params.set("limit", String(QUEUE_PAGE_SIZE));
-      if (language) params.set("language", language);
-      if (pageParam) params.set("cursor", pageParam);
+      params.set('limit', String(QUEUE_PAGE_SIZE));
+      if (language) params.set('language', language);
+      if (pageParam) params.set('cursor', pageParam);
 
-      return apiClient.get<PaginatedApiSuccess<ReviewDueItem>>(
-        `/review/due?${params.toString()}`,
-      );
+      return apiClient.get<PaginatedApiSuccess<ReviewDueItem>>(`/review/due?${params.toString()}`);
     },
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.page.nextCursor ?? undefined,
@@ -62,8 +57,7 @@ export function useDueReviewQueue(language?: LanguageCode) {
 export function resolveStrokeAssetUrl(assetUrl: string): string {
   if (/^https?:\/\//i.test(assetUrl)) return assetUrl;
 
-  const apiBase =
-    process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1";
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
   try {
     return new URL(assetUrl, apiBase).toString();
   } catch {
@@ -78,15 +72,13 @@ export function resolveStrokeAssetUrl(assetUrl: string): string {
  */
 export function useReviewStrokeData(characterId: string) {
   return useQuery({
-    queryKey: [...queryKeys.review.all, "strokeData", characterId] as const,
+    queryKey: [...queryKeys.review.all, 'strokeData', characterId] as const,
     queryFn: async (): Promise<CharacterStrokeData> => {
       const metadata = await apiClient.get<ApiSuccess<StrokeDataResponse>>(
         `/characters/${characterId}/stroke-data`,
       );
 
-      const response = await fetch(
-        resolveStrokeAssetUrl(metadata.data.assetUrl),
-      );
+      const response = await fetch(resolveStrokeAssetUrl(metadata.data.assetUrl));
       if (!response.ok) {
         throw new Error(`Stroke asset fetch failed (${response.status})`);
       }

@@ -6,7 +6,7 @@
  * the workspace, these re-exports resolve directly against the shared
  * package; geometry code keeps a single import surface either way.
  */
-import type { NormalizedPoint, PointerSample } from "@kanjihanzi/shared";
+import type { NormalizedPoint, PointerSample } from '@kanjihanzi/shared';
 
 export type { NormalizedPoint, PointerSample };
 

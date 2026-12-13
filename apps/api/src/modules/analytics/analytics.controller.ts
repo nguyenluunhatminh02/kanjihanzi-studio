@@ -18,10 +18,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import type { Request } from 'express';
-import type {
-  PostAnalyticsEventsResponse,
-  AnalyticsSummaryResponse,
-} from '@kanjihanzi/shared';
+import type { PostAnalyticsEventsResponse, AnalyticsSummaryResponse } from '@kanjihanzi/shared';
 import { AnalyticsService } from './analytics.service';
 import { PostAnalyticsEventsDto } from './dto/post-events.dto';
 import { SummaryQueryDto } from './dto/summary-query.dto';
@@ -106,9 +103,7 @@ export class AnalyticsController {
   @ApiResponse({ status: 200, description: 'Analytics summary' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   @ApiResponse({ status: 403, description: 'Admin access required' })
-  async getSummary(
-    @Query() query: SummaryQueryDto,
-  ): Promise<{ data: AnalyticsSummaryResponse }> {
+  async getSummary(@Query() query: SummaryQueryDto): Promise<{ data: AnalyticsSummaryResponse }> {
     const result = await this.analyticsService.getSummary(query);
     return { data: result };
   }

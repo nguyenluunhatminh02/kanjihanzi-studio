@@ -95,33 +95,33 @@ flowchart LR
     WEB -.HTTP.-> API
 ```
 
-| Workspace | Responsibility |
-|---|---|
-| `apps/web` | Next.js App Router UI: marketing, learning paths, character dictionary, practice workspace, dashboard, review, profile, admin CMS. Owns the canvas engine and the in-browser evaluation pipeline. |
-| `apps/api` | NestJS REST API: auth/session, content reads, practice persistence, mastery, review scheduling, progress, analytics ingestion, admin CMS, stroke-data import/validate/publish, health. |
-| `packages/shared` | Integration backbone: domain types, REST DTOs, API envelopes/error codes, and Zod request schemas. Runtime dependency is `zod` only. Imported by both apps. |
-| `packages/db` | Prisma schema, generated client singleton, and the idempotent seed (languages, tracks, levels, lessons, characters, stroke sets, admin user). |
-| `packages/stroke-data` | Stroke-data import pipeline: source adapters (internal seed, KanjiVG), normalization, validation, checksum, provenance, plus the synthetic JA/ZH seed asset corpus. |
+| Workspace              | Responsibility                                                                                                                                                                                    |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/web`             | Next.js App Router UI: marketing, learning paths, character dictionary, practice workspace, dashboard, review, profile, admin CMS. Owns the canvas engine and the in-browser evaluation pipeline. |
+| `apps/api`             | NestJS REST API: auth/session, content reads, practice persistence, mastery, review scheduling, progress, analytics ingestion, admin CMS, stroke-data import/validate/publish, health.            |
+| `packages/shared`      | Integration backbone: domain types, REST DTOs, API envelopes/error codes, and Zod request schemas. Runtime dependency is `zod` only. Imported by both apps.                                       |
+| `packages/db`          | Prisma schema, generated client singleton, and the idempotent seed (languages, tracks, levels, lessons, characters, stroke sets, admin user).                                                     |
+| `packages/stroke-data` | Stroke-data import pipeline: source adapters (internal seed, KanjiVG), normalization, validation, checksum, provenance, plus the synthetic JA/ZH seed asset corpus.                               |
 
 ### Backend module map
 
 `apps/api/src/app.module.ts` imports these feature modules. Each owns its
 controller(s), service(s) and Prisma repository ([PRD 18.2](../kanjihanzi-studio-prd-system-design.md#182-nestjs-module-structure)):
 
-| Module | Folder | Controllers / routes | Responsibility |
-|---|---|---|---|
-| Auth | `auth/` | `/auth/*` | Register, login, logout, refresh; signed HttpOnly session cookie; password hashing (argon2); rate limiting. |
-| Users | `modules/users` | `/users/me`, `/users/me/settings` | Current profile and language/script preferences. |
-| Languages | `modules/languages` | `/languages` | Supported languages (`ja`, `zh`). |
-| Learning tracks | `modules/learning-tracks` | `/tracks`, `/tracks/:id`, `/tracks/:id/levels` | Tracks and their levels. |
-| Levels | `modules/levels` | `/levels/:id/lessons`, `/lessons/:id` | Published lessons of a level and lesson detail with ordered characters. |
-| Vocabulary | `modules/vocabulary` | `/characters/:id/vocabulary` | Example words for a character. |
-| Stroke data | `modules/stroke-data` | `/characters/:id/stroke-data` | Public published stroke-asset metadata; import/validate/publish services used by Admin. |
-| Practice | `modules/practice` | `/practice/attempts`, `/practice/attempts/:id`, `/practice/characters/:id/history` | Attempt persistence with idempotency, mastery computation, atomic progress update, attempt history. |
-| Review | `modules/review` | `/review/due`, `/review/complete`, `/review/stats` | Spaced-repetition queue and scheduling. |
-| Analytics | `modules/analytics` | `/analytics/events`, `/admin/analytics/summary` | Product event ingestion (rate-limited, no PII) and admin daily summary. |
-| Admin | `modules/admin` | `/admin/characters`, `/admin/lessons`, `/admin/stroke-data/*`, `/admin/audit-logs` | CMS mutations, stroke-data pipeline, audit logging, role guard. |
-| Health | `modules/health` | `/health`, `/health/ready` | Liveness and database readiness probes. |
+| Module          | Folder                    | Controllers / routes                                                               | Responsibility                                                                                              |
+| --------------- | ------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Auth            | `auth/`                   | `/auth/*`                                                                          | Register, login, logout, refresh; signed HttpOnly session cookie; password hashing (argon2); rate limiting. |
+| Users           | `modules/users`           | `/users/me`, `/users/me/settings`                                                  | Current profile and language/script preferences.                                                            |
+| Languages       | `modules/languages`       | `/languages`                                                                       | Supported languages (`ja`, `zh`).                                                                           |
+| Learning tracks | `modules/learning-tracks` | `/tracks`, `/tracks/:id`, `/tracks/:id/levels`                                     | Tracks and their levels.                                                                                    |
+| Levels          | `modules/levels`          | `/levels/:id/lessons`, `/lessons/:id`                                              | Published lessons of a level and lesson detail with ordered characters.                                     |
+| Vocabulary      | `modules/vocabulary`      | `/characters/:id/vocabulary`                                                       | Example words for a character.                                                                              |
+| Stroke data     | `modules/stroke-data`     | `/characters/:id/stroke-data`                                                      | Public published stroke-asset metadata; import/validate/publish services used by Admin.                     |
+| Practice        | `modules/practice`        | `/practice/attempts`, `/practice/attempts/:id`, `/practice/characters/:id/history` | Attempt persistence with idempotency, mastery computation, atomic progress update, attempt history.         |
+| Review          | `modules/review`          | `/review/due`, `/review/complete`, `/review/stats`                                 | Spaced-repetition queue and scheduling.                                                                     |
+| Analytics       | `modules/analytics`       | `/analytics/events`, `/admin/analytics/summary`                                    | Product event ingestion (rate-limited, no PII) and admin daily summary.                                     |
+| Admin           | `modules/admin`           | `/admin/characters`, `/admin/lessons`, `/admin/stroke-data/*`, `/admin/audit-logs` | CMS mutations, stroke-data pipeline, audit logging, role guard.                                             |
+| Health          | `modules/health`          | `/health`, `/health/ready`                                                         | Liveness and database readiness probes.                                                                     |
 
 Shared infrastructure lives in `common/` (exception filter, request-id and
 logging interceptors, session/admin guards) and `prisma/` (global
@@ -131,14 +131,14 @@ logging interceptors, session/admin guards) and `prisma/` (global
 
 `apps/web/src` is organized by route group and feature slice:
 
-| Area | Path | Responsibility |
-|---|---|---|
-| Canvas engine | `src/canvas/` | `CanvasEngine` render loop, input controller, layered renderers, stroke animation, geometry utilities (clean, resample, metrics), and the evaluation pipeline (`evaluators/`). |
-| API layer | `src/lib/api/` | `apiClient` (fetch wrapper with `credentials: include`), TanStack Query hooks, query keys, providers. |
-| Stores | `src/stores/` | Zustand stores for auth and practice session state. |
-| Feature slices | `src/features/*` | `auth`, `characters`, `learning`, `progress` (dashboard + guest sync), `review`, `writing`, `admin`. |
-| Route groups | `src/app/` | `(marketing)`, `(auth)`, `(learning)`, plus `admin/`. |
-| UI kit | `src/components/ui/` | shadcn/ui primitives (button, card, dialog, tabs, progress, …). |
+| Area           | Path                 | Responsibility                                                                                                                                                                 |
+| -------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Canvas engine  | `src/canvas/`        | `CanvasEngine` render loop, input controller, layered renderers, stroke animation, geometry utilities (clean, resample, metrics), and the evaluation pipeline (`evaluators/`). |
+| API layer      | `src/lib/api/`       | `apiClient` (fetch wrapper with `credentials: include`), TanStack Query hooks, query keys, providers.                                                                          |
+| Stores         | `src/stores/`        | Zustand stores for auth and practice session state.                                                                                                                            |
+| Feature slices | `src/features/*`     | `auth`, `characters`, `learning`, `progress` (dashboard + guest sync), `review`, `writing`, `admin`.                                                                           |
+| Route groups   | `src/app/`           | `(marketing)`, `(auth)`, `(learning)`, plus `admin/`.                                                                                                                          |
+| UI kit         | `src/components/ui/` | shadcn/ui primitives (button, card, dialog, tabs, progress, …).                                                                                                                |
 
 The canvas engine is loaded with `next/dynamic` and `ssr: false` so it stays out
 of the shared bundle.
@@ -202,7 +202,7 @@ Step detail:
    `/progress/sync`; records are deduplicated by a client-stable `recordId`
    ([PRD 23](../kanjihanzi-studio-prd-system-design.md#23-guest-learning-and-progress-synchronization)).
 
-The server trusts the client for evaluation *scores* (evaluation is client-side
+The server trusts the client for evaluation _scores_ (evaluation is client-side
 in the MVP) but validates ranges, consistency, references and idempotency. It
 does not trust client input for privileged rewards or rankings.
 

@@ -29,11 +29,7 @@ export class SessionAuthGuard implements CanActivate {
     const token = this.sessions.readToken(request);
     const user = await this.authService.resolveSessionUser(token);
     if (!user) {
-      throw new ApiHttpException(
-        401,
-        'UNAUTHORIZED',
-        'Authentication required',
-      );
+      throw new ApiHttpException(401, 'UNAUTHORIZED', 'Authentication required');
     }
     request.user = user;
     return true;

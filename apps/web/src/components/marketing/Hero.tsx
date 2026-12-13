@@ -1,10 +1,5 @@
 import Link from 'next/link';
-import {
-  CharacterWatermark,
-  GridPaper,
-  InkBrushStroke,
-  InkSeal,
-} from './decorations';
+import { CharacterWatermark, GridPaper, InkBrushStroke, InkSeal } from './decorations';
 
 /**
  * Hero section — "Master Every Stroke".
@@ -41,9 +36,9 @@ export function Hero() {
           </h1>
 
           <p className="mt-8 max-w-xl text-lg leading-relaxed text-[#1a1a1a]/70 sm:text-xl">
-            Learn Japanese Kanji and Chinese Hanzi from beginner to advanced.
-            Watch stroke order, trace the reference, write from memory, and get
-            clear stroke-level feedback — not a vague score.
+            Learn Japanese Kanji and Chinese Hanzi from beginner to advanced. Watch stroke order,
+            trace the reference, write from memory, and get clear stroke-level feedback — not a
+            vague score.
           </p>
 
           <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
@@ -62,8 +57,8 @@ export function Hero() {
           </div>
 
           <p className="mt-6 text-sm text-[#1a1a1a]/55">
-            Guest-first — no account needed to start practicing. Progress saves
-            locally until you create one.
+            Guest-first — no account needed to start practicing. Progress saves locally until you
+            create one.
           </p>
         </div>
       </div>

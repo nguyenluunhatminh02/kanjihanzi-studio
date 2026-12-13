@@ -1,10 +1,5 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Patch, UseGuards } from '@nestjs/common';
-import {
-  ApiCookieAuth,
-  ApiOperation,
-  ApiResponse,
-  ApiTags,
-} from '@nestjs/swagger';
+import { ApiCookieAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { UserProfile, UserSettings } from '@kanjihanzi/shared';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { SessionAuthGuard } from '../auth/session-auth.guard';
@@ -53,9 +48,7 @@ export class UsersController {
   @ApiOperation({ summary: 'Get the current user settings' })
   @ApiResponse({ status: 200, description: 'Settings returned' })
   @ApiResponse({ status: 401, description: 'Not authenticated' })
-  async getSettings(
-    @CurrentUser('id') userId: string,
-  ): Promise<{ data: UserSettings }> {
+  async getSettings(@CurrentUser('id') userId: string): Promise<{ data: UserSettings }> {
     return { data: await this.usersService.getSettings(userId) };
   }
 

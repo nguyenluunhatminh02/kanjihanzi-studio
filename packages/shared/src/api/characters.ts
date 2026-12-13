@@ -9,8 +9,8 @@ import type {
   LanguageCode,
   ScriptVariant,
   StrokeQualityStatus,
-} from "../domain/types";
-import type { StrokeCoordinateSystem } from "../domain/stroke";
+} from '../domain/types';
+import type { StrokeCoordinateSystem } from '../domain/stroke';
 
 /** Readings grouped for compact list rendering (PRD section 20.4 example). */
 export interface CharacterReadingsGroup {

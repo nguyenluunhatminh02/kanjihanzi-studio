@@ -4,13 +4,10 @@
  */
 
 /** Supported language tracks. */
-export type LanguageCode = "ja" | "zh";
+export type LanguageCode = 'ja' | 'zh';
 
 /** Explicit script identity; Unicode equality does not imply linguistic equivalence. */
-export type ScriptVariant =
-  | "JAPANESE_KANJI"
-  | "CHINESE_SIMPLIFIED"
-  | "CHINESE_TRADITIONAL";
+export type ScriptVariant = 'JAPANESE_KANJI' | 'CHINESE_SIMPLIFIED' | 'CHINESE_TRADITIONAL';
 
 /** Stable identity of a character record (PRD Appendix A.1). */
 export interface CharacterIdentity {
@@ -23,7 +20,7 @@ export interface CharacterIdentity {
 }
 
 /** Reading categories (PRD Appendix A.2). */
-export type ReadingType = "ONYOMI" | "KUNYOMI" | "PINYIN" | "ZHUYIN" | "OTHER";
+export type ReadingType = 'ONYOMI' | 'KUNYOMI' | 'PINYIN' | 'ZHUYIN' | 'OTHER';
 
 /** A single reading row for a character. */
 export interface CharacterReading {
@@ -46,19 +43,19 @@ export interface CharacterMeaning {
 }
 
 /** Content publication lifecycle for tracks and lessons. */
-export type ContentStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
+export type ContentStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
 
 /** User role (PRD section 22.2). */
-export type UserRole = "USER" | "ADMIN";
+export type UserRole = 'USER' | 'ADMIN';
 
 /** Character progress status per user (PRD Appendix A.4). */
-export type CharacterProgressStatus = "NEW" | "LEARNING" | "REVIEW" | "MASTERED";
+export type CharacterProgressStatus = 'NEW' | 'LEARNING' | 'REVIEW' | 'MASTERED';
 
 /** Writing practice mode (PRD Appendix A.3; review mode maps to spaced-repetition practice). */
-export type PracticeMode = "TRACE" | "FREEHAND" | "REVIEW";
+export type PracticeMode = 'TRACE' | 'FREEHAND' | 'REVIEW';
 
 /** Outcome of a completed writing attempt. */
-export type PracticeResult = "PASSED" | "NEEDS_IMPROVEMENT" | "INCOMPLETE";
+export type PracticeResult = 'PASSED' | 'NEEDS_IMPROVEMENT' | 'INCOMPLETE';
 
 /** Saved attempt summary (PRD Appendix A.3). */
 export interface PracticeAttemptSummary {
@@ -77,10 +74,10 @@ export interface PracticeAttemptSummary {
 }
 
 /** Review scheduling outcome (PRD section 24.3). */
-export type ReviewOutcome = "FAILED" | "DIFFICULT" | "GOOD" | "EASY";
+export type ReviewOutcome = 'FAILED' | 'DIFFICULT' | 'GOOD' | 'EASY';
 
 /** Suggested action attached to a due review item (PRD section 20.8). */
-export type ReviewSuggestedAction = "PRACTICE" | "REVIEW" | "FOCUS_MISTAKES";
+export type ReviewSuggestedAction = 'PRACTICE' | 'REVIEW' | 'FOCUS_MISTAKES';
 
 /** Stroke-asset quality tier (PRD section 16.8). */
-export type StrokeQualityStatus = "VERIFIED" | "REVIEWED" | "UNVERIFIED";
+export type StrokeQualityStatus = 'VERIFIED' | 'REVIEWED' | 'UNVERIFIED';

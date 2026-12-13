@@ -33,30 +33,30 @@ the reference, get stroke-level feedback, and review it later
 
 ### Core features
 
-| Area | What it does |
-|---|---|
-| Marketing and discovery | Landing page, language cards, product explainer, guest call-to-action. |
-| Learning paths | Language → track → level → lesson navigation; lesson detail with ordered characters. |
-| Character dictionary | Browsable character list with reading and meaning filters. |
-| Writing workspace | Square drawing canvas with Trace and Freehand modes, grid, guide, hint, undo/clear, stroke counter, and stroke-order animation. |
-| Evaluation and feedback | In-browser stroke evaluator producing scores, error codes and human-readable feedback; result view with per-stroke detail. |
-| Progress and review | Dashboard summary, per-character progress, spaced-repetition review queue with due items and stats. |
-| Accounts | Email/password registration, login, session refresh/logout, profile and language/script preferences, guest-to-account sync. |
-| Admin CMS | Create/update characters and lessons, stroke-data import → validate → publish pipeline with audit logging, analytics summary. |
-| Analytics | Privacy-conscious product event ingestion (17 event types, no PII, no handwriting traces). |
+| Area                    | What it does                                                                                                                    |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Marketing and discovery | Landing page, language cards, product explainer, guest call-to-action.                                                          |
+| Learning paths          | Language → track → level → lesson navigation; lesson detail with ordered characters.                                            |
+| Character dictionary    | Browsable character list with reading and meaning filters.                                                                      |
+| Writing workspace       | Square drawing canvas with Trace and Freehand modes, grid, guide, hint, undo/clear, stroke counter, and stroke-order animation. |
+| Evaluation and feedback | In-browser stroke evaluator producing scores, error codes and human-readable feedback; result view with per-stroke detail.      |
+| Progress and review     | Dashboard summary, per-character progress, spaced-repetition review queue with due items and stats.                             |
+| Accounts                | Email/password registration, login, session refresh/logout, profile and language/script preferences, guest-to-account sync.     |
+| Admin CMS               | Create/update characters and lessons, stroke-data import → validate → publish pipeline with audit logging, analytics summary.   |
+| Analytics               | Privacy-conscious product event ingestion (17 event types, no PII, no handwriting traces).                                      |
 
 ## Technology stack
 
-| Layer | Technology |
-|---|---|
-| Frontend | Next.js 15 (App Router) + React 19 + TypeScript + Tailwind CSS + shadcn/ui (Radix) + TanStack Query + Zustand + Zod |
-| Backend | NestJS 12 + TypeScript (modular monolith, REST API) + Swagger/OpenAPI |
-| Database | PostgreSQL 16 + Prisma 6 |
-| Writing engine | HTML Canvas API + Pointer Events + SVG reference geometry |
-| Shared contracts | TypeScript types, DTOs and Zod schemas in `packages/shared` |
-| Stroke pipeline | Import adapters (internal seed, KanjiVG), validation, checksum, provenance in `packages/stroke-data` |
-| Monorepo | npm workspaces + Turborepo |
-| Tests | Vitest (web, stroke-data, api unit) + Jest/Supertest integration tests against PostgreSQL |
+| Layer            | Technology                                                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Frontend         | Next.js 15 (App Router) + React 19 + TypeScript + Tailwind CSS + shadcn/ui (Radix) + TanStack Query + Zustand + Zod |
+| Backend          | NestJS 12 + TypeScript (modular monolith, REST API) + Swagger/OpenAPI                                               |
+| Database         | PostgreSQL 16 + Prisma 6                                                                                            |
+| Writing engine   | HTML Canvas API + Pointer Events + SVG reference geometry                                                           |
+| Shared contracts | TypeScript types, DTOs and Zod schemas in `packages/shared`                                                         |
+| Stroke pipeline  | Import adapters (internal seed, KanjiVG), validation, checksum, provenance in `packages/stroke-data`                |
+| Monorepo         | npm workspaces + Turborepo                                                                                          |
+| Tests            | Vitest (web, stroke-data, api unit) + Jest/Supertest integration tests against PostgreSQL                           |
 
 ## Architecture
 
@@ -259,12 +259,12 @@ npm run dev --workspace=@kanjihanzi/api
 
 Then open:
 
-| Service | URL |
-|---|---|
-| Web app | http://localhost:3000 |
-| API | http://localhost:4000/api/v1 |
-| Swagger UI | http://localhost:4000/docs |
-| Health | http://localhost:4000/health · http://localhost:4000/health/ready |
+| Service    | URL                                                               |
+| ---------- | ----------------------------------------------------------------- |
+| Web app    | http://localhost:3000                                             |
+| API        | http://localhost:4000/api/v1                                      |
+| Swagger UI | http://localhost:4000/docs                                        |
+| Health     | http://localhost:4000/health · http://localhost:4000/health/ready |
 
 `scripts/dev.sh` wraps steps 1, 4 (generate) and 6 (install → `prisma generate`
 → `npm run dev`) in one command:
@@ -277,29 +277,29 @@ Then open:
 
 Defined per app (PRD Appendix B). All values are examples for local development.
 
-| Variable | App | Purpose | Example |
-|---|---|---|---|
-| `NODE_ENV` | both | Runtime mode | `development` |
-| `PORT` | API | API listen port | `4000` |
-| `CORS_ORIGINS` | API | Comma-separated allowed browser origins | `http://localhost:3000` |
-| `WEB_URL` | root | Web origin | `http://localhost:3000` |
-| `API_URL` | root | API origin | `http://localhost:4000` |
-| `NEXT_PUBLIC_API_URL` | Web | Browser-facing API base URL (includes `/api/v1`) | `http://localhost:4000/api/v1` |
-| `DATABASE_URL` | API/DB | PostgreSQL connection string | `postgresql://app:local_dev_password@localhost:5432/kanjihanzi` |
-| `SESSION_SECRET` | API | Session signing secret (long random string) | `openssl rand -base64 48` |
-| `COOKIE_NAME` | API | Session cookie name | `kh_session` |
-| `COOKIE_DOMAIN` | API | Session cookie domain | `localhost` |
-| `COOKIE_SECURE` | API | Send cookie over HTTPS only | `false` (local) |
-| `COOKIE_SAMESITE` | API | Cookie SameSite policy | `lax` |
-| `LOG_LEVEL` | API | Log verbosity | `info` / `debug` |
-| `ERROR_REPORTING_DSN` | API | Error reporting endpoint (optional) | — |
-| `STORAGE_ENDPOINT` | API | Object storage endpoint (stroke assets) | — |
-| `STORAGE_BUCKET` | API | Object storage bucket | `kanjihanzi-assets` |
-| `STORAGE_REGION` | API | Object storage region | — |
-| `STORAGE_ACCESS_KEY_ID` | API | Object storage access key | — |
-| `STORAGE_SECRET_ACCESS_KEY` | API | Object storage secret | — |
-| `PUBLIC_ASSET_BASE_URL` | API | Public base URL for stroke assets | — |
-| `REDIS_URL` | API | Optional Redis (cache/rate-limit/jobs) | — |
+| Variable                    | App    | Purpose                                          | Example                                                         |
+| --------------------------- | ------ | ------------------------------------------------ | --------------------------------------------------------------- |
+| `NODE_ENV`                  | both   | Runtime mode                                     | `development`                                                   |
+| `PORT`                      | API    | API listen port                                  | `4000`                                                          |
+| `CORS_ORIGINS`              | API    | Comma-separated allowed browser origins          | `http://localhost:3000`                                         |
+| `WEB_URL`                   | root   | Web origin                                       | `http://localhost:3000`                                         |
+| `API_URL`                   | root   | API origin                                       | `http://localhost:4000`                                         |
+| `NEXT_PUBLIC_API_URL`       | Web    | Browser-facing API base URL (includes `/api/v1`) | `http://localhost:4000/api/v1`                                  |
+| `DATABASE_URL`              | API/DB | PostgreSQL connection string                     | `postgresql://app:local_dev_password@localhost:5432/kanjihanzi` |
+| `SESSION_SECRET`            | API    | Session signing secret (long random string)      | `openssl rand -base64 48`                                       |
+| `COOKIE_NAME`               | API    | Session cookie name                              | `kh_session`                                                    |
+| `COOKIE_DOMAIN`             | API    | Session cookie domain                            | `localhost`                                                     |
+| `COOKIE_SECURE`             | API    | Send cookie over HTTPS only                      | `false` (local)                                                 |
+| `COOKIE_SAMESITE`           | API    | Cookie SameSite policy                           | `lax`                                                           |
+| `LOG_LEVEL`                 | API    | Log verbosity                                    | `info` / `debug`                                                |
+| `ERROR_REPORTING_DSN`       | API    | Error reporting endpoint (optional)              | —                                                               |
+| `STORAGE_ENDPOINT`          | API    | Object storage endpoint (stroke assets)          | —                                                               |
+| `STORAGE_BUCKET`            | API    | Object storage bucket                            | `kanjihanzi-assets`                                             |
+| `STORAGE_REGION`            | API    | Object storage region                            | —                                                               |
+| `STORAGE_ACCESS_KEY_ID`     | API    | Object storage access key                        | —                                                               |
+| `STORAGE_SECRET_ACCESS_KEY` | API    | Object storage secret                            | —                                                               |
+| `PUBLIC_ASSET_BASE_URL`     | API    | Public base URL for stroke assets                | —                                                               |
+| `REDIS_URL`                 | API    | Optional Redis (cache/rate-limit/jobs)           | —                                                               |
 
 Per-app templates: [.env.example](./.env.example) (root) and
 [apps/api/.env.example](./apps/api/.env.example).
@@ -308,17 +308,17 @@ Per-app templates: [.env.example](./.env.example) (root) and
 
 All orchestration delegates to workspaces through Turborepo.
 
-| Script | Description |
-|---|---|
-| `npm run build` | Build all workspaces (`turbo run build`) |
-| `npm run dev` | Run all workspaces in watch/dev mode |
-| `npm run lint` | Lint all workspaces |
-| `npm run lint:fix` | Lint and auto-fix all workspaces |
-| `npm run typecheck` | Type-check all workspaces (strict TS) |
-| `npm run test` | Run tests in all workspaces |
-| `npm run clean` | Remove workspace build outputs |
-| `npm run format` | Format the repository with Prettier |
-| `npm run format:check` | Verify formatting without writing |
+| Script                 | Description                              |
+| ---------------------- | ---------------------------------------- |
+| `npm run build`        | Build all workspaces (`turbo run build`) |
+| `npm run dev`          | Run all workspaces in watch/dev mode     |
+| `npm run lint`         | Lint all workspaces                      |
+| `npm run lint:fix`     | Lint and auto-fix all workspaces         |
+| `npm run typecheck`    | Type-check all workspaces (strict TS)    |
+| `npm run test`         | Run tests in all workspaces              |
+| `npm run clean`        | Remove workspace build outputs           |
+| `npm run format`       | Format the repository with Prettier      |
+| `npm run format:check` | Verify formatting without writing        |
 
 Database scripts live in `@kanjihanzi/db`:
 
@@ -340,14 +340,14 @@ npx turbo run test --filter=@kanjihanzi/api
 
 ## Testing
 
-| Suite | Command | What it runs |
-|---|---|---|
-| All workspaces | `npm run test` | Turborepo fan-out of each workspace's tests |
-| Web (Vitest) | `npm run test --workspace=@kanjihanzi/web` | Canvas engine (renderers, input, geometry, evaluators), stores, guest sync, review logic |
-| Web coverage | `npm run test:coverage --workspace=@kanjihanzi/web` | Vitest with v8 coverage |
-| Stroke data (Vitest) | `npm run test --workspace=@kanjihanzi/stroke-data` | Import adapters, normalization, validation, checksum, provenance |
-| API unit (Vitest) | `npx vitest run --config apps/api/vitest.config.ts` | API smoke tests |
-| API integration (Jest) | `npm run test --workspace=@kanjihanzi/api` | Boots the real NestJS app against PostgreSQL (auth, content reads, practice idempotency, review due, guest sync, progress summary, admin publish, health) |
+| Suite                  | Command                                             | What it runs                                                                                                                                              |
+| ---------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| All workspaces         | `npm run test`                                      | Turborepo fan-out of each workspace's tests                                                                                                               |
+| Web (Vitest)           | `npm run test --workspace=@kanjihanzi/web`          | Canvas engine (renderers, input, geometry, evaluators), stores, guest sync, review logic                                                                  |
+| Web coverage           | `npm run test:coverage --workspace=@kanjihanzi/web` | Vitest with v8 coverage                                                                                                                                   |
+| Stroke data (Vitest)   | `npm run test --workspace=@kanjihanzi/stroke-data`  | Import adapters, normalization, validation, checksum, provenance                                                                                          |
+| API unit (Vitest)      | `npx vitest run --config apps/api/vitest.config.ts` | API smoke tests                                                                                                                                           |
+| API integration (Jest) | `npm run test --workspace=@kanjihanzi/api`          | Boots the real NestJS app against PostgreSQL (auth, content reads, practice idempotency, review due, guest sync, progress summary, admin publish, health) |
 
 API integration tests need a database. Use the test compose override, which
 rebinds PostgreSQL to `127.0.0.1:5438` to avoid clashing with the dev instance:
@@ -371,11 +371,11 @@ CI ([.github/workflows/ci.yml](./.github/workflows/ci.yml)) runs install →
 
 ## Documentation map
 
-| Document | Contents |
-|---|---|
-| [kanjihanzi-studio-prd-system-design.md](./kanjihanzi-studio-prd-system-design.md) | Full product requirements and system design (authoritative). |
-| [docs/architecture.md](./docs/architecture.md) | Module map, practice attempt data flow (PRD 14.5), stroke-asset versioning. |
-| [docs/api.md](./docs/api.md) | Endpoint reference: method, path, auth, request/response examples. |
+| Document                                                                           | Contents                                                                    |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| [kanjihanzi-studio-prd-system-design.md](./kanjihanzi-studio-prd-system-design.md) | Full product requirements and system design (authoritative).                |
+| [docs/architecture.md](./docs/architecture.md)                                     | Module map, practice attempt data flow (PRD 14.5), stroke-asset versioning. |
+| [docs/api.md](./docs/api.md)                                                       | Endpoint reference: method, path, auth, request/response examples.          |
 
 ## License
 

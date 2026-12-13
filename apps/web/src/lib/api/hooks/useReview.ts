@@ -21,7 +21,7 @@ export function useReviewDue(filters: ListReviewDueQuery = {}) {
       if (filters.cursor) params.set('cursor', filters.cursor);
 
       const response = await apiClient.get<PaginatedApiSuccess<ReviewDueItem>>(
-        `/review/due?${params.toString()}`
+        `/review/due?${params.toString()}`,
       );
       return response;
     },

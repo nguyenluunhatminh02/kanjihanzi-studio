@@ -12,8 +12,8 @@
  * Technical Report, 1994.
  */
 
-import type { NormalizedPoint } from "@kanjihanzi/shared";
-import { euclideanDistance, type PointDistanceFn } from "./dtw";
+import type { NormalizedPoint } from '@kanjihanzi/shared';
+import { euclideanDistance, type PointDistanceFn } from './dtw';
 
 /** Result of a discrete Frechet computation. */
 export interface FrechetResult {
@@ -69,11 +69,7 @@ export function discreteFrechet(
     } else if (i === 0 && j > 0) {
       dp[i][j] = Math.max(compute(0, j - 1), d);
     } else {
-      const prev = Math.min(
-        compute(i - 1, j),
-        compute(i - 1, j - 1),
-        compute(i, j - 1),
-      );
+      const prev = Math.min(compute(i - 1, j), compute(i - 1, j - 1), compute(i, j - 1));
       dp[i][j] = Math.max(prev, d);
     }
 

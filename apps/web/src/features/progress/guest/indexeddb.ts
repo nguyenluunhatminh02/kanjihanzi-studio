@@ -6,11 +6,11 @@
  * deduplication during sync.
  */
 
-import type { GuestProgressRecordWithSync, SyncState } from "./types";
+import type { GuestProgressRecordWithSync, SyncState } from './types';
 
-const DB_NAME = "kanjihanzi-guest-progress";
+const DB_NAME = 'kanjihanzi-guest-progress';
 const DB_VERSION = 1;
-const STORE_NAME = "progress-records";
+const STORE_NAME = 'progress-records';
 const SCHEMA_VERSION = 1;
 
 /**
@@ -18,8 +18,8 @@ const SCHEMA_VERSION = 1;
  */
 function openDB(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    if (typeof indexedDB === "undefined") {
-      reject(new Error("IndexedDB is not available in this environment"));
+    if (typeof indexedDB === 'undefined') {
+      reject(new Error('IndexedDB is not available in this environment'));
       return;
     }
 
@@ -32,10 +32,10 @@ function openDB(): Promise<IDBDatabase> {
       const db = (event.target as IDBOpenDBRequest).result;
 
       if (!db.objectStoreNames.contains(STORE_NAME)) {
-        const store = db.createObjectStore(STORE_NAME, { keyPath: "recordId" });
-        store.createIndex("syncState", "syncState", { unique: false });
-        store.createIndex("characterId", "characterId", { unique: false });
-        store.createIndex("updatedAt", "updatedAt", { unique: false });
+        const store = db.createObjectStore(STORE_NAME, { keyPath: 'recordId' });
+        store.createIndex('syncState', 'syncState', { unique: false });
+        store.createIndex('characterId', 'characterId', { unique: false });
+        store.createIndex('updatedAt', 'updatedAt', { unique: false });
       }
     };
   });
@@ -46,7 +46,7 @@ function openDB(): Promise<IDBDatabase> {
  */
 async function withStore<T>(
   mode: IDBTransactionMode,
-  callback: (store: IDBObjectStore) => IDBRequest<T> | Promise<T>
+  callback: (store: IDBObjectStore) => IDBRequest<T> | Promise<T>,
 ): Promise<T> {
   const db = await openDB();
 
@@ -68,7 +68,7 @@ async function withStore<T>(
 
     transaction.onabort = () => {
       db.close();
-      reject(transaction.error ?? new Error("Transaction aborted"));
+      reject(transaction.error ?? new Error('Transaction aborted'));
     };
 
     const requestOrPromise = callback(store);
@@ -96,13 +96,13 @@ async function withStore<T>(
  * Generate a stable UUID for a guest progress record.
  */
 export function generateRecordId(): string {
-  if (typeof crypto !== "undefined" && crypto.randomUUID) {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
     return crypto.randomUUID();
   }
   // Fallback for environments without crypto.randomUUID
-  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
     const r = (Math.random() * 16) | 0;
-    const v = c === "x" ? r : (r & 0x3) | 0x8;
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
     return v.toString(16);
   });
 }
@@ -111,11 +111,14 @@ export function generateRecordId(): string {
  * Save or update a guest progress record.
  */
 export async function saveGuestProgress(
-  record: Omit<GuestProgressRecordWithSync, "syncState" | "createdAt" | "updatedAt" | "schemaVersion"> & {
+  record: Omit<
+    GuestProgressRecordWithSync,
+    'syncState' | 'createdAt' | 'updatedAt' | 'schemaVersion'
+  > & {
     recordId?: string;
     schemaVersion?: number;
     createdAt?: string;
-  }
+  },
 ): Promise<GuestProgressRecordWithSync> {
   const now = new Date().toISOString();
   const recordId = record.recordId ?? generateRecordId();
@@ -124,12 +127,12 @@ export async function saveGuestProgress(
     ...record,
     recordId,
     schemaVersion: record.schemaVersion ?? SCHEMA_VERSION,
-    syncState: "pending",
+    syncState: 'pending',
     createdAt: record.createdAt ?? now,
     updatedAt: now,
   };
 
-  await withStore("readwrite", (store) => store.put(fullRecord));
+  await withStore('readwrite', (store) => store.put(fullRecord));
 
   return fullRecord;
 }
@@ -138,26 +141,26 @@ export async function saveGuestProgress(
  * Get a guest progress record by recordId.
  */
 export async function getGuestProgress(
-  recordId: string
+  recordId: string,
 ): Promise<GuestProgressRecordWithSync | undefined> {
-  return withStore("readonly", (store) => store.get(recordId));
+  return withStore('readonly', (store) => store.get(recordId));
 }
 
 /**
  * Get all guest progress records.
  */
 export async function getAllGuestProgress(): Promise<GuestProgressRecordWithSync[]> {
-  return withStore("readonly", (store) => store.getAll());
+  return withStore('readonly', (store) => store.getAll());
 }
 
 /**
  * Get guest progress records by sync state.
  */
 export async function getGuestProgressBySyncState(
-  syncState: SyncState
+  syncState: SyncState,
 ): Promise<GuestProgressRecordWithSync[]> {
-  return withStore("readonly", (store) => {
-    const index = store.index("syncState");
+  return withStore('readonly', (store) => {
+    const index = store.index('syncState');
     return index.getAll(syncState);
   });
 }
@@ -166,10 +169,10 @@ export async function getGuestProgressBySyncState(
  * Get guest progress records for a specific character.
  */
 export async function getGuestProgressByCharacter(
-  characterId: string
+  characterId: string,
 ): Promise<GuestProgressRecordWithSync[]> {
-  return withStore("readonly", (store) => {
-    const index = store.index("characterId");
+  return withStore('readonly', (store) => {
+    const index = store.index('characterId');
     return index.getAll(characterId);
   });
 }
@@ -177,10 +180,7 @@ export async function getGuestProgressByCharacter(
 /**
  * Update the sync state of a record.
  */
-export async function updateSyncState(
-  recordId: string,
-  syncState: SyncState
-): Promise<void> {
+export async function updateSyncState(recordId: string, syncState: SyncState): Promise<void> {
   const record = await getGuestProgress(recordId);
   if (!record) {
     throw new Error(`Record not found: ${recordId}`);
@@ -192,17 +192,14 @@ export async function updateSyncState(
     updatedAt: new Date().toISOString(),
   };
 
-  await withStore("readwrite", (store) => store.put(updated));
+  await withStore('readwrite', (store) => store.put(updated));
 }
 
 /**
  * Update sync states for multiple records.
  */
-export async function updateSyncStates(
-  recordIds: string[],
-  syncState: SyncState
-): Promise<void> {
-  await withStore("readwrite", async (store) => {
+export async function updateSyncStates(recordIds: string[], syncState: SyncState): Promise<void> {
+  await withStore('readwrite', async (store) => {
     const now = new Date().toISOString();
     for (const recordId of recordIds) {
       const record = await store.get(recordId);
@@ -222,24 +219,24 @@ export async function updateSyncStates(
  * Delete a guest progress record.
  */
 export async function deleteGuestProgress(recordId: string): Promise<void> {
-  await withStore("readwrite", (store) => store.delete(recordId));
+  await withStore('readwrite', (store) => store.delete(recordId));
 }
 
 /**
  * Delete all guest progress records.
  */
 export async function clearAllGuestProgress(): Promise<void> {
-  await withStore("readwrite", (store) => store.clear());
+  await withStore('readwrite', (store) => store.clear());
 }
 
 /**
  * Delete all synced guest progress records.
  */
 export async function clearSyncedGuestProgress(): Promise<void> {
-  const synced = await getGuestProgressBySyncState("synced");
+  const synced = await getGuestProgressBySyncState('synced');
   if (synced.length === 0) return;
 
-  await withStore("readwrite", async (store) => {
+  await withStore('readwrite', async (store) => {
     for (const record of synced) {
       store.delete(record.recordId);
     }
@@ -270,6 +267,6 @@ export async function getSyncStateCounts(): Promise<Record<SyncState, number>> {
  * Check if there are any pending records to sync.
  */
 export async function hasPendingSync(): Promise<boolean> {
-  const pending = await getGuestProgressBySyncState("pending");
+  const pending = await getGuestProgressBySyncState('pending');
   return pending.length > 0;
 }

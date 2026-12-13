@@ -61,8 +61,7 @@ export class UpdateLessonDto {
   status?: ContentStatus;
 
   @ApiPropertyOptional({
-    description:
-      'Full replacement set of character links; empty array clears all links',
+    description: 'Full replacement set of character links; empty array clears all links',
     type: [LessonCharacterLinkDto],
   })
   @IsOptional()

@@ -71,10 +71,7 @@ export function useCursorPages<TItem>(query: CursorQueryResult<TItem>) {
   const loadMore = () => {
     if (lastPage.items === null || lastPage.nextCursor === null) return;
     const nextCursor = lastPage.nextCursor;
-    setPages((prev) => [
-      ...prev,
-      { cursor: nextCursor, items: null, nextCursor: null },
-    ]);
+    setPages((prev) => [...prev, { cursor: nextCursor, items: null, nextCursor: null }]);
   };
 
   return {

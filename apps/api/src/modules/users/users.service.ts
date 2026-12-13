@@ -27,10 +27,7 @@ export class UsersService {
    * PATCH /users/me — update displayName and/or preferred language/script.
    * An empty patch is a no-op that returns the current profile.
    */
-  async updateProfile(
-    userId: string,
-    patch: UpdateProfileRequest,
-  ): Promise<UserProfile> {
+  async updateProfile(userId: string, patch: UpdateProfileRequest): Promise<UserProfile> {
     const data: Prisma.UserUpdateInput = {};
 
     if (patch.displayName !== undefined) {
@@ -72,10 +69,7 @@ export class UsersService {
    * PATCH /users/me/settings — update preferred language and/or script.
    * An empty patch is a no-op that returns the current settings.
    */
-  async updateSettings(
-    userId: string,
-    patch: UpdateSettingsRequest,
-  ): Promise<UserSettings> {
+  async updateSettings(userId: string, patch: UpdateSettingsRequest): Promise<UserSettings> {
     const data: Prisma.UserUpdateInput = {};
     if (patch.preferredLanguage !== undefined) {
       data.preferredLanguage = patch.preferredLanguage;
@@ -99,11 +93,7 @@ export class UsersService {
   private async findUser(userId: string): Promise<User> {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) {
-      throw new ApiHttpException(
-        HttpStatus.NOT_FOUND,
-        'NOT_FOUND',
-        'User not found',
-      );
+      throw new ApiHttpException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'User not found');
     }
     return user;
   }

@@ -1,14 +1,14 @@
-"use client";
+'use client';
 
 /**
  * Today's Review card (PRD section 10.2).
  * Shows due character count and CTA to start review session.
  */
 
-import Link from "next/link";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { BookOpen } from "lucide-react";
+import Link from 'next/link';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { BookOpen } from 'lucide-react';
 
 interface ReviewCardProps {
   dueCount: number;
@@ -29,7 +29,7 @@ export function ReviewCard({ dueCount }: ReviewCardProps) {
         <div className="text-center py-4">
           <p className="text-4xl font-bold">{dueCount}</p>
           <p className="text-sm text-muted-foreground mt-1">
-            {dueCount === 1 ? "character" : "characters"} due
+            {dueCount === 1 ? 'character' : 'characters'} due
           </p>
         </div>
 

@@ -6,14 +6,14 @@
  * inside this controller (refs), never in React state.
  */
 
-import type { UserStroke } from "@kanjihanzi/shared";
+import type { UserStroke } from '@kanjihanzi/shared';
 import {
   distance,
   generateStrokeId,
   normalizePoint,
   pathLength,
   type InputControllerOptions,
-} from "./types";
+} from './types';
 
 /** Default minimum points for a valid stroke. */
 const DEFAULT_MIN_POINTS = 3;
@@ -28,9 +28,7 @@ const DEFAULT_MIN_DISTANCE = 0.01;
  */
 export class InputController {
   private readonly element: HTMLElement;
-  private readonly options: Required<
-    Pick<InputControllerOptions, "minPoints" | "minDistance">
-  > &
+  private readonly options: Required<Pick<InputControllerOptions, 'minPoints' | 'minDistance'>> &
     InputControllerOptions;
 
   private activePointerId: number | null = null;
@@ -39,7 +37,7 @@ export class InputController {
 
   private readonly handlePointerDown = (event: PointerEvent): void => {
     if (this.activePointerId !== null) return;
-    if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
 
     event.preventDefault();
 
@@ -104,14 +102,9 @@ export class InputController {
     this.activeStroke = null;
 
     const pointCount = stroke.points.length;
-    const length = pathLength(
-      stroke.points.map((p) => ({ x: p.x, y: p.y })),
-    );
+    const length = pathLength(stroke.points.map((p) => ({ x: p.x, y: p.y })));
 
-    if (
-      pointCount >= this.options.minPoints &&
-      length >= this.options.minDistance
-    ) {
+    if (pointCount >= this.options.minPoints && length >= this.options.minDistance) {
       this.completedStrokes.push(stroke);
       this.options.onStrokeEnd?.(stroke);
       this.options.onStrokesChange?.([...this.completedStrokes]);
@@ -149,11 +142,11 @@ export class InputController {
       ...options,
     };
 
-    element.addEventListener("pointerdown", this.handlePointerDown);
-    element.addEventListener("pointermove", this.handlePointerMove);
-    element.addEventListener("pointerup", this.handlePointerUp);
-    element.addEventListener("pointercancel", this.handlePointerCancel);
-    element.addEventListener("lostpointercapture", this.handleLostCapture);
+    element.addEventListener('pointerdown', this.handlePointerDown);
+    element.addEventListener('pointermove', this.handlePointerMove);
+    element.addEventListener('pointerup', this.handlePointerUp);
+    element.addEventListener('pointercancel', this.handlePointerCancel);
+    element.addEventListener('lostpointercapture', this.handleLostCapture);
   }
 
   /** Whether a stroke is currently being drawn. */
@@ -200,11 +193,11 @@ export class InputController {
   /** Detach all listeners and release capture. Safe to call twice. */
   destroy(): void {
     this.cancelActiveStroke();
-    this.element.removeEventListener("pointerdown", this.handlePointerDown);
-    this.element.removeEventListener("pointermove", this.handlePointerMove);
-    this.element.removeEventListener("pointerup", this.handlePointerUp);
-    this.element.removeEventListener("pointercancel", this.handlePointerCancel);
-    this.element.removeEventListener("lostpointercapture", this.handleLostCapture);
+    this.element.removeEventListener('pointerdown', this.handlePointerDown);
+    this.element.removeEventListener('pointermove', this.handlePointerMove);
+    this.element.removeEventListener('pointerup', this.handlePointerUp);
+    this.element.removeEventListener('pointercancel', this.handlePointerCancel);
+    this.element.removeEventListener('lostpointercapture', this.handleLostCapture);
   }
 
   private releaseCapture(pointerId: number): void {

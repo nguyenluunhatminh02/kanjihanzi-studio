@@ -10,12 +10,7 @@ import type { INestApplication } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { createTestApp } from './support/app';
 import { assertDatabaseReachable, closeDb } from './support/db';
-import {
-  API,
-  agentFor,
-  findSeededCharacter,
-  registerUser,
-} from './support/fixtures';
+import { API, agentFor, findSeededCharacter, registerUser } from './support/fixtures';
 
 describe('guest progress sync (merge + dedup)', () => {
   let app: INestApplication;
@@ -61,10 +56,12 @@ describe('guest progress sync (merge + dedup)', () => {
   }
 
   it('requires authentication', async () => {
-    const res = await agentFor(app).post(`${API}/progress/sync`).send({
-      batchId: randomUUID(),
-      records: [buildRecord()],
-    });
+    const res = await agentFor(app)
+      .post(`${API}/progress/sync`)
+      .send({
+        batchId: randomUUID(),
+        records: [buildRecord()],
+      });
     expect(res.status).toBe(401);
   });
 

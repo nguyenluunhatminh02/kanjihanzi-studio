@@ -23,8 +23,7 @@ export function useProgressSummary() {
 export function useTrackProgress(trackId: string) {
   return useQuery({
     queryKey: queryKeys.progress.tracks(trackId),
-    queryFn: () =>
-      apiClient.get<ApiSuccess<TrackProgress>>(`/progress/tracks/${trackId}`),
+    queryFn: () => apiClient.get<ApiSuccess<TrackProgress>>(`/progress/tracks/${trackId}`),
     select: (data) => data.data,
     enabled: !!trackId,
   });
@@ -41,7 +40,7 @@ export function useCharacterProgress(filters: ListCharacterProgressQuery = {}) {
       if (filters.cursor) params.set('cursor', filters.cursor);
 
       const response = await apiClient.get<ApiSuccess<CharacterProgress[]>>(
-        `/progress/characters?${params.toString()}`
+        `/progress/characters?${params.toString()}`,
       );
       return response.data;
     },
@@ -51,8 +50,7 @@ export function useCharacterProgress(filters: ListCharacterProgressQuery = {}) {
 export function useLessonCompletions() {
   return useQuery({
     queryKey: queryKeys.progress.lessons(),
-    queryFn: () =>
-      apiClient.get<ApiSuccess<LessonCompletion[]>>('/progress/lessons'),
+    queryFn: () => apiClient.get<ApiSuccess<LessonCompletion[]>>('/progress/lessons'),
     select: (data) => data.data,
   });
 }

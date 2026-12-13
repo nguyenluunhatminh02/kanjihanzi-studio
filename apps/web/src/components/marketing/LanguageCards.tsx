@@ -57,8 +57,8 @@ export function LanguageCards() {
           </h2>
           <InkBrushStroke className="mx-auto mt-4 h-5 w-36" />
           <p className="mx-auto mt-5 max-w-xl text-base text-[#1a1a1a]/65">
-            Two independent programs on one platform. Script differences are
-            respected — never assumed identical.
+            Two independent programs on one platform. Script differences are respected — never
+            assumed identical.
           </p>
         </div>
 
@@ -95,12 +95,8 @@ export function LanguageCards() {
               </div>
 
               <div className="flex flex-1 flex-col px-7 pb-7 pt-6">
-                <h3 className="font-serif text-2xl font-semibold text-[#1a1a1a]">
-                  {lang.title}
-                </h3>
-                <p className="mt-1 text-sm font-medium text-[#c23a2b]">
-                  {lang.track}
-                </p>
+                <h3 className="font-serif text-2xl font-semibold text-[#1a1a1a]">{lang.title}</h3>
+                <p className="mt-1 text-sm font-medium text-[#c23a2b]">{lang.track}</p>
                 <p className="mt-4 flex-1 text-sm leading-relaxed text-[#1a1a1a]/65">
                   {lang.description}
                 </p>

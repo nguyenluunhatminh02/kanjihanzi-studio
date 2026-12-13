@@ -6,7 +6,7 @@
  * message together with the per-stroke feedback list.
  */
 
-import type { StrokeEvaluation } from "@kanjihanzi/shared";
+import type { StrokeEvaluation } from '@kanjihanzi/shared';
 
 /** Per-stroke evaluation plus its readable feedback string (PRD 17.10). */
 export interface StrokeFeedback extends StrokeEvaluation {
@@ -27,7 +27,7 @@ export interface StrokeFeedbackContext {
 /** Inputs required to compose the overall attempt message. */
 export interface AttemptFeedbackInput {
   /** Final practice result. */
-  result: "PASSED" | "NEEDS_IMPROVEMENT" | "INCOMPLETE";
+  result: 'PASSED' | 'NEEDS_IMPROVEMENT' | 'INCOMPLETE';
   /** Number of reference strokes. */
   totalStrokes: number;
   /** Number of reference strokes that passed. */

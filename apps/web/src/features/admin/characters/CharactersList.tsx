@@ -92,10 +92,7 @@ export function CharactersList() {
         <CardContent>
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
             <div className="space-y-1.5">
-              <label
-                htmlFor="character-search"
-                className="text-sm font-medium leading-none"
-              >
+              <label htmlFor="character-search" className="text-sm font-medium leading-none">
                 Search
               </label>
               <Input
@@ -107,10 +104,7 @@ export function CharactersList() {
               />
             </div>
             <div className="space-y-1.5">
-              <label
-                htmlFor="character-language"
-                className="text-sm font-medium leading-none"
-              >
+              <label htmlFor="character-language" className="text-sm font-medium leading-none">
                 Language
               </label>
               <Select
@@ -130,10 +124,7 @@ export function CharactersList() {
               </Select>
             </div>
             <div className="space-y-1.5">
-              <label
-                htmlFor="character-script"
-                className="text-sm font-medium leading-none"
-              >
+              <label htmlFor="character-script" className="text-sm font-medium leading-none">
                 Script
               </label>
               <Select
@@ -153,16 +144,10 @@ export function CharactersList() {
               </Select>
             </div>
             <div className="space-y-1.5">
-              <label
-                htmlFor="character-status"
-                className="text-sm font-medium leading-none"
-              >
+              <label htmlFor="character-status" className="text-sm font-medium leading-none">
                 Status
               </label>
-              <Select
-                value={status}
-                onValueChange={(v) => setStatus(v as ContentStatus | 'ALL')}
-              >
+              <Select value={status} onValueChange={(v) => setStatus(v as ContentStatus | 'ALL')}>
                 <SelectTrigger id="character-status">
                   <SelectValue />
                 </SelectTrigger>
@@ -214,8 +199,8 @@ export function CharactersList() {
             >
               <p className="font-medium">Could not load characters</p>
               <p className="mt-1">
-                {error instanceof Error ? error.message : 'Unknown error'}. The
-                GET /admin/characters endpoint may not be implemented yet.
+                {error instanceof Error ? error.message : 'Unknown error'}. The GET
+                /admin/characters endpoint may not be implemented yet.
               </p>
             </div>
           ) : characters.length === 0 ? (
@@ -241,10 +226,7 @@ export function CharactersList() {
                 </thead>
                 <tbody>
                   {characters.map((character) => (
-                    <tr
-                      key={character.id}
-                      className="border-b border-border/50 last:border-0"
-                    >
+                    <tr key={character.id} className="border-b border-border/50 last:border-0">
                       <td className="py-2.5 pr-3">
                         <span
                           className="text-xl font-serif"
@@ -254,12 +236,10 @@ export function CharactersList() {
                         </span>
                       </td>
                       <td className="py-2.5 pr-3">
-                        {LANGUAGE_LABELS[character.languageCode] ??
-                          character.languageCode}
+                        {LANGUAGE_LABELS[character.languageCode] ?? character.languageCode}
                       </td>
                       <td className="py-2.5 pr-3 text-muted-foreground">
-                        {SCRIPT_VARIANT_LABELS[character.scriptVariant] ??
-                          character.scriptVariant}
+                        {SCRIPT_VARIANT_LABELS[character.scriptVariant] ?? character.scriptVariant}
                       </td>
                       <td className="py-2.5 pr-3">{character.strokeCount}</td>
                       <td className="max-w-[12rem] truncate py-2.5 pr-3 text-muted-foreground">

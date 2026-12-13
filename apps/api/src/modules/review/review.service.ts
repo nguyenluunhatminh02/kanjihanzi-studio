@@ -1,9 +1,4 @@
-import {
-  Injectable,
-  Logger,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, BadRequestException } from '@nestjs/common';
 import type {
   ReviewDueItem,
   CompleteReviewResponse,
@@ -58,10 +53,7 @@ export class ReviewService {
 
     // Batch-load mastery scores for the page (one query, no N+1).
     const characterIds = schedules.map((schedule) => schedule.characterId);
-    const progressRows = await this.repository.getProgressForCharacters(
-      userId,
-      characterIds,
-    );
+    const progressRows = await this.repository.getProgressForCharacters(userId, characterIds);
     const masteryByCharacter = new Map(
       progressRows.map((row) => [row.characterId, Number(row.masteryScore)]),
     );
@@ -156,13 +148,12 @@ export class ReviewService {
    * Get review statistics for a user (PRD section 20.8).
    */
   async getReviewStats(userId: string): Promise<ReviewStats> {
-    const [dueCount, scheduledCount, reviewedLast7Days, averageInterval] =
-      await Promise.all([
-        this.repository.countDue(userId),
-        this.repository.countScheduled(userId),
-        this.repository.countReviewedLast7Days(userId),
-        this.repository.calculateAverageInterval(userId),
-      ]);
+    const [dueCount, scheduledCount, reviewedLast7Days, averageInterval] = await Promise.all([
+      this.repository.countDue(userId),
+      this.repository.countScheduled(userId),
+      this.repository.countReviewedLast7Days(userId),
+      this.repository.calculateAverageInterval(userId),
+    ]);
 
     return {
       dueCount,

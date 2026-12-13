@@ -33,7 +33,11 @@ function dedupe(points: readonly NormalizedPoint[]): NormalizedPoint[] {
   const result: NormalizedPoint[] = [];
   for (const point of points) {
     const last = result[result.length - 1];
-    if (last && Math.abs(last.x - point.x) < DEDUPE_EPSILON && Math.abs(last.y - point.y) < DEDUPE_EPSILON) {
+    if (
+      last &&
+      Math.abs(last.x - point.x) < DEDUPE_EPSILON &&
+      Math.abs(last.y - point.y) < DEDUPE_EPSILON
+    ) {
       continue;
     }
     result.push(point);

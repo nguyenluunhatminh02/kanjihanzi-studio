@@ -153,9 +153,7 @@ export class AdminController {
   @ApiParam({ name: 'id', description: 'Lesson UUID', format: 'uuid' })
   @ApiResponse({ status: 200, description: 'Lesson detail' })
   @ApiResponse({ status: 404, description: 'Lesson not found' })
-  async getLesson(
-    @Param('id', ParseUUIDPipe) id: string,
-  ): Promise<ApiSuccess<AdminLessonDetail>> {
+  async getLesson(@Param('id', ParseUUIDPipe) id: string): Promise<ApiSuccess<AdminLessonDetail>> {
     const result = await this.adminService.getLessonDetail(id);
     return { data: result };
   }

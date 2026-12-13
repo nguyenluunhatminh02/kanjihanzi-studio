@@ -3,16 +3,9 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import type {
-  AdminLessonCharacterLink,
-  ContentStatus,
-  LevelSummary,
-} from '@kanjihanzi/shared';
+import type { AdminLessonCharacterLink, ContentStatus, LevelSummary } from '@kanjihanzi/shared';
 import { createLessonFormSchema } from '@kanjihanzi/shared';
-import {
-  useCreateLesson,
-  useUpdateLesson,
-} from '@/lib/api/hooks/useAdmin';
+import { useCreateLesson, useUpdateLesson } from '@/lib/api/hooks/useAdmin';
 import { useTracks, useLevels } from '@/lib/api/hooks/useLearning';
 import { useCharacters } from '@/lib/api/hooks/useCharacters';
 import {
@@ -75,8 +68,7 @@ function stateFromLesson(lesson: {
     title: lesson.title,
     description: lesson.description ?? '',
     sortOrder: String(lesson.sortOrder),
-    estimatedMinutes:
-      lesson.estimatedMinutes != null ? String(lesson.estimatedMinutes) : '',
+    estimatedMinutes: lesson.estimatedMinutes != null ? String(lesson.estimatedMinutes) : '',
     status: lesson.status,
   };
 }
@@ -106,15 +98,11 @@ export function LessonForm({ lesson, defaultLevelId }: LessonFormProps) {
   const isEdit = lesson != null;
 
   const [values, setValues] = useState<LessonFormState>(() =>
-    lesson
-      ? stateFromLesson(lesson)
-      : createEmptyState(defaultLevelId),
+    lesson ? stateFromLesson(lesson) : createEmptyState(defaultLevelId),
   );
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | undefined>(undefined);
-  const [successMessage, setSuccessMessage] = useState<string | undefined>(
-    undefined,
-  );
+  const [successMessage, setSuccessMessage] = useState<string | undefined>(undefined);
 
   const createMutation = useCreateLesson();
   const updateMutation = useUpdateLesson(lesson?.id ?? '');
@@ -131,9 +119,9 @@ export function LessonForm({ lesson, defaultLevelId }: LessonFormProps) {
     }
   }, [lesson, defaultLevelId]);
 
-  const [assignment, setAssignment] = useState<
-    AdminLessonCharacterLink[]
-  >(() => lesson?.characters ?? []);
+  const [assignment, setAssignment] = useState<AdminLessonCharacterLink[]>(
+    () => lesson?.characters ?? [],
+  );
 
   useEffect(() => {
     if (lesson?.characters) {
@@ -141,10 +129,7 @@ export function LessonForm({ lesson, defaultLevelId }: LessonFormProps) {
     }
   }, [lesson]);
 
-  function patch<K extends keyof LessonFormState>(
-    key: K,
-    value: LessonFormState[K],
-  ) {
+  function patch<K extends keyof LessonFormState>(key: K, value: LessonFormState[K]) {
     setValues((prev) => ({ ...prev, [key]: value }));
     setFieldErrors((prev) => {
       if (!(key in prev)) return prev;
@@ -176,8 +161,7 @@ export function LessonForm({ lesson, defaultLevelId }: LessonFormProps) {
       description: parsed.data.description || undefined,
       sortOrder: parsed.data.sortOrder,
       estimatedMinutes:
-        parsed.data.estimatedMinutes === '' ||
-        parsed.data.estimatedMinutes == null
+        parsed.data.estimatedMinutes === '' || parsed.data.estimatedMinutes == null
           ? undefined
           : Number(parsed.data.estimatedMinutes),
       status: parsed.data.status,
@@ -224,8 +208,7 @@ export function LessonForm({ lesson, defaultLevelId }: LessonFormProps) {
           <CardHeader>
             <CardTitle className="text-base">Lesson details</CardTitle>
             <CardDescription>
-              A lesson belongs to a level and holds an ordered set of characters
-              (FR-003–FR-006).
+              A lesson belongs to a level and holds an ordered set of characters (FR-003–FR-006).
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
@@ -377,16 +360,15 @@ function LevelSelect({
   // When a level is already chosen, resolve its track so the tree stays in sync.
   useEffect(() => {
     if (!value || selectedTrackId) return;
-    const track = tracks?.find((t) =>
-      // TrackSummary embeds levels as {code,name} only; match via level list below.
-      t.levels.length > 0,
+    const track = tracks?.find(
+      (t) =>
+        // TrackSummary embeds levels as {code,name} only; match via level list below.
+        t.levels.length > 0,
     );
     if (track) setSelectedTrackId(track.id);
   }, [tracks, value, selectedTrackId]);
 
-  const { data: levels, isLoading: levelsLoading } = useLevels(
-    selectedTrackId ?? '',
-  );
+  const { data: levels, isLoading: levelsLoading } = useLevels(selectedTrackId ?? '');
 
   // Resolve which track owns the currently selected level.
   const levelOptions = useMemo(() => {
@@ -407,11 +389,7 @@ function LevelSelect({
           onChange('');
         }}
       >
-        <SelectTrigger
-          id="lesson-track"
-          aria-invalid={invalid}
-          aria-label="Learning track"
-        >
+        <SelectTrigger id="lesson-track" aria-invalid={invalid} aria-label="Learning track">
           <SelectValue placeholder="Select track" />
         </SelectTrigger>
         <SelectContent>
@@ -422,16 +400,8 @@ function LevelSelect({
           ))}
         </SelectContent>
       </Select>
-      <Select
-        value={value}
-        onValueChange={onChange}
-        disabled={!selectedTrackId || levelsLoading}
-      >
-        <SelectTrigger
-          id="lesson-level"
-          aria-invalid={invalid}
-          aria-label="Level"
-        >
+      <Select value={value} onValueChange={onChange} disabled={!selectedTrackId || levelsLoading}>
+        <SelectTrigger id="lesson-level" aria-invalid={invalid} aria-label="Level">
           <SelectValue
             placeholder={
               !selectedTrackId
@@ -482,10 +452,7 @@ export function CharacterAssignmentEditor({
     limit: 8,
   });
 
-  const assignedIds = useMemo(
-    () => new Set(rows.map((r) => r.characterId)),
-    [rows],
-  );
+  const assignedIds = useMemo(() => new Set(rows.map((r) => r.characterId)), [rows]);
 
   const candidates = (searchResults?.pages.flatMap((page) => page.data) ?? []).filter(
     (c) => !assignedIds.has(c.id),
@@ -509,10 +476,7 @@ export function CharacterAssignmentEditor({
 
   function add(characterId: string, glyph: string) {
     if (assignedIds.has(characterId)) return;
-    onChange([
-      ...rows,
-      { characterId, glyph, sortOrder: rows.length },
-    ]);
+    onChange([...rows, { characterId, glyph, sortOrder: rows.length }]);
     setSearch('');
   }
 
@@ -523,18 +487,14 @@ export function CharacterAssignmentEditor({
           <div>
             <CardTitle className="text-base">Characters</CardTitle>
             <CardDescription>
-              Ordered assignment ({rows.length}). Order is the lesson sequence
-              learners follow.
+              Ordered assignment ({rows.length}). Order is the lesson sequence learners follow.
             </CardDescription>
           </div>
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-1.5">
-          <label
-            htmlFor="assign-search"
-            className="text-sm font-medium leading-none"
-          >
+          <label htmlFor="assign-search" className="text-sm font-medium leading-none">
             Add a character
           </label>
           <Input
@@ -548,9 +508,7 @@ export function CharacterAssignmentEditor({
           {debouncedSearch ? (
             <div className="rounded-md border border-border bg-muted/30">
               {searchLoading ? (
-                <p className="px-3 py-2 text-sm text-muted-foreground">
-                  Searching…
-                </p>
+                <p className="px-3 py-2 text-sm text-muted-foreground">Searching…</p>
               ) : candidates.length === 0 ? (
                 <p className="px-3 py-2 text-sm text-muted-foreground">
                   No matching characters available to add.
@@ -563,9 +521,7 @@ export function CharacterAssignmentEditor({
                       className="flex items-center justify-between gap-3 px-3 py-2"
                     >
                       <div className="flex min-w-0 items-center gap-3">
-                        <span className="text-lg font-serif">
-                          {character.glyph}
-                        </span>
+                        <span className="text-lg font-serif">{character.glyph}</span>
                         <span className="truncate text-sm text-muted-foreground">
                           {character.meanings[0] ?? ''}
                         </span>
@@ -657,9 +613,7 @@ interface LessonStatusBadgeProps {
 }
 
 export function LessonStatusBadge({ status }: LessonStatusBadgeProps) {
-  return (
-    <Badge variant={statusBadgeVariant(status)}>{status}</Badge>
-  );
+  return <Badge variant={statusBadgeVariant(status)}>{status}</Badge>;
 }
 
 /** Re-export LevelSummary for callers that need the type. */

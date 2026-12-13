@@ -11,18 +11,18 @@ export {
   denormalizePoint,
   fromSourceCoordinates,
   normalizePoint,
-} from "./coordinates";
+} from './coordinates';
 
-export { cleanStroke, DEFAULT_CLEAN_MIN_DISTANCE, DEFAULT_CORNER_ANGLE_DEG } from "./clean";
+export { cleanStroke, DEFAULT_CLEAN_MIN_DISTANCE, DEFAULT_CORNER_ANGLE_DEG } from './clean';
 
-export { boundingBox, distance, pathLength } from "./metrics";
+export { boundingBox, distance, pathLength } from './metrics';
 
 export {
   DEFAULT_RESAMPLE_POINT_COUNT,
   MAX_RESAMPLE_POINT_COUNT,
   MIN_RESAMPLE_POINT_COUNT,
   resampleStroke,
-} from "./resample";
+} from './resample';
 
 export type {
   BoundingBox,
@@ -30,4 +30,4 @@ export type {
   NormalizedPoint,
   PointerSample,
   ResampleStrokeOptions,
-} from "./types";
+} from './types';

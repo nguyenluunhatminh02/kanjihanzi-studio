@@ -6,26 +6,26 @@ control).
 
 ## What it does
 
-| Requirement | Behaviour |
-|---|---|
-| FR-016 | Strokes are drawn in defined `index` order, one after another |
-| FR-017 | A numbered badge marks the stroke currently being drawn |
-| FR-018 | `play()` / `pause()` / `replay()` control the sequence |
-| FR-019 | `setSpeed(0.5 \| 1 \| 2)` multiplies playback rate |
-| FR-020 | Missing / invalid stroke data reports `dataAvailability: "missing"` so the UI can show a fallback |
-| FR-021 | Every stroke carries `directionTrust: "verified" \| "approximate"`; unverified data is never labelled authoritative |
-| Section 13 | `prefers-reduced-motion: reduce` renders all strokes fully drawn, with no animation loop |
+| Requirement | Behaviour                                                                                                           |
+| ----------- | ------------------------------------------------------------------------------------------------------------------- |
+| FR-016      | Strokes are drawn in defined `index` order, one after another                                                       |
+| FR-017      | A numbered badge marks the stroke currently being drawn                                                             |
+| FR-018      | `play()` / `pause()` / `replay()` control the sequence                                                              |
+| FR-019      | `setSpeed(0.5 \| 1 \| 2)` multiplies playback rate                                                                  |
+| FR-020      | Missing / invalid stroke data reports `dataAvailability: "missing"` so the UI can show a fallback                   |
+| FR-021      | Every stroke carries `directionTrust: "verified" \| "approximate"`; unverified data is never labelled authoritative |
+| Section 13  | `prefers-reduced-motion: reduce` renders all strokes fully drawn, with no animation loop                            |
 
 ## Files
 
-| File | Role |
-|---|---|
-| `types.ts` | Public state, speed, status and controller contracts |
-| `prepare.ts` | Arc-length preparation of centerlines (cumulative lengths, duration, direction trust) |
-| `renderer.ts` | Pure canvas painting: progressive centerlines + stroke-number badge |
-| `controller.ts` | Framework-agnostic `StrokeAnimationController` (rAF loop, controls, reduced-motion) |
-| `useStrokeAnimation.ts` | React hook binding the controller to component state |
-| `index.ts` | Barrel export |
+| File                    | Role                                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------------- |
+| `types.ts`              | Public state, speed, status and controller contracts                                  |
+| `prepare.ts`            | Arc-length preparation of centerlines (cumulative lengths, duration, direction trust) |
+| `renderer.ts`           | Pure canvas painting: progressive centerlines + stroke-number badge                   |
+| `controller.ts`         | Framework-agnostic `StrokeAnimationController` (rAF loop, controls, reduced-motion)   |
+| `useStrokeAnimation.ts` | React hook binding the controller to component state                                  |
+| `index.ts`              | Barrel export                                                                         |
 
 ## Usage
 

@@ -58,8 +58,7 @@ export function Footer() {
           <div>
             <p className="mb-3 text-sm font-semibold">KanjiHanzi Studio</p>
             <p className="text-sm text-muted-foreground">
-              Deliberate character-writing practice for Japanese Kanji and
-              Chinese Hanzi.
+              Deliberate character-writing practice for Japanese Kanji and Chinese Hanzi.
             </p>
           </div>
           <LinkList title="Learn" links={productLinks} />
@@ -67,8 +66,7 @@ export function Footer() {
           <LinkList title="Legal" links={legalLinks} />
         </div>
         <p className="mt-10 border-t pt-6 text-center text-sm text-muted-foreground">
-          &copy; {new Date().getFullYear()} KanjiHanzi Studio. All rights
-          reserved.
+          &copy; {new Date().getFullYear()} KanjiHanzi Studio. All rights reserved.
         </p>
       </div>
     </footer>

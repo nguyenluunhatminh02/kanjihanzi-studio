@@ -2,10 +2,10 @@
  * Responsive character card grid with loading, empty and error states.
  */
 
-import type { CharacterSummary } from "@kanjihanzi/shared";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { CharacterCard } from "@/features/characters/components/CharacterCard";
+import type { CharacterSummary } from '@kanjihanzi/shared';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { CharacterCard } from '@/features/characters/components/CharacterCard';
 
 interface CharacterGridProps {
   characters: CharacterSummary[];
@@ -50,11 +50,9 @@ export function CharacterGrid({
         className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-10 text-center"
         role="alert"
       >
-        <p className="font-medium text-destructive">
-          Could not load characters.
-        </p>
+        <p className="font-medium text-destructive">Could not load characters.</p>
         <p className="mt-1 text-sm text-muted-foreground">
-          {errorMessage ?? "Check your connection and try again."}
+          {errorMessage ?? 'Check your connection and try again.'}
         </p>
         <Button variant="outline" className="mt-4" onClick={onRetry}>
           Retry
@@ -85,7 +83,7 @@ export function CharacterGrid({
       <div className="flex flex-col items-center gap-2">
         <p className="text-sm text-muted-foreground" aria-live="polite">
           Showing {characters.length} character
-          {characters.length === 1 ? "" : "s"}
+          {characters.length === 1 ? '' : 's'}
         </p>
         {hasNextPage ? (
           <Button
@@ -94,7 +92,7 @@ export function CharacterGrid({
             loading={isFetchingNextPage}
             disabled={isFetchingNextPage}
           >
-            {isFetchingNextPage ? "Loading…" : "Load more"}
+            {isFetchingNextPage ? 'Loading…' : 'Load more'}
           </Button>
         ) : (
           <p className="text-xs text-muted-foreground">End of results</p>

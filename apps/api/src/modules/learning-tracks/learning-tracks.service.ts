@@ -1,16 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import type {
-  LanguageCode,
-  LevelSummary,
-  TrackDetail,
-  TrackSummary,
-} from '@kanjihanzi/shared';
+import type { LanguageCode, LevelSummary, TrackDetail, TrackSummary } from '@kanjihanzi/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 
 /** Prisma row shape for a track with its language and ordered levels. */
-type TrackWithRelations = Awaited<
-  ReturnType<PrismaService['learningTrack']['findUnique']>
-> & {
+type TrackWithRelations = Awaited<ReturnType<PrismaService['learningTrack']['findUnique']>> & {
   language: { code: string };
   levels: Array<{
     id: string;

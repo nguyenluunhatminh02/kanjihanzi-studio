@@ -39,10 +39,7 @@ interface CurriculumTreeProps {
  * Track → level expandable tree (FR-003).
  * Selecting a level filters the lesson list; selecting again clears the filter.
  */
-export function CurriculumTree({
-  selectedLevelId,
-  onSelectLevel,
-}: CurriculumTreeProps) {
+export function CurriculumTree({ selectedLevelId, onSelectLevel }: CurriculumTreeProps) {
   const { data: tracks, isLoading } = useTracks();
   const [expandedTracks, setExpandedTracks] = useState<Set<string>>(new Set());
 
@@ -74,9 +71,7 @@ export function CurriculumTree({
     <Card>
       <CardHeader>
         <CardTitle className="text-base">Curriculum</CardTitle>
-        <CardDescription>
-          Tracks → levels. Select a level to filter lessons.
-        </CardDescription>
+        <CardDescription>Tracks → levels. Select a level to filter lessons.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-1">
         {selectedLevelId ? (
@@ -165,9 +160,7 @@ function TrackLevels({
         );
       })}
       {(levels ?? []).length === 0 ? (
-        <li className="px-2 py-1 text-xs text-muted-foreground">
-          No levels
-        </li>
+        <li className="px-2 py-1 text-xs text-muted-foreground">No levels</li>
       ) : null}
     </ul>
   );
@@ -204,15 +197,13 @@ export function LessonsAdminPage() {
         <div>
           <h2 className="text-2xl font-bold tracking-tight">Lessons</h2>
           <p className="text-muted-foreground">
-            Manage curriculum levels, lesson CRUD and ordered character
-            assignments (FR-006, FR-046).
+            Manage curriculum levels, lesson CRUD and ordered character assignments (FR-006,
+            FR-046).
           </p>
         </div>
         <Link
           href={
-            selectedLevelId
-              ? `/admin/lessons/new?levelId=${selectedLevelId}`
-              : '/admin/lessons/new'
+            selectedLevelId ? `/admin/lessons/new?levelId=${selectedLevelId}` : '/admin/lessons/new'
           }
           className="inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
         >
@@ -221,10 +212,7 @@ export function LessonsAdminPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
-        <CurriculumTree
-          selectedLevelId={selectedLevelId}
-          onSelectLevel={setSelectedLevelId}
-        />
+        <CurriculumTree selectedLevelId={selectedLevelId} onSelectLevel={setSelectedLevelId} />
 
         <div className="space-y-4">
           <Card>
@@ -234,10 +222,7 @@ export function LessonsAdminPage() {
             <CardContent>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <label
-                    htmlFor="lesson-search"
-                    className="text-sm font-medium leading-none"
-                  >
+                  <label htmlFor="lesson-search" className="text-sm font-medium leading-none">
                     Search
                   </label>
                   <Input
@@ -288,11 +273,7 @@ export function LessonsAdminPage() {
             </CardHeader>
             <CardContent>
               {isLoading ? (
-                <div
-                  className="space-y-2"
-                  aria-busy="true"
-                  aria-label="Loading lessons"
-                >
+                <div className="space-y-2" aria-busy="true" aria-label="Loading lessons">
                   {Array.from({ length: 4 }).map((_, i) => (
                     <Skeleton key={i} className="h-12 w-full" />
                   ))}
@@ -304,8 +285,8 @@ export function LessonsAdminPage() {
                 >
                   <p className="font-medium">Could not load lessons</p>
                   <p className="mt-1">
-                    {error instanceof Error ? error.message : 'Unknown error'}.
-                    The GET /admin/lessons endpoint may not be implemented yet.
+                    {error instanceof Error ? error.message : 'Unknown error'}. The GET
+                    /admin/lessons endpoint may not be implemented yet.
                   </p>
                 </div>
               ) : lessons.length === 0 ? (
@@ -330,10 +311,7 @@ export function LessonsAdminPage() {
                     </thead>
                     <tbody>
                       {lessons.map((lesson) => (
-                        <tr
-                          key={lesson.id}
-                          className="border-b border-border/50 last:border-0"
-                        >
+                        <tr key={lesson.id} className="border-b border-border/50 last:border-0">
                           <td className="py-2.5 pr-3">
                             <p className="font-medium">{lesson.title}</p>
                             {lesson.description ? (
@@ -346,9 +324,7 @@ export function LessonsAdminPage() {
                             {lesson.levelName ?? lesson.levelId}
                           </td>
                           <td className="py-2.5 pr-3">{lesson.sortOrder}</td>
-                          <td className="py-2.5 pr-3">
-                            {lesson.characterCount}
-                          </td>
+                          <td className="py-2.5 pr-3">{lesson.characterCount}</td>
                           <td className="py-2.5 pr-3 text-muted-foreground">
                             {lesson.estimatedMinutes ?? '—'}
                           </td>

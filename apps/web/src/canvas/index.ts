@@ -5,7 +5,7 @@
  */
 
 // Main component
-export { WritingCanvas, default as WritingCanvasDefault } from "./WritingCanvas";
+export { WritingCanvas, default as WritingCanvasDefault } from './WritingCanvas';
 
 // Types
 export type {
@@ -16,30 +16,22 @@ export type {
   PointerInputEvent,
   RenderContext,
   WritingCanvasProps,
-} from "./types";
+} from './types';
 
 // Engine
-export { CanvasEngine } from "./engine/CanvasEngine";
+export { CanvasEngine } from './engine/CanvasEngine';
 
 // Input
-export { InputController, distance } from "./input/InputController";
-export {
-  normalizePoint,
-  pathLength,
-  generateStrokeId,
-  sampleToPoint,
-} from "./input/types";
-export type {
-  InputControllerOptions,
-  InputControllerState,
-} from "./input/types";
+export { InputController, distance } from './input/InputController';
+export { normalizePoint, pathLength, generateStrokeId, sampleToPoint } from './input/types';
+export type { InputControllerOptions, InputControllerState } from './input/types';
 
 // Renderers
-export { GridRenderer } from "./renderers/GridRenderer";
-export { CharacterRenderer } from "./renderers/CharacterRenderer";
-export { ReferenceStrokeRenderer } from "./renderers/ReferenceStrokeRenderer";
-export { UserStrokeRenderer } from "./renderers/UserStrokeRenderer";
-export { FeedbackRenderer } from "./renderers/FeedbackRenderer";
+export { GridRenderer } from './renderers/GridRenderer';
+export { CharacterRenderer } from './renderers/CharacterRenderer';
+export { ReferenceStrokeRenderer } from './renderers/ReferenceStrokeRenderer';
+export { UserStrokeRenderer } from './renderers/UserStrokeRenderer';
+export { FeedbackRenderer } from './renderers/FeedbackRenderer';
 
 // Geometry
 export {
@@ -47,8 +39,8 @@ export {
   denormalizePoint,
   createPointerSample,
   fromSourceCoordinates,
-} from "./geometry/coordinates";
+} from './geometry/coordinates';
 
 // Hooks
-export { useCanvas, useStrokeOperations } from "./hooks/useCanvas";
-export type { UseCanvasResult, UseCanvasOptions } from "./hooks/useCanvas";
+export { useCanvas, useStrokeOperations } from './hooks/useCanvas';
+export type { UseCanvasResult, UseCanvasOptions } from './hooks/useCanvas';

@@ -47,22 +47,29 @@ export async function navigateToCharacterPractice(page: Page, characterId?: stri
   await waitForPageLoad(page);
 }
 
-export async function drawStroke(page: Page, startX: number, startY: number, endX: number, endY: number) {
+export async function drawStroke(
+  page: Page,
+  startX: number,
+  startY: number,
+  endX: number,
+  endY: number,
+) {
   const canvas = page.locator('canvas[aria-label="Character writing canvas"]');
   const box = await canvas.boundingBox();
   if (!box) throw new Error('Canvas not found');
-  
+
   await canvas.hover({ position: { x: startX * box.width, y: startY * box.height } });
   await page.mouse.down();
-  await page.mouse.move(
-    box.x + endX * box.width,
-    box.y + endY * box.height,
-    { steps: 10 }
-  );
+  await page.mouse.move(box.x + endX * box.width, box.y + endY * box.height, { steps: 10 });
   await page.mouse.up();
 }
 
-export async function registerUser(page: Page, email: string, password: string, displayName: string) {
+export async function registerUser(
+  page: Page,
+  email: string,
+  password: string,
+  displayName: string,
+) {
   await page.goto('/register');
   await waitForPageLoad(page);
   await page.fill('#displayName', displayName);

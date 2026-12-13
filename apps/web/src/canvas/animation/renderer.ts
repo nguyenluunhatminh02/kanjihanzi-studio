@@ -7,9 +7,9 @@
  * only paints the current snapshot.
  */
 
-import type { NormalizedPoint, ReferenceStroke } from "@kanjihanzi/shared";
-import { locateProgress } from "./prepare";
-import type { DirectionTrust, PreparedAnimationModel, PreparedStroke } from "./types";
+import type { NormalizedPoint, ReferenceStroke } from '@kanjihanzi/shared';
+import { locateProgress } from './prepare';
+import type { DirectionTrust, PreparedAnimationModel, PreparedStroke } from './types';
 
 /** Visual styling for the animation layer. */
 export interface StrokeAnimationStyle {
@@ -37,16 +37,16 @@ export interface StrokeAnimationStyle {
 
 /** Default visual style (dark ink on light paper, readable on both themes). */
 export const DEFAULT_ANIMATION_STYLE: StrokeAnimationStyle = {
-  completedColor: "#1f2937",
-  activeColor: "#2563eb",
+  completedColor: '#1f2937',
+  activeColor: '#2563eb',
   lineWidth: 10,
   upcomingOpacity: 0.18,
-  badgeBackground: "#2563eb",
-  badgeTextColor: "#ffffff",
+  badgeBackground: '#2563eb',
+  badgeTextColor: '#ffffff',
   badgeFontSize: 14,
   badgeSize: 26,
-  lineCap: "round",
-  lineJoin: "round",
+  lineCap: 'round',
+  lineJoin: 'round',
 };
 
 /** Options for a single render pass. */
@@ -135,10 +135,7 @@ export function buildStrokePath(
   if (segmentStart && segmentEnd) {
     const a = toCanvasPoint(segmentStart, width, height);
     const b = toCanvasPoint(segmentEnd, width, height);
-    path.lineTo(
-      a.x + (b.x - a.x) * segmentFraction,
-      a.y + (b.y - a.y) * segmentFraction,
-    );
+    path.lineTo(a.x + (b.x - a.x) * segmentFraction, a.y + (b.y - a.y) * segmentFraction);
   }
 
   return path;
@@ -179,8 +176,8 @@ export function drawStrokeBadge(
 
   ctx.fillStyle = style.badgeTextColor;
   ctx.font = `600 ${style.badgeFontSize * devicePixelRatio}px system-ui, sans-serif`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
   ctx.fillText(String(number), cx, cy + devicePixelRatio);
   ctx.restore();
 }
@@ -193,9 +190,7 @@ export function drawStrokeBadge(
  * drawn faintly so the learner can anticipate the full shape without the
  * sequence being spoiled.
  */
-export function renderStrokeAnimation(
-  options: RenderStrokeAnimationOptions,
-): void {
+export function renderStrokeAnimation(options: RenderStrokeAnimationOptions): void {
   const {
     ctx,
     model,
@@ -291,8 +286,8 @@ export function describeStrokeForAccessibility(
 ): string {
   const number = stroke.number;
   const trustLabel =
-    directionTrust === "verified"
-      ? "verified direction"
-      : "direction data is approximate and not verified";
+    directionTrust === 'verified'
+      ? 'verified direction'
+      : 'direction data is approximate and not verified';
   return `Stroke ${number}: ${trustLabel}.`;
 }

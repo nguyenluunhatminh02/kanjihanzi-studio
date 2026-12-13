@@ -11,9 +11,9 @@
  * Pure function, no external dependencies.
  */
 
-import type { NormalizedPoint } from "@kanjihanzi/shared";
-import { dtw, euclideanDistance, type PointDistanceFn } from "./dtw";
-import { discreteFrechet } from "./frechet";
+import type { NormalizedPoint } from '@kanjihanzi/shared';
+import { dtw, euclideanDistance, type PointDistanceFn } from './dtw';
+import { discreteFrechet } from './frechet';
 
 /** Configuration for trajectory similarity. */
 export interface TrajectorySimilarityOptions {
@@ -48,11 +48,7 @@ export function trajectorySimilarity(
   seq2: readonly NormalizedPoint[],
   options: TrajectorySimilarityOptions = {},
 ): TrajectorySimilarityResult {
-  const {
-    dtwWeight = 0.5,
-    frechetWeight = 0.5,
-    distanceFn = euclideanDistance,
-  } = options;
+  const { dtwWeight = 0.5, frechetWeight = 0.5, distanceFn = euclideanDistance } = options;
 
   if (seq1.length === 0 || seq2.length === 0) {
     return {

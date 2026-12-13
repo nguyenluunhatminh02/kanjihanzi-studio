@@ -72,11 +72,7 @@ export function Header() {
           </div>
         </div>
 
-        <MobileNav
-          isOpen={mobileOpen}
-          onClose={() => setMobileOpen(false)}
-          toggleRef={toggleRef}
-        />
+        <MobileNav isOpen={mobileOpen} onClose={() => setMobileOpen(false)} toggleRef={toggleRef} />
       </header>
     </>
   );

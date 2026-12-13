@@ -7,7 +7,7 @@ import type {
   ReviewOutcome,
   ReviewSuggestedAction,
   ScriptVariant,
-} from "../domain/types";
+} from '../domain/types';
 
 /** One due character returned by GET /review/due (PRD section 20.8). */
 export interface ReviewDueItem {

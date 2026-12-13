@@ -23,10 +23,10 @@ import type {
   StrokeAnimationListener,
   StrokeAnimationState,
   StrokeDataSource,
-} from "./types";
-import { ANIMATION_SPEEDS } from "./types";
-import { prepareStrokeAnimation } from "./prepare";
-import type { PreparedAnimationModel } from "./types";
+} from './types';
+import { ANIMATION_SPEEDS } from './types';
+import { prepareStrokeAnimation } from './prepare';
+import type { PreparedAnimationModel } from './types';
 
 const DEFAULT_OPTIONS: Required<StrokeAnimationControllerOptions> = {
   msPerSegment: 90,
@@ -52,13 +52,10 @@ export function createBrowserEnvironment(): StrokeAnimationEnvironment {
       return () => window.cancelAnimationFrame(id);
     },
     prefersReducedMotion() {
-      if (
-        typeof window === "undefined" ||
-        typeof window.matchMedia !== "function"
-      ) {
+      if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
         return false;
       }
-      return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     },
     now() {
       return performance.now();
@@ -88,8 +85,7 @@ export function computeProgress(
 }
 
 /** Options for constructing a controller. */
-export interface StrokeAnimationControllerConfig
-  extends StrokeAnimationControllerOptions {
+export interface StrokeAnimationControllerConfig extends StrokeAnimationControllerOptions {
   /** Initial stroke data. May be null; playback reports "unavailable". */
   strokeData?: StrokeDataSource;
   /** Overridable environment (tests, SSR). */
@@ -107,15 +103,13 @@ export interface StrokeAnimationControllerConfig
  * // later: controller.destroy();
  * ```
  */
-export class StrokeAnimationController
-  implements StrokeAnimationControllerLike
-{
+export class StrokeAnimationController implements StrokeAnimationControllerLike {
   private readonly options: Required<StrokeAnimationControllerOptions>;
   private readonly environment: StrokeAnimationEnvironment;
   private readonly listeners = new Set<StrokeAnimationListener>();
 
   private model: PreparedAnimationModel;
-  private status: AnimationStatus = "idle";
+  private status: AnimationStatus = 'idle';
   private speed: AnimationSpeed = 1;
   private currentStrokeIndex = 0;
   private strokeProgress = 0;
@@ -134,8 +128,7 @@ export class StrokeAnimationController
       maxStrokeMs: config.maxStrokeMs ?? DEFAULT_OPTIONS.maxStrokeMs,
     };
     this.environment = config.environment ?? createBrowserEnvironment();
-    this.model = prepareStrokeAnimation(config.strokeData ?? null, this.options)
-      .model;
+    this.model = prepareStrokeAnimation(config.strokeData ?? null, this.options).model;
     this.reducedMotion = this.environment.prefersReducedMotion();
     this.resetPlaybackPosition();
     this.applyReducedMotionPreference(true);
@@ -171,8 +164,8 @@ export class StrokeAnimationController
   /** Starts or resumes playback from the current position. */
   play(): void {
     if (this.destroyed) return;
-    if (this.model.dataAvailability === "missing") {
-      this.status = "unavailable";
+    if (this.model.dataAvailability === 'missing') {
+      this.status = 'unavailable';
       this.emit();
       return;
     }
@@ -182,14 +175,14 @@ export class StrokeAnimationController
       this.emit();
       return;
     }
-    if (this.status === "completed") {
+    if (this.status === 'completed') {
       // Playing again after completion restarts the sequence (FR-018).
       this.resetPlaybackPosition();
     }
-    if (this.status === "playing") {
+    if (this.status === 'playing') {
       return;
     }
-    this.status = "playing";
+    this.status = 'playing';
     this.lastFrameTime = null;
     this.startFrameLoop();
     this.emit();
@@ -198,22 +191,22 @@ export class StrokeAnimationController
   /** Pauses playback, preserving the current stroke and progress (FR-018). */
   pause(): void {
     if (this.destroyed) return;
-    if (this.status !== "playing") {
-      if (this.status === "completed" || this.status === "idle") {
-        this.status = "paused";
+    if (this.status !== 'playing') {
+      if (this.status === 'completed' || this.status === 'idle') {
+        this.status = 'paused';
         this.emit();
       }
       return;
     }
     this.stopFrameLoop();
-    this.status = "paused";
+    this.status = 'paused';
     this.lastFrameTime = null;
     this.emit();
   }
 
   /** Toggles between playing and paused (keyboard binding helper). */
   toggle(): void {
-    if (this.status === "playing") {
+    if (this.status === 'playing') {
       this.pause();
     } else {
       this.play();
@@ -233,12 +226,12 @@ export class StrokeAnimationController
       this.emit();
       return;
     }
-    if (this.model.dataAvailability === "missing") {
-      this.status = "unavailable";
+    if (this.model.dataAvailability === 'missing') {
+      this.status = 'unavailable';
       this.emit();
       return;
     }
-    this.status = "playing";
+    this.status = 'playing';
     this.lastFrameTime = null;
     this.startFrameLoop();
     this.emit();
@@ -265,9 +258,9 @@ export class StrokeAnimationController
   getState(): StrokeAnimationState {
     const strokeCount = this.model.strokeCount;
     const displayStrokeNumber =
-      this.model.dataAvailability === "missing"
+      this.model.dataAvailability === 'missing'
         ? 0
-        : this.status === "completed"
+        : this.status === 'completed'
           ? strokeCount
           : this.currentStrokeIndex + 1;
 
@@ -276,9 +269,9 @@ export class StrokeAnimationController
       speed: this.speed,
       currentStrokeIndex: this.currentStrokeIndex,
       strokeProgress: this.strokeProgress,
-      isComplete: this.status === "completed",
+      isComplete: this.status === 'completed',
       isReducedMotion: this.reducedMotion,
-      isDataMissing: this.model.dataAvailability === "missing",
+      isDataMissing: this.model.dataAvailability === 'missing',
       dataAvailability: this.model.dataAvailability,
       hasUnverifiedDirection: this.model.hasUnverifiedDirection,
       directionTrust: this.model.directionTrust,
@@ -328,19 +321,19 @@ export class StrokeAnimationController
   private resetPlaybackPosition(): void {
     this.strokeElapsedMs = 0;
     this.lastFrameTime = null;
-    if (this.model.dataAvailability === "missing") {
-      this.status = "unavailable";
+    if (this.model.dataAvailability === 'missing') {
+      this.status = 'unavailable';
       this.currentStrokeIndex = 0;
       this.strokeProgress = 0;
       return;
     }
     if (this.reducedMotion) {
-      this.status = "reduced-motion";
+      this.status = 'reduced-motion';
       this.currentStrokeIndex = Math.max(0, this.model.strokes.length - 1);
       this.strokeProgress = 1;
       return;
     }
-    this.status = "idle";
+    this.status = 'idle';
     this.currentStrokeIndex = 0;
     this.strokeProgress = 0;
   }
@@ -358,24 +351,23 @@ export class StrokeAnimationController
     this.stopFrameLoop();
     if (prefers) {
       this.renderStaticCompleted();
-    } else if (this.status === "reduced-motion") {
+    } else if (this.status === 'reduced-motion') {
       this.resetPlaybackPosition();
     }
   }
 
   /** Jumps to the fully-drawn static view used under reduced motion. */
   private renderStaticCompleted(): void {
-    if (this.model.dataAvailability === "missing") {
-      this.status = "unavailable";
+    if (this.model.dataAvailability === 'missing') {
+      this.status = 'unavailable';
       this.currentStrokeIndex = 0;
       this.strokeProgress = 0;
       return;
     }
-    this.status = "reduced-motion";
+    this.status = 'reduced-motion';
     this.currentStrokeIndex = Math.max(0, this.model.strokes.length - 1);
     this.strokeProgress = 1;
-    this.strokeElapsedMs =
-      this.model.strokes[this.currentStrokeIndex]?.durationMs ?? 0;
+    this.strokeElapsedMs = this.model.strokes[this.currentStrokeIndex]?.durationMs ?? 0;
   }
 
   private startFrameLoop(): void {
@@ -400,7 +392,7 @@ export class StrokeAnimationController
   }
 
   private onFrame(now: number): void {
-    if (this.destroyed || this.status !== "playing") {
+    if (this.destroyed || this.status !== 'playing') {
       return;
     }
 
@@ -414,7 +406,7 @@ export class StrokeAnimationController
     const stroke = this.model.strokes[this.currentStrokeIndex];
 
     if (!stroke) {
-      this.status = "completed";
+      this.status = 'completed';
       this.strokeProgress = 1;
       this.emit();
       return;
@@ -431,8 +423,7 @@ export class StrokeAnimationController
     if (progress >= 1) {
       // Carry over excess time to the next stroke so playback stays smooth.
       const strokeDuration = stroke.durationMs;
-      const excessMs =
-        (this.strokeElapsedMs * this.speed - strokeDuration) / this.speed;
+      const excessMs = (this.strokeElapsedMs * this.speed - strokeDuration) / this.speed;
 
       // Advance to the next stroke in defined order (FR-016).
       if (this.currentStrokeIndex + 1 < this.model.strokes.length) {
@@ -441,7 +432,7 @@ export class StrokeAnimationController
         this.strokeProgress = 0;
         this.emit();
       } else {
-        this.status = "completed";
+        this.status = 'completed';
         this.strokeProgress = 1;
         this.emit();
         return;

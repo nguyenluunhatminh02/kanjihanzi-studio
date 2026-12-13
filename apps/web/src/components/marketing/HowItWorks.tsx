@@ -78,9 +78,7 @@ export function HowItWorks() {
                   </h3>
                 </div>
               </div>
-              <p className="mt-3 text-sm leading-relaxed text-[#1a1a1a]/65">
-                {step.body}
-              </p>
+              <p className="mt-3 text-sm leading-relaxed text-[#1a1a1a]/65">{step.body}</p>
             </li>
           ))}
         </ol>

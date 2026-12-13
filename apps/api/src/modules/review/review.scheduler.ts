@@ -51,13 +51,7 @@ export class ReviewScheduler {
     repetitionCount: number;
     lapseCount: number;
   } {
-    const {
-      outcome,
-      currentInterval,
-      currentEaseFactor,
-      repetitionCount,
-      lapseCount,
-    } = params;
+    const { outcome, currentInterval, currentEaseFactor, repetitionCount, lapseCount } = params;
 
     let newInterval: number;
     let newEaseFactor = currentEaseFactor;
@@ -71,10 +65,7 @@ export class ReviewScheduler {
         newRepetitionCount = 0;
         newLapseCount = lapseCount + 1;
         // Reduce ease factor on failure
-        newEaseFactor = Math.max(
-          MIN_EASE_FACTOR,
-          currentEaseFactor - 0.2,
-        );
+        newEaseFactor = Math.max(MIN_EASE_FACTOR, currentEaseFactor - 0.2);
         break;
 
       case 'DIFFICULT':
@@ -82,10 +73,7 @@ export class ReviewScheduler {
         newInterval = BASE_INTERVALS.DIFFICULT;
         newRepetitionCount = repetitionCount + 1;
         // Slightly reduce ease factor
-        newEaseFactor = Math.max(
-          MIN_EASE_FACTOR,
-          currentEaseFactor - 0.15,
-        );
+        newEaseFactor = Math.max(MIN_EASE_FACTOR, currentEaseFactor - 0.15);
         break;
 
       case 'GOOD':

@@ -7,9 +7,9 @@
  * Pure draw functions take CanvasRenderingContext2D + state.
  */
 
-import type { ReferenceStroke, StrokeEvaluation } from "@kanjihanzi/shared";
-import type { FeedbackOverlay, LayerRenderer, RenderContext } from "../types";
-import { denormalizePoint } from "../geometry/coordinates";
+import type { ReferenceStroke, StrokeEvaluation } from '@kanjihanzi/shared';
+import type { FeedbackOverlay, LayerRenderer, RenderContext } from '../types';
+import { denormalizePoint } from '../geometry/coordinates';
 
 /** Visual style of the feedback overlay. */
 export interface FeedbackStyle {
@@ -37,13 +37,13 @@ export interface FeedbackStyle {
 
 /** Default feedback style. */
 export const DEFAULT_FEEDBACK_STYLE: FeedbackStyle = {
-  passTint: "rgba(34, 197, 94, 0.08)",
-  failTint: "rgba(239, 68, 68, 0.08)",
-  passColor: "#22c55e",
-  failColor: "#ef4444",
+  passTint: 'rgba(34, 197, 94, 0.08)',
+  failTint: 'rgba(239, 68, 68, 0.08)',
+  passColor: '#22c55e',
+  failColor: '#ef4444',
   markerRadius: 11,
   badgeRadius: 10,
-  badgeFont: "bold 14px sans-serif",
+  badgeFont: 'bold 14px sans-serif',
   badgeHeight: 36,
   badgePadding: 12,
   showOverallBadge: true,
@@ -88,14 +88,14 @@ export function drawPassFailMarker(
   ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.fillStyle = color;
   ctx.fill();
-  ctx.strokeStyle = "#ffffff";
+  ctx.strokeStyle = '#ffffff';
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  ctx.strokeStyle = "#ffffff";
+  ctx.strokeStyle = '#ffffff';
   ctx.lineWidth = 2;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
   ctx.beginPath();
 
   if (passed) {
@@ -129,10 +129,10 @@ export function drawStrokeIndexBadge(
   ctx.arc(x, y, style.badgeRadius, 0, Math.PI * 2);
   ctx.fillStyle = color;
   ctx.fill();
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 11px sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
   ctx.fillText(String(strokeIndex + 1), x, y);
   ctx.restore();
 }
@@ -159,8 +159,8 @@ export function drawEvaluatedStrokePath(
   ctx.strokeStyle = color;
   ctx.lineWidth = passed ? 2 : 3;
   ctx.setLineDash(passed ? [] : [4, 4]);
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
 
   ctx.beginPath();
   const first = denormalizePoint(referenceStroke.centerline[0]!, width, height);
@@ -187,20 +187,17 @@ export function drawEndpointIndicators(
   height: number,
   style: FeedbackStyle,
 ): void {
-  const startFailed = evaluation.errors.includes("START_POINT_MISMATCH");
-  const endFailed = evaluation.errors.includes("END_POINT_MISMATCH");
+  const startFailed = evaluation.errors.includes('START_POINT_MISMATCH');
+  const endFailed = evaluation.errors.includes('END_POINT_MISMATCH');
 
-  const drawEndpoint = (
-    point: { x: number; y: number },
-    failed: boolean,
-  ): void => {
+  const drawEndpoint = (point: { x: number; y: number }, failed: boolean): void => {
     const pixel = denormalizePoint(point, width, height);
     ctx.save();
     ctx.beginPath();
     ctx.arc(pixel.x, pixel.y, 6, 0, Math.PI * 2);
     ctx.fillStyle = failed ? style.failColor : style.passColor;
     ctx.fill();
-    ctx.strokeStyle = "#ffffff";
+    ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 1.5;
     ctx.stroke();
     ctx.restore();
@@ -254,14 +251,12 @@ export function drawOverallStatus(
   ctx.roundRect(x, y, badgeWidth, badgeHeight, 8);
   ctx.fill();
 
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = '#ffffff';
   ctx.font = style.badgeFont;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
 
-  const text = feedback.overallPassed
-    ? "Passed"
-    : feedback.message || "Needs Improvement";
+  const text = feedback.overallPassed ? 'Passed' : feedback.message || 'Needs Improvement';
   ctx.fillText(text, width / 2, y + badgeHeight / 2);
   ctx.restore();
 }
@@ -270,10 +265,7 @@ export function drawOverallStatus(
  * Pure draw function: paints per-stroke pass/fail feedback
  * (Layer 5 of canvas layering, PRD section 16.3).
  */
-export function feedbackRenderer(
-  ctx: CanvasRenderingContext2D,
-  state: FeedbackRenderState,
-): void {
+export function feedbackRenderer(ctx: CanvasRenderingContext2D, state: FeedbackRenderState): void {
   const { width, height, feedback, strokeData } = state;
 
   if (!feedback || !strokeData) {
@@ -295,24 +287,10 @@ export function feedbackRenderer(
     }
 
     // Highlight the evaluated reference path (dashed when failing).
-    drawEvaluatedStrokePath(
-      ctx,
-      referenceStroke,
-      width,
-      height,
-      evaluation.passed,
-      style,
-    );
+    drawEvaluatedStrokePath(ctx, referenceStroke, width, height, evaluation.passed, style);
 
     // Endpoint indicators.
-    drawEndpointIndicators(
-      ctx,
-      referenceStroke,
-      evaluation,
-      width,
-      height,
-      style,
-    );
+    drawEndpointIndicators(ctx, referenceStroke, evaluation, width, height, style);
 
     // Explicit check/cross marker + stroke number badge (not color-only).
     const position = markerPosition(referenceStroke, width, height);

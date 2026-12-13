@@ -11,33 +11,26 @@
  * only re-renders when the published snapshot actually changes.
  */
 
-"use client";
+'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type {
-  AnimationSpeed,
-  StrokeAnimationState,
-  StrokeDataSource,
-} from "./types";
-import {
-  StrokeAnimationController,
-  type StrokeAnimationControllerConfig,
-} from "./controller";
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { AnimationSpeed, StrokeAnimationState, StrokeDataSource } from './types';
+import { StrokeAnimationController, type StrokeAnimationControllerConfig } from './controller';
 
-const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
 /** Initial snapshot used before the controller publishes its first state. */
 const IDLE_STATE: StrokeAnimationState = {
-  status: "idle",
+  status: 'idle',
   speed: 1,
   currentStrokeIndex: 0,
   strokeProgress: 0,
   isComplete: false,
   isReducedMotion: false,
   isDataMissing: true,
-  dataAvailability: "missing",
+  dataAvailability: 'missing',
   hasUnverifiedDirection: false,
-  directionTrust: "none",
+  directionTrust: 'none',
   strokeCount: 0,
   displayStrokeNumber: 0,
 };
@@ -83,10 +76,7 @@ export interface UseStrokeAnimationOptions {
   /** Start playing as soon as data becomes available. Defaults to false. */
   autoPlay?: boolean;
   /** Extra controller tuning (segment duration, clamps). */
-  controllerOptions?: Omit<
-    StrokeAnimationControllerConfig,
-    "strokeData" | "environment"
-  >;
+  controllerOptions?: Omit<StrokeAnimationControllerConfig, 'strokeData' | 'environment'>;
 }
 
 /**
@@ -102,15 +92,8 @@ export interface UseStrokeAnimationOptions {
  * return <StrokeAnimationCanvas state={state} />;
  * ```
  */
-export function useStrokeAnimation(
-  options: UseStrokeAnimationOptions,
-): UseStrokeAnimationResult {
-  const {
-    strokeData,
-    initialSpeed = 1,
-    autoPlay = false,
-    controllerOptions,
-  } = options;
+export function useStrokeAnimation(options: UseStrokeAnimationOptions): UseStrokeAnimationResult {
+  const { strokeData, initialSpeed = 1, autoPlay = false, controllerOptions } = options;
 
   // Keep latest data/options in refs so the controller instance stays stable.
   const strokeDataRef = useRef(strokeData);
@@ -140,7 +123,7 @@ export function useStrokeAnimation(
 
   // Keep prefers-reduced-motion in sync with the media query.
   useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
       return;
     }
     const mediaQuery = window.matchMedia(REDUCED_MOTION_QUERY);
@@ -150,9 +133,9 @@ export function useStrokeAnimation(
       controller.setReducedMotion(active);
     };
     handleChange(mediaQuery);
-    mediaQuery.addEventListener("change", handleChange);
+    mediaQuery.addEventListener('change', handleChange);
     return () => {
-      mediaQuery.removeEventListener("change", handleChange);
+      mediaQuery.removeEventListener('change', handleChange);
     };
   }, [controller]);
 
@@ -170,7 +153,7 @@ export function useStrokeAnimation(
     if (!autoPlay) return;
     if (state.isDataMissing) return;
     if (state.isReducedMotion) return;
-    if (state.status === "idle" || state.status === "unavailable") {
+    if (state.status === 'idle' || state.status === 'unavailable') {
       controller.play();
     }
   }, [autoPlay, controller, state.isDataMissing, state.isReducedMotion, state.status]);

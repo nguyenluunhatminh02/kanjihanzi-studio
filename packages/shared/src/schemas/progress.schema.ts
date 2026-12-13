@@ -3,7 +3,7 @@
  * Bounded batch with client-stable record IDs for deduplication.
  */
 
-import { z } from "zod";
+import { z } from 'zod';
 
 const uuidSchema = z.string().uuid();
 
@@ -30,8 +30,8 @@ export const guestProgressRecordSchema = z
     if (value.successfulCount > value.practiceCount) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        path: ["successfulCount"],
-        message: "successfulCount must not exceed practiceCount",
+        path: ['successfulCount'],
+        message: 'successfulCount must not exceed practiceCount',
       });
     }
     // lessonId stays optional: guest storage may mark lessons complete without
@@ -46,7 +46,7 @@ export const syncProgressRequestSchema = z
     batchId: uuidSchema,
     records: z
       .array(guestProgressRecordSchema)
-      .min(1, "Batch must contain at least one record")
+      .min(1, 'Batch must contain at least one record')
       .max(SYNC_BATCH_MAX_RECORDS),
   })
   .strict()
@@ -56,17 +56,13 @@ export const syncProgressRequestSchema = z
       if (seen.has(record.recordId)) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          path: ["records", position, "recordId"],
-          message: "recordId values must be unique within a batch",
+          path: ['records', position, 'recordId'],
+          message: 'recordId values must be unique within a batch',
         });
       }
       seen.add(record.recordId);
     }
   });
 
-export type SyncProgressRequestInput = z.infer<
-  typeof syncProgressRequestSchema
->;
-export type GuestProgressRecordInput = z.infer<
-  typeof guestProgressRecordSchema
->;
+export type SyncProgressRequestInput = z.infer<typeof syncProgressRequestSchema>;
+export type GuestProgressRecordInput = z.infer<typeof guestProgressRecordSchema>;

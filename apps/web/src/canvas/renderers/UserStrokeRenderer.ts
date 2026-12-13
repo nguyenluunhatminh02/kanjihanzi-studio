@@ -7,9 +7,9 @@
  * (PRD section 15.4).
  */
 
-import type { UserStroke } from "@kanjihanzi/shared";
-import type { LayerRenderer, RenderContext } from "../types";
-import { denormalizePoint } from "../geometry/coordinates";
+import type { UserStroke } from '@kanjihanzi/shared';
+import type { LayerRenderer, RenderContext } from '../types';
+import { denormalizePoint } from '../geometry/coordinates';
 
 /** Visual style of user-drawn strokes. */
 export interface UserStrokeStyle {
@@ -23,8 +23,8 @@ export interface UserStrokeStyle {
 
 /** Default user stroke style (dark ink, blue while drawing). */
 export const DEFAULT_USER_STROKE_STYLE: UserStrokeStyle = {
-  completedColor: "#1f2937",
-  activeColor: "#2563eb",
+  completedColor: '#1f2937',
+  activeColor: '#2563eb',
   lineWidth: 3,
 };
 
@@ -61,8 +61,8 @@ export function drawUserStroke(
   ctx.strokeStyle = style.color;
   ctx.fillStyle = style.color;
   ctx.lineWidth = style.lineWidth;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
 
   if (points.length === 1) {
     const pt = denormalizePoint({ x: points[0]!.x, y: points[0]!.y }, width, height);

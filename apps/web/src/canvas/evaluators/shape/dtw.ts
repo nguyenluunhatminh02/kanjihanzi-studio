@@ -13,16 +13,13 @@
  * optimization for spoken word recognition," IEEE Trans. ASSP, 1978.
  */
 
-import type { NormalizedPoint } from "@kanjihanzi/shared";
+import type { NormalizedPoint } from '@kanjihanzi/shared';
 
 /** Distance function between two normalized points. Defaults to Euclidean. */
 export type PointDistanceFn = (a: NormalizedPoint, b: NormalizedPoint) => number;
 
 /** Euclidean distance between two normalized points. */
-export function euclideanDistance(
-  a: NormalizedPoint,
-  b: NormalizedPoint,
-): number {
+export function euclideanDistance(a: NormalizedPoint, b: NormalizedPoint): number {
   const dx = a.x - b.x;
   const dy = a.y - b.y;
   return Math.sqrt(dx * dx + dy * dy);

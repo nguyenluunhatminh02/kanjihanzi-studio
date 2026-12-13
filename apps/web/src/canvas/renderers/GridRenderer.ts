@@ -3,7 +3,7 @@
  * Layer 1 of canvas layering (PRD section 16.3).
  */
 
-import type { LayerRenderer, RenderContext } from "../types";
+import type { LayerRenderer, RenderContext } from '../types';
 
 /** Visual style of the practice grid (PRD wireframe 10.5). */
 export interface GridStyle {
@@ -25,11 +25,11 @@ export interface GridStyle {
 
 /** Default grid style: light paper with faint guidelines. */
 export const DEFAULT_GRID_STYLE: GridStyle = {
-  background: "#ffffff",
-  borderColor: "#d1d5db",
+  background: '#ffffff',
+  borderColor: '#d1d5db',
   borderWidth: 1,
-  centerLineColor: "#e5e7eb",
-  diagonalColor: "#f3f4f6",
+  centerLineColor: '#e5e7eb',
+  diagonalColor: '#f3f4f6',
   centerDash: [6, 6],
   diagonalDash: [3, 6],
 };
@@ -48,10 +48,7 @@ export interface GridRenderState {
  * Pure draw function: paints the square background and guidelines
  * (Layer 1 of canvas layering, PRD section 16.3).
  */
-export function gridRenderer(
-  ctx: CanvasRenderingContext2D,
-  state: GridRenderState,
-): void {
+export function gridRenderer(ctx: CanvasRenderingContext2D, state: GridRenderState): void {
   const { width, height } = state;
   const style: GridStyle = { ...DEFAULT_GRID_STYLE, ...state.style };
 

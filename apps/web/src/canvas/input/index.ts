@@ -2,7 +2,7 @@
  * Canvas input controller module (PRD sections 16.4-16.6).
  */
 
-export { InputController } from "./InputController";
+export { InputController } from './InputController';
 export {
   distance,
   generateStrokeId,
@@ -11,4 +11,4 @@ export {
   sampleToPoint,
   type InputControllerOptions,
   type InputControllerState,
-} from "./types";
+} from './types';

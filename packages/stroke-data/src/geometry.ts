@@ -12,25 +12,25 @@ import type {
   ReferenceStroke,
   ScriptVariant,
   StrokeQualityStatus,
-} from "@kanjihanzi/shared";
-import type { CatalogEntry } from "./catalog";
-import type { SeedStrokeAsset } from "./types";
-import { mulberry32, strokeSeed } from "./prng";
+} from '@kanjihanzi/shared';
+import type { CatalogEntry } from './catalog';
+import type { SeedStrokeAsset } from './types';
+import { mulberry32, strokeSeed } from './prng';
 
 /** Dataset version stamped on every generated seed asset. */
-export const DATASET_VERSION = "seed-2026.01";
+export const DATASET_VERSION = 'seed-2026.01';
 
 /** Coordinate system used by the synthetic generator (PRD example scale). */
 export const COORDINATE_SYSTEM = { width: 1000, height: 1000 } as const;
 
 /** Always unverified for synthetic centerlines. */
-const QUALITY_STATUS: StrokeQualityStatus = "UNVERIFIED";
+const QUALITY_STATUS: StrokeQualityStatus = 'UNVERIFIED';
 
 const SOURCE = {
-  name: "kanjihanzi-studio-synthetic-zh",
+  name: 'kanjihanzi-studio-synthetic-zh',
   notes:
-    "Deterministic synthetic centerlines for seed/pipeline testing. Not a licensed handwriting corpus.",
-  license: "UNVERIFIED-SEED",
+    'Deterministic synthetic centerlines for seed/pipeline testing. Not a licensed handwriting corpus.',
+  license: 'UNVERIFIED-SEED',
 } as const;
 
 /** Stable deterministic characterId (UUIDv5-like from namespace + key). */
@@ -47,9 +47,9 @@ function deterministicCharacterId(namespace: string, key: string): string {
       h ^= acc.charCodeAt(c);
       h = Math.imul(h, 0x01000193);
     }
-    parts.push((h >>> 0).toString(16).padStart(8, "0"));
+    parts.push((h >>> 0).toString(16).padStart(8, '0'));
   }
-  const hex = parts.join("");
+  const hex = parts.join('');
   return [
     hex.slice(0, 8),
     hex.slice(8, 12),
@@ -58,7 +58,7 @@ function deterministicCharacterId(namespace: string, key: string): string {
     // variant nibble 8..b
     `8${hex.slice(17, 20)}`,
     hex.slice(20, 32),
-  ].join("-");
+  ].join('-');
 }
 
 /** Round to 4 decimals to keep JSON compact and stable. */
@@ -129,21 +129,13 @@ function buildStroke(glyph: string, index: number, strokeCount: number): Referen
     case 0: {
       // Horizontal (heng-like)
       const y = (y0 + y1) / 2 + jitter();
-      centerline = [
-        point(x0, y),
-        point((x0 + x1) / 2, y + jitter() * 0.5),
-        point(x1, y),
-      ];
+      centerline = [point(x0, y), point((x0 + x1) / 2, y + jitter() * 0.5), point(x1, y)];
       break;
     }
     case 1: {
       // Vertical (shu-like)
       const x = (x0 + x1) / 2 + jitter();
-      centerline = [
-        point(x, y0),
-        point(x + jitter() * 0.5, (y0 + y1) / 2),
-        point(x, y1),
-      ];
+      centerline = [point(x, y0), point(x + jitter() * 0.5, (y0 + y1) / 2), point(x, y1)];
       break;
     }
     case 2: {
@@ -216,16 +208,19 @@ export function generateCharacterStrokeData(
   const codePoint = entry.glyph.codePointAt(0);
   const unicodeSequence =
     codePoint !== undefined
-      ? `U+${codePoint.toString(16).toUpperCase().padStart(4, "0")}`
+      ? `U+${codePoint.toString(16).toUpperCase().padStart(4, '0')}`
       : entry.glyph;
 
-  const characterId = deterministicCharacterId("kanjihanzi:zh:stroke-seed", `${scriptVariant}:${unicodeSequence}`);
+  const characterId = deterministicCharacterId(
+    'kanjihanzi:zh:stroke-seed',
+    `${scriptVariant}:${unicodeSequence}`,
+  );
 
   return {
     characterId,
     glyph: entry.glyph,
     unicodeSequence,
-    languageCode: "zh",
+    languageCode: 'zh',
     scriptVariant,
     writingStandard,
     datasetVersion: DATASET_VERSION,

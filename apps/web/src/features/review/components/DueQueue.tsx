@@ -1,22 +1,19 @@
-"use client";
+'use client';
 
 /**
  * Due review queue list with loading, error and empty states
  * (PRD FR-040, section 20.8).
  */
 
-import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import { ApiClientError } from "@/lib/api/client";
-import type { ReviewDueItem } from "@kanjihanzi/shared";
-import {
-  SUGGESTED_ACTION_LABELS,
-  SUGGESTED_ACTION_VARIANTS,
-} from "../types";
-import { formatDueAt, formatMeanings, languageLabel } from "../utils";
+import Link from 'next/link';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { ApiClientError } from '@/lib/api/client';
+import type { ReviewDueItem } from '@kanjihanzi/shared';
+import { SUGGESTED_ACTION_LABELS, SUGGESTED_ACTION_VARIANTS } from '../types';
+import { formatDueAt, formatMeanings, languageLabel } from '../utils';
 
 export interface DueQueueProps {
   items: ReviewDueItem[];
@@ -64,8 +61,7 @@ export function DueQueue({
         <CardContent className="flex flex-col items-start gap-3 py-8">
           <h2 className="text-lg font-semibold">Sign in to review</h2>
           <p className="text-sm text-muted-foreground">
-            Your review queue is tied to your account. Sign in to see which
-            characters are due.
+            Your review queue is tied to your account. Sign in to see which characters are due.
           </p>
           <Link
             href="/login"
@@ -81,9 +77,7 @@ export function DueQueue({
   // Other errors: retry.
   if (error && items.length === 0) {
     const message =
-      error instanceof ApiClientError
-        ? error.message
-        : "Could not load your review queue.";
+      error instanceof ApiClientError ? error.message : 'Could not load your review queue.';
     return (
       <Card>
         <CardContent className="flex flex-col items-start gap-3 py-8">
@@ -121,9 +115,8 @@ export function DueQueue({
           </div>
           <h2 className="text-lg font-semibold">Nothing due right now</h2>
           <p className="max-w-sm text-sm text-muted-foreground">
-            Your review queue is empty. Spaced repetition will bring
-            characters back when they are due — keep practicing in the
-            meantime.
+            Your review queue is empty. Spaced repetition will bring characters back when they are
+            due — keep practicing in the meantime.
           </p>
           <Link
             href="/practice"
@@ -147,7 +140,7 @@ export function DueQueue({
                 <div
                   aria-hidden="true"
                   className="flex h-16 w-16 shrink-0 items-center justify-center rounded-md border bg-muted/40 text-4xl"
-                  style={{ fontFamily: "var(--font-noto-serif-jp), serif" }}
+                  style={{ fontFamily: 'var(--font-noto-serif-jp), serif' }}
                 >
                   {item.glyph}
                 </div>
@@ -155,20 +148,15 @@ export function DueQueue({
                 {/* Details */}
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium">
-                      {formatMeanings(item.meanings)}
-                    </span>
-                    <Badge variant="outline">
-                      {languageLabel(item.language)}
-                    </Badge>
+                    <span className="font-medium">{formatMeanings(item.meanings)}</span>
+                    <Badge variant="outline">{languageLabel(item.language)}</Badge>
                     <Badge variant={SUGGESTED_ACTION_VARIANTS[item.suggestedAction]}>
                       {SUGGESTED_ACTION_LABELS[item.suggestedAction]}
                     </Badge>
                   </div>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Due {formatDueAt(item.dueAt)} ·{" "}
-                    {item.strokeCount} stroke{item.strokeCount === 1 ? "" : "s"}{" "}
-                    · every {item.intervalDays}d
+                    Due {formatDueAt(item.dueAt)} · {item.strokeCount} stroke
+                    {item.strokeCount === 1 ? '' : 's'} · every {item.intervalDays}d
                   </p>
                 </div>
 
@@ -188,11 +176,7 @@ export function DueQueue({
 
       {hasMore ? (
         <div className="mt-4 flex justify-center">
-          <Button
-            variant="outline"
-            onClick={onLoadMore}
-            loading={isFetchingMore}
-          >
+          <Button variant="outline" onClick={onLoadMore} loading={isFetchingMore}>
             Load more
           </Button>
         </div>

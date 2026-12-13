@@ -11,13 +11,7 @@ import {
   HttpStatus,
   Req,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiBearerAuth,
-  ApiHeader,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiHeader } from '@nestjs/swagger';
 import type {
   CreateAttemptResponse,
   AttemptDetail,
@@ -132,10 +126,7 @@ export class PracticeController {
     @Req() req: { user: { id: string } },
     @Param('id') characterId: string,
   ): Promise<{ data: CharacterAttemptHistory }> {
-    const history = await this.practiceService.getCharacterHistory(
-      req.user.id,
-      characterId,
-    );
+    const history = await this.practiceService.getCharacterHistory(req.user.id, characterId);
     return { data: history };
   }
 }

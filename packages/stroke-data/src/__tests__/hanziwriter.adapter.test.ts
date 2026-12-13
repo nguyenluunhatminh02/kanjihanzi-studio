@@ -30,7 +30,13 @@ describe('HanziWriterAdapter', () => {
   it('skips a minimal record that carries no glyph/unicode identity', () => {
     const content = JSON.stringify({
       strokes: ['M 100 200 L 900 200'],
-      medians: [[[100, 200], [500, 200], [900, 200]]],
+      medians: [
+        [
+          [100, 200],
+          [500, 200],
+          [900, 200],
+        ],
+      ],
     });
     const result = adapter.parse(content);
     // Identity cannot be derived from a raw hanzi-writer file, and downstream
@@ -42,7 +48,13 @@ describe('HanziWriterAdapter', () => {
   it('derives glyph from unicode (and vice versa) when only one is present', () => {
     const content = JSON.stringify({
       strokes: ['M 100 200 L 900 200'],
-      medians: [[[100, 200], [500, 200], [900, 200]]],
+      medians: [
+        [
+          [100, 200],
+          [500, 200],
+          [900, 200],
+        ],
+      ],
       unicode: 'U+4E00',
     });
     const result = adapter.parse(content);
@@ -74,7 +86,12 @@ describe('HanziWriterAdapter', () => {
     });
     const content = JSON.stringify({
       strokes: ['M 100 500 L 900 500'],
-      medians: [[[100, 500], [900, 500]]],
+      medians: [
+        [
+          [100, 500],
+          [900, 500],
+        ],
+      ],
     });
     const result = optAdapter.parse(content);
     expect(result.records).toHaveLength(1);
@@ -113,7 +130,12 @@ describe('HanziWriterAdapter', () => {
   it('warns when strokes and medians counts mismatch', () => {
     const content = JSON.stringify({
       strokes: ['M 0 0 L 100 100', 'M 0 0 L 100 100'],
-      medians: [[[0, 0], [100, 100]]],
+      medians: [
+        [
+          [0, 0],
+          [100, 100],
+        ],
+      ],
     });
     const optAdapter = new HanziWriterAdapter({ glyph: 'x', unicode: 'U+0078' });
     const result = optAdapter.parse(content);

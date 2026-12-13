@@ -9,8 +9,8 @@
  * Pure functions only — no mutation of the input array or its points.
  */
 
-import { distance, pathLength } from "./metrics";
-import type { NormalizedPoint, ResampleStrokeOptions } from "./types";
+import { distance, pathLength } from './metrics';
+import type { NormalizedPoint, ResampleStrokeOptions } from './types';
 
 /** Lower bound of the PRD tuning range (points per stroke). */
 export const MIN_RESAMPLE_POINT_COUNT = 32;
@@ -28,10 +28,7 @@ function resolvePointCount(pointCount: number | undefined): number {
     return DEFAULT_RESAMPLE_POINT_COUNT;
   }
   const rounded = Math.round(pointCount);
-  return Math.min(
-    MAX_RESAMPLE_POINT_COUNT,
-    Math.max(MIN_RESAMPLE_POINT_COUNT, rounded),
-  );
+  return Math.min(MAX_RESAMPLE_POINT_COUNT, Math.max(MIN_RESAMPLE_POINT_COUNT, rounded));
 }
 
 /** N copies of a single point (degenerate zero-length input). */

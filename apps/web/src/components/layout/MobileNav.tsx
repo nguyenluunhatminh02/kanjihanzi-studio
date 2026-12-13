@@ -12,12 +12,7 @@ import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef } from 'react';
 import { useSession } from '@/features/auth/useSession';
 import { cn } from '@/lib/utils';
-import {
-  mainNavSections,
-  accountMenuItems,
-  isPathActive,
-  isSectionActive,
-} from './nav-config';
+import { mainNavSections, accountMenuItems, isPathActive, isSectionActive } from './nav-config';
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -66,9 +61,9 @@ export function MobileNav({ isOpen, onClose, toggleRef }: MobileNavProps) {
       }
       if (event.key !== 'Tab' || !drawer) return;
 
-      const elements = Array.from(
-        drawer.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-      ).filter((el) => el.offsetParent !== null || el === document.activeElement);
+      const elements = Array.from(drawer.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+        (el) => el.offsetParent !== null || el === document.activeElement,
+      );
       if (elements.length === 0) {
         event.preventDefault();
         drawer.focus();

@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /**
  * WritingCanvas — core interactive writing surface (PRD section 16).
@@ -14,14 +14,9 @@
  * Intended for dynamic import from the practice page with ssr: false.
  */
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useCanvas, useStrokeOperations } from "./hooks/useCanvas";
-import type {
-  CanvasMode,
-  FeedbackOverlay,
-  UserStroke,
-  WritingCanvasProps,
-} from "./types";
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCanvas, useStrokeOperations } from './hooks/useCanvas';
+import type { CanvasMode, FeedbackOverlay, UserStroke, WritingCanvasProps } from './types';
 
 export function WritingCanvas({
   strokeData,
@@ -29,7 +24,7 @@ export function WritingCanvas({
   showGuide,
   feedbackOverlay,
   onStrokesChange,
-  className = "",
+  className = '',
   disabled = false,
 }: WritingCanvasProps) {
   // Latest callback without re-binding the input controller.
@@ -54,11 +49,7 @@ export function WritingCanvas({
     },
   });
 
-  const { undo, clear } = useStrokeOperations(
-    input,
-    engine,
-    handleStrokesChange,
-  );
+  const { undo, clear } = useStrokeOperations(input, engine, handleStrokesChange);
 
   // Sync props → engine (identity-safe; engine invalidates only on change)
   useEffect(() => {
@@ -89,7 +80,7 @@ export function WritingCanvas({
   // Auto-play / pause when mode changes.
   useEffect(() => {
     if (!engine) return;
-    if (mode === "ANIMATION") {
+    if (mode === 'ANIMATION') {
       engine.playAnimation();
     } else {
       engine.pauseAnimation();
@@ -108,18 +99,18 @@ export function WritingCanvas({
     const onUndo = () => undo();
     const onClear = () => clear();
 
-    el.addEventListener("canvas:play", onPlay);
-    el.addEventListener("canvas:pause", onPause);
-    el.addEventListener("canvas:replay", onReplay);
-    el.addEventListener("canvas:undo", onUndo);
-    el.addEventListener("canvas:clear", onClear);
+    el.addEventListener('canvas:play', onPlay);
+    el.addEventListener('canvas:pause', onPause);
+    el.addEventListener('canvas:replay', onReplay);
+    el.addEventListener('canvas:undo', onUndo);
+    el.addEventListener('canvas:clear', onClear);
 
     return () => {
-      el.removeEventListener("canvas:play", onPlay);
-      el.removeEventListener("canvas:pause", onPause);
-      el.removeEventListener("canvas:replay", onReplay);
-      el.removeEventListener("canvas:undo", onUndo);
-      el.removeEventListener("canvas:clear", onClear);
+      el.removeEventListener('canvas:play', onPlay);
+      el.removeEventListener('canvas:pause', onPause);
+      el.removeEventListener('canvas:replay', onReplay);
+      el.removeEventListener('canvas:undo', onUndo);
+      el.removeEventListener('canvas:clear', onClear);
     };
   }, [engine, containerRef, undo, clear]);
 
@@ -128,7 +119,7 @@ export function WritingCanvas({
     const el = containerRef.current;
     if (!el) return;
     // Stash handlers for parent access via ref-like dataset flag.
-    el.dataset.ready = "true";
+    el.dataset.ready = 'true';
   }, [containerRef]);
 
   return (
@@ -146,36 +137,35 @@ export function WritingCanvas({
         ref={canvasRef}
         className="block w-full h-full rounded-lg shadow-sm touch-none"
         style={{
-          cursor: disabled ? "not-allowed" : "crosshair",
+          cursor: disabled ? 'not-allowed' : 'crosshair',
           opacity: disabled ? 0.6 : 1,
         }}
         aria-label={
           strokeData
-            ? `Writing canvas for character ${strokeData.characterId}, ${strokeData.strokeCount} stroke${strokeData.strokeCount === 1 ? "" : "s"}`
-            : "Character writing canvas"
+            ? `Writing canvas for character ${strokeData.characterId}, ${strokeData.strokeCount} stroke${strokeData.strokeCount === 1 ? '' : 's'}`
+            : 'Character writing canvas'
         }
         role="img"
         aria-describedby="canvas-description"
       />
       <p id="canvas-description" className="sr-only">
-        Interactive canvas for practicing character writing. Draw strokes with
-        mouse, touch, or stylus input. Reference stroke order may be shown
-        depending on the selected practice mode. Use the controls below the
-        canvas to undo, clear, replay the stroke animation or submit your
+        Interactive canvas for practicing character writing. Draw strokes with mouse, touch, or
+        stylus input. Reference stroke order may be shown depending on the selected practice mode.
+        Use the controls below the canvas to undo, clear, replay the stroke animation or submit your
         attempt.
       </p>
 
       {/* Mode indicator badge */}
       <div className="absolute top-2 left-2 px-2 py-1 text-xs font-medium rounded bg-background/80 backdrop-blur-sm border border-border">
-        {mode === "ANIMATION" && "Animation"}
-        {mode === "TRACE" && "Trace"}
-        {mode === "FREEHAND" && "Freehand"}
+        {mode === 'ANIMATION' && 'Animation'}
+        {mode === 'TRACE' && 'Trace'}
+        {mode === 'FREEHAND' && 'Freehand'}
       </div>
 
       {/* Completed stroke count */}
       {completedCount > 0 && (
         <div className="absolute top-2 right-2 px-2 py-1 text-xs font-medium rounded bg-background/80 backdrop-blur-sm border border-border">
-          {completedCount} stroke{completedCount !== 1 ? "s" : ""}
+          {completedCount} stroke{completedCount !== 1 ? 's' : ''}
         </div>
       )}
     </div>

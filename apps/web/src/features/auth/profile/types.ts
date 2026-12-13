@@ -4,7 +4,7 @@
  * UI-facing shapes that are not part of the API surface.
  */
 
-import type { LanguageCode, ScriptVariant } from "@kanjihanzi/shared";
+import type { LanguageCode, ScriptVariant } from '@kanjihanzi/shared';
 
 /** Display-name form state. */
 export interface DisplayNameFormState {
@@ -13,8 +13,8 @@ export interface DisplayNameFormState {
 
 /** Preferred language/script form state. */
 export interface PreferencesFormState {
-  preferredLanguage: LanguageCode | "";
-  preferredScriptVariant: ScriptVariant | "";
+  preferredLanguage: LanguageCode | '';
+  preferredScriptVariant: ScriptVariant | '';
 }
 
 /**

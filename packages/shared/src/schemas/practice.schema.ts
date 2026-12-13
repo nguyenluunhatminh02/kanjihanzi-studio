@@ -4,31 +4,31 @@
  * required by server validation rules.
  */
 
-import { z } from "zod";
-import type { PracticeMode, PracticeResult } from "../domain/types";
-import type { StrokeErrorCode } from "../domain/stroke";
+import { z } from 'zod';
+import type { PracticeMode, PracticeResult } from '../domain/types';
+import type { StrokeErrorCode } from '../domain/stroke';
 
 export const practiceModeSchema = z.enum([
-  "TRACE",
-  "FREEHAND",
-  "REVIEW",
+  'TRACE',
+  'FREEHAND',
+  'REVIEW',
 ] as const satisfies readonly PracticeMode[]);
 
 export const practiceResultSchema = z.enum([
-  "PASSED",
-  "NEEDS_IMPROVEMENT",
-  "INCOMPLETE",
+  'PASSED',
+  'NEEDS_IMPROVEMENT',
+  'INCOMPLETE',
 ] as const satisfies readonly PracticeResult[]);
 
 export const strokeErrorCodeSchema = z.enum([
-  "WRONG_ORDER",
-  "WRONG_DIRECTION",
-  "START_POINT_MISMATCH",
-  "END_POINT_MISMATCH",
-  "SHAPE_MISMATCH",
-  "STROKE_TOO_SHORT",
-  "STROKE_TOO_LONG",
-  "INSUFFICIENT_COVERAGE",
+  'WRONG_ORDER',
+  'WRONG_DIRECTION',
+  'START_POINT_MISMATCH',
+  'END_POINT_MISMATCH',
+  'SHAPE_MISMATCH',
+  'STROKE_TOO_SHORT',
+  'STROKE_TOO_LONG',
+  'INSUFFICIENT_COVERAGE',
 ] as const satisfies readonly StrokeErrorCode[]);
 
 const uuidSchema = z.string().uuid();
@@ -76,16 +76,16 @@ export const createAttemptRequestSchema = z
     if (value.passedStrokes > value.totalStrokes) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        path: ["passedStrokes"],
-        message: "passedStrokes must not exceed totalStrokes",
+        path: ['passedStrokes'],
+        message: 'passedStrokes must not exceed totalStrokes',
       });
     }
 
     if (value.strokeResults.length > value.totalStrokes) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        path: ["strokeResults"],
-        message: "strokeResults must not exceed totalStrokes",
+        path: ['strokeResults'],
+        message: 'strokeResults must not exceed totalStrokes',
       });
     }
 
@@ -94,8 +94,8 @@ export const createAttemptRequestSchema = z
       if (seenIndexes.has(stroke.strokeIndex)) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          path: ["strokeResults", position, "strokeIndex"],
-          message: "strokeIndex values must be unique",
+          path: ['strokeResults', position, 'strokeIndex'],
+          message: 'strokeIndex values must be unique',
         });
       }
       seenIndexes.add(stroke.strokeIndex);
@@ -103,13 +103,11 @@ export const createAttemptRequestSchema = z
       if (stroke.strokeIndex >= value.totalStrokes) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          path: ["strokeResults", position, "strokeIndex"],
-          message: "strokeIndex must be within expected bounds",
+          path: ['strokeResults', position, 'strokeIndex'],
+          message: 'strokeIndex must be within expected bounds',
         });
       }
     }
   });
 
-export type CreateAttemptRequestInput = z.infer<
-  typeof createAttemptRequestSchema
->;
+export type CreateAttemptRequestInput = z.infer<typeof createAttemptRequestSchema>;

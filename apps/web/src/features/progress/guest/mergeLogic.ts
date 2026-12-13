@@ -4,14 +4,14 @@
  * Pure functions for constructing sync payloads and deduplication.
  */
 
-import type { GuestProgressRecord } from "@kanjihanzi/shared";
-import type { GuestProgressRecordWithSync } from "./types";
+import type { GuestProgressRecord } from '@kanjihanzi/shared';
+import type { GuestProgressRecordWithSync } from './types';
 
 /**
  * Group records by characterId for merge operations.
  */
 export function groupByCharacter(
-  records: GuestProgressRecordWithSync[]
+  records: GuestProgressRecordWithSync[],
 ): Map<string, GuestProgressRecordWithSync[]> {
   const grouped = new Map<string, GuestProgressRecordWithSync[]>();
 
@@ -34,10 +34,10 @@ export function groupByCharacter(
  * - lessonCompleted: true if any record says completed
  */
 export function mergeRecordsForCharacter(
-  records: GuestProgressRecordWithSync[]
+  records: GuestProgressRecordWithSync[],
 ): GuestProgressRecord {
   if (records.length === 0) {
-    throw new Error("Cannot merge empty records array");
+    throw new Error('Cannot merge empty records array');
   }
 
   if (records.length === 1) {
@@ -89,7 +89,7 @@ export function mergeRecordsForCharacter(
  * Deduplicate records by recordId, keeping the most recent version.
  */
 export function deduplicateByRecordId<T extends { recordId: string; updatedAt?: string }>(
-  records: T[]
+  records: T[],
 ): T[] {
   const seen = new Map<string, T>();
 
@@ -114,7 +114,7 @@ export function deduplicateByRecordId<T extends { recordId: string; updatedAt?: 
  */
 export function constructSyncPayload(
   pendingRecords: GuestProgressRecordWithSync[],
-  batchId: string
+  batchId: string,
 ): { batchId: string; records: GuestProgressRecord[] } {
   const grouped = groupByCharacter(pendingRecords);
   const mergedRecords: GuestProgressRecord[] = [];
@@ -144,37 +144,38 @@ export function splitIntoBatches<T>(records: T[], batchSize: number): T[][] {
 /**
  * Validate that a record has required fields for sync.
  */
-export function validateRecordForSync(
-  record: GuestProgressRecordWithSync
-): { valid: boolean; errors: string[] } {
+export function validateRecordForSync(record: GuestProgressRecordWithSync): {
+  valid: boolean;
+  errors: string[];
+} {
   const errors: string[] = [];
 
-  if (!record.recordId || record.recordId.trim() === "") {
-    errors.push("recordId is required");
+  if (!record.recordId || record.recordId.trim() === '') {
+    errors.push('recordId is required');
   }
 
-  if (!record.characterId || record.characterId.trim() === "") {
-    errors.push("characterId is required");
+  if (!record.characterId || record.characterId.trim() === '') {
+    errors.push('characterId is required');
   }
 
   if (record.practiceCount < 0) {
-    errors.push("practiceCount must be non-negative");
+    errors.push('practiceCount must be non-negative');
   }
 
   if (record.successfulCount < 0) {
-    errors.push("successfulCount must be non-negative");
+    errors.push('successfulCount must be non-negative');
   }
 
   if (record.successfulCount > record.practiceCount) {
-    errors.push("successfulCount must not exceed practiceCount");
+    errors.push('successfulCount must not exceed practiceCount');
   }
 
   if (record.bestScore < 0 || record.bestScore > 100) {
-    errors.push("bestScore must be between 0 and 100");
+    errors.push('bestScore must be between 0 and 100');
   }
 
-  if (!record.lastPracticedAt || record.lastPracticedAt.trim() === "") {
-    errors.push("lastPracticedAt is required");
+  if (!record.lastPracticedAt || record.lastPracticedAt.trim() === '') {
+    errors.push('lastPracticedAt is required');
   }
 
   return {
@@ -186,9 +187,10 @@ export function validateRecordForSync(
 /**
  * Validate all records in a batch for sync.
  */
-export function validateBatchForSync(
-  records: GuestProgressRecordWithSync[]
-): { valid: boolean; errors: Map<string, string[]> } {
+export function validateBatchForSync(records: GuestProgressRecordWithSync[]): {
+  valid: boolean;
+  errors: Map<string, string[]>;
+} {
   const errors = new Map<string, string[]>();
 
   // Check for duplicate recordIds
@@ -196,7 +198,7 @@ export function validateBatchForSync(
   for (const record of records) {
     if (recordIds.has(record.recordId)) {
       const existing = errors.get(record.recordId) ?? [];
-      existing.push("Duplicate recordId in batch");
+      existing.push('Duplicate recordId in batch');
       errors.set(record.recordId, existing);
     }
     recordIds.add(record.recordId);

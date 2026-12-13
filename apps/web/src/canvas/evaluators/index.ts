@@ -18,31 +18,27 @@ import type {
   StrokeEvaluation,
   StrokeEvaluationMetrics,
   UserStroke,
-} from "@kanjihanzi/shared";
+} from '@kanjihanzi/shared';
 
-import { cleanStroke } from "../geometry/clean";
-import { resampleStroke } from "../geometry/resample";
-import { trajectorySimilarity } from "./shape/trajectory";
+import { cleanStroke } from '../geometry/clean';
+import { resampleStroke } from '../geometry/resample';
+import { trajectorySimilarity } from './shape/trajectory';
 import {
   ALGORITHM_VERSION,
   DEFAULT_PASS_THRESHOLD,
   buildMetricScores,
   calculateScore,
   type ScoreWeights,
-} from "./score/ScoreCalculator";
-import { CoverageValidator } from "./validators/CoverageValidator";
-import { DirectionValidator } from "./validators/DirectionValidator";
-import { EndpointMatcher } from "./validators/EndpointMatcher";
-import { LengthValidator } from "./validators/LengthValidator";
-import {
-  formatAttemptFeedback,
-  formatStrokeFeedback,
-  type StrokeFeedback,
-} from "./feedback";
+} from './score/ScoreCalculator';
+import { CoverageValidator } from './validators/CoverageValidator';
+import { DirectionValidator } from './validators/DirectionValidator';
+import { EndpointMatcher } from './validators/EndpointMatcher';
+import { LengthValidator } from './validators/LengthValidator';
+import { formatAttemptFeedback, formatStrokeFeedback, type StrokeFeedback } from './feedback';
 
-export * from "./types";
-export * from "./validators";
-export * from "./feedback";
+export * from './types';
+export * from './validators';
+export * from './feedback';
 
 /** Tuning options for evaluateAttempt (PRD 17.6, 17.9, 17.13). */
 export interface EvaluateAttemptOptions {
@@ -184,10 +180,8 @@ function matchStrokes(
     const end = points[points.length - 1];
     for (let r = 0; r < references.length; r++) {
       const ref = references[r];
-      const forward =
-        pointDistance(start, ref.startAnchor) + pointDistance(end, ref.endAnchor);
-      const reverse =
-        pointDistance(start, ref.endAnchor) + pointDistance(end, ref.startAnchor);
+      const forward = pointDistance(start, ref.startAnchor) + pointDistance(end, ref.endAnchor);
+      const reverse = pointDistance(start, ref.endAnchor) + pointDistance(end, ref.startAnchor);
       const cost = Math.min(forward, reverse);
       if (cost <= threshold) {
         candidates.push({ cost, user: u, ref: r });
@@ -195,9 +189,7 @@ function matchStrokes(
     }
   }
 
-  candidates.sort(
-    (a, b) => a.cost - b.cost || a.user - b.user || a.ref - b.ref,
-  );
+  candidates.sort((a, b) => a.cost - b.cost || a.user - b.user || a.ref - b.ref);
 
   const userToRef = new Map<number, number>();
   const refToUser = new Map<number, number>();
@@ -320,10 +312,7 @@ function evaluatePair(
     normalizedUserPoints: resampledUser,
   };
 
-  const endpointMatcher = new EndpointMatcher(
-    opts.endpointThreshold,
-    opts.endpointThreshold,
-  );
+  const endpointMatcher = new EndpointMatcher(opts.endpointThreshold, opts.endpointThreshold);
   let endpoint = endpointMatcher.validate(input);
   if (!reference.directionVerified) {
     // Without verified direction the start/end anchors are not authoritative
@@ -339,24 +328,15 @@ function evaluatePair(
       },
     });
     const forwardCost =
-      (endpoint.metrics?.startDistance ?? 0) +
-      (endpoint.metrics?.endDistance ?? 0);
-    const swappedCost =
-      (swapped.metrics?.startDistance ?? 0) +
-      (swapped.metrics?.endDistance ?? 0);
+      (endpoint.metrics?.startDistance ?? 0) + (endpoint.metrics?.endDistance ?? 0);
+    const swappedCost = (swapped.metrics?.startDistance ?? 0) + (swapped.metrics?.endDistance ?? 0);
     if (swappedCost < forwardCost) {
       endpoint = swapped;
     }
   }
   const direction = new DirectionValidator(opts.directionThreshold).validate(input);
-  const length = new LengthValidator(
-    opts.minLengthRatio,
-    opts.maxLengthRatio,
-  ).validate(input);
-  const coverage = new CoverageValidator(
-    opts.minCoverage,
-    opts.coverageDistance,
-  ).validate(input);
+  const length = new LengthValidator(opts.minLengthRatio, opts.maxLengthRatio).validate(input);
+  const coverage = new CoverageValidator(opts.minCoverage, opts.coverageDistance).validate(input);
 
   const trajectory = trajectorySimilarity(resampledUser, resampledRef);
 
@@ -367,10 +347,10 @@ function evaluatePair(
     ...coverage.errors,
   ];
   if (trajectory.similarity < opts.shapeSimilarityThreshold) {
-    errors.push("SHAPE_MISMATCH");
+    errors.push('SHAPE_MISMATCH');
   }
   if (isUnexpected && !order.correct) {
-    errors.push("WRONG_ORDER");
+    errors.push('WRONG_ORDER');
   }
 
   const rawDirection = reference.directionVerified
@@ -422,7 +402,7 @@ function missingEvaluation(reference: ReferenceStroke): StrokeEvaluation {
     strokeIndex: reference.index,
     passed: false,
     score: 0,
-    errors: ["INSUFFICIENT_COVERAGE"],
+    errors: ['INSUFFICIENT_COVERAGE'],
     metrics: { coverage: 0, trajectoryDistance: 1 },
   };
 }
@@ -452,8 +432,11 @@ export function evaluateAttempt(
   );
 
   // Step 5: match user strokes to reference strokes.
-  const { userToRef, refToUser, extraUserIndexes, missingRefIndexes } =
-    matchStrokes(cleanedUsers, references, opts.matchThreshold);
+  const { userToRef, refToUser, extraUserIndexes, missingRefIndexes } = matchStrokes(
+    cleanedUsers,
+    references,
+    opts.matchThreshold,
+  );
 
   // Steps 6–7: order hard gate + per-pair geometry.
   const order = validateOrder(userToRef, refToUser, userStrokes.length);
@@ -480,9 +463,7 @@ export function evaluateAttempt(
     const feedback = formatStrokeFeedback(evaluation.errors, {
       strokeNumber: reference.index + 1,
       expectedNextNumber:
-        order.expectedNextIndex !== undefined
-          ? order.expectedNextIndex + 1
-          : undefined,
+        order.expectedNextIndex !== undefined ? order.expectedNextIndex + 1 : undefined,
       missing,
     });
 
@@ -491,9 +472,9 @@ export function evaluateAttempt(
 
   // Session-level count rules (PRD 17.8: count + order gates).
   const sessionErrors: StrokeErrorCode[] = [];
-  if (missingRefIndexes.length > 0) sessionErrors.push("STROKE_TOO_SHORT");
-  if (extraUserIndexes.length > 0) sessionErrors.push("STROKE_TOO_LONG");
-  if (!order.correct) sessionErrors.push("WRONG_ORDER");
+  if (missingRefIndexes.length > 0) sessionErrors.push('STROKE_TOO_SHORT');
+  if (extraUserIndexes.length > 0) sessionErrors.push('STROKE_TOO_LONG');
+  if (!order.correct) sessionErrors.push('WRONG_ORDER');
 
   const passedStrokes = strokes.filter((s) => s.passed).length;
   const missingStrokes = missingRefIndexes.length;
@@ -501,24 +482,20 @@ export function evaluateAttempt(
   const mistakeCount = totalStrokes - passedStrokes + extraStrokes;
 
   const overallScore =
-    totalStrokes > 0
-      ? Math.round(
-          strokes.reduce((sum, s) => sum + s.score, 0) / totalStrokes,
-        )
-      : 0;
+    totalStrokes > 0 ? Math.round(strokes.reduce((sum, s) => sum + s.score, 0) / totalStrokes) : 0;
 
   let result: PracticeResult;
   if (totalStrokes === 0 || userStrokes.length === 0 || missingStrokes > 0) {
-    result = "INCOMPLETE";
+    result = 'INCOMPLETE';
   } else if (
     extraStrokes === 0 &&
     order.correct &&
     passedStrokes === totalStrokes &&
     overallScore >= opts.passThreshold
   ) {
-    result = "PASSED";
+    result = 'PASSED';
   } else {
-    result = "NEEDS_IMPROVEMENT";
+    result = 'NEEDS_IMPROVEMENT';
   }
 
   const firstFailedStrokeIndex = strokes.findIndex((s) => !s.passed);
@@ -546,7 +523,7 @@ export function evaluateAttempt(
     mistakeCount,
     overallScore,
     result,
-    passed: result === "PASSED",
+    passed: result === 'PASSED',
     feedback,
   };
 }

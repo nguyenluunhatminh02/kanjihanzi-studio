@@ -1,11 +1,5 @@
 import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
-import {
-  ApiOperation,
-  ApiParam,
-  ApiQuery,
-  ApiResponse,
-  ApiTags,
-} from '@nestjs/swagger';
+import { ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { LessonSummary, PaginatedApiSuccess } from '@kanjihanzi/shared';
 import { LevelsService } from './levels.service';
 import { ListLessonsQueryDto } from './dto/list-lessons.query';

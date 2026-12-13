@@ -54,9 +54,7 @@ export class ProgressController {
   @ApiOperation({ summary: 'Dashboard progress summary' })
   @ApiResponse({ status: 200, description: 'Per-language counters + reviewDue' })
   @ApiResponse({ status: 401, description: 'Authentication required' })
-  async getSummary(
-    @Req() req: { user: { id: string } },
-  ): Promise<{ data: ProgressSummary }> {
+  async getSummary(@Req() req: { user: { id: string } }): Promise<{ data: ProgressSummary }> {
     return this.progressService.getSummary(req.user.id);
   }
 
@@ -113,9 +111,7 @@ export class ProgressController {
   @ApiOperation({ summary: 'Lesson completion list for the signed-in user' })
   @ApiResponse({ status: 200, description: 'Lessons with completed flags' })
   @ApiResponse({ status: 401, description: 'Authentication required' })
-  async listLessons(
-    @Req() req: { user: { id: string } },
-  ): Promise<{ data: LessonCompletion[] }> {
+  async listLessons(@Req() req: { user: { id: string } }): Promise<{ data: LessonCompletion[] }> {
     return this.progressService.listLessons(req.user.id);
   }
 

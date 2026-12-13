@@ -8,57 +8,57 @@
  * All filters are optional; undefined means "no filter".
  */
 
-"use client";
+'use client';
 
-import type { LanguageCode, ScriptVariant } from "@kanjihanzi/shared";
-import { Input } from "@/components/ui/input";
+import type { LanguageCode, ScriptVariant } from '@kanjihanzi/shared';
+import { Input } from '@/components/ui/input';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import type { CharacterDictionaryQuery } from "@/features/characters/api/queries";
+} from '@/components/ui/select';
+import type { CharacterDictionaryQuery } from '@/features/characters/api/queries';
 
 interface DictionaryFiltersProps {
   query: CharacterDictionaryQuery;
   onQueryChange: (next: CharacterDictionaryQuery) => void;
 }
 
-const LANGUAGE_OPTIONS: { value: LanguageCode | ""; label: string }[] = [
-  { value: "", label: "All languages" },
-  { value: "ja", label: "Japanese" },
-  { value: "zh", label: "Chinese" },
+const LANGUAGE_OPTIONS: { value: LanguageCode | ''; label: string }[] = [
+  { value: '', label: 'All languages' },
+  { value: 'ja', label: 'Japanese' },
+  { value: 'zh', label: 'Chinese' },
 ];
 
-const SCRIPT_OPTIONS: { value: ScriptVariant | ""; label: string }[] = [
-  { value: "", label: "All scripts" },
-  { value: "JAPANESE_KANJI", label: "Japanese Kanji" },
-  { value: "CHINESE_SIMPLIFIED", label: "Simplified Chinese" },
-  { value: "CHINESE_TRADITIONAL", label: "Traditional Chinese" },
+const SCRIPT_OPTIONS: { value: ScriptVariant | ''; label: string }[] = [
+  { value: '', label: 'All scripts' },
+  { value: 'JAPANESE_KANJI', label: 'Japanese Kanji' },
+  { value: 'CHINESE_SIMPLIFIED', label: 'Simplified Chinese' },
+  { value: 'CHINESE_TRADITIONAL', label: 'Traditional Chinese' },
 ];
 
 const JAPANESE_LEVELS: { value: string; label: string }[] = [
-  { value: "N5", label: "N5 — Beginner" },
-  { value: "N4", label: "N4 — Elementary" },
-  { value: "N3", label: "N3 — Intermediate" },
-  { value: "N2", label: "N2 — Upper-Intermediate" },
-  { value: "N1", label: "N1 — Advanced" },
+  { value: 'N5', label: 'N5 — Beginner' },
+  { value: 'N4', label: 'N4 — Elementary' },
+  { value: 'N3', label: 'N3 — Intermediate' },
+  { value: 'N2', label: 'N2 — Upper-Intermediate' },
+  { value: 'N1', label: 'N1 — Advanced' },
 ];
 
 const CHINESE_LEVELS: { value: string; label: string }[] = [
-  { value: "BEGINNER", label: "Beginner" },
-  { value: "ELEMENTARY", label: "Elementary" },
-  { value: "PRE_INTERMEDIATE", label: "Pre-Intermediate" },
-  { value: "INTERMEDIATE", label: "Intermediate" },
-  { value: "UPPER_INTERMEDIATE", label: "Upper-Intermediate" },
-  { value: "ADVANCED", label: "Advanced" },
+  { value: 'BEGINNER', label: 'Beginner' },
+  { value: 'ELEMENTARY', label: 'Elementary' },
+  { value: 'PRE_INTERMEDIATE', label: 'Pre-Intermediate' },
+  { value: 'INTERMEDIATE', label: 'Intermediate' },
+  { value: 'UPPER_INTERMEDIATE', label: 'Upper-Intermediate' },
+  { value: 'ADVANCED', label: 'Advanced' },
 ];
 
-function getLevelOptions(language: LanguageCode | undefined | "") {
-  if (language === "ja") return JAPANESE_LEVELS;
-  if (language === "zh") return CHINESE_LEVELS;
+function getLevelOptions(language: LanguageCode | undefined | '') {
+  if (language === 'ja') return JAPANESE_LEVELS;
+  if (language === 'zh') return CHINESE_LEVELS;
   return [...JAPANESE_LEVELS, ...CHINESE_LEVELS];
 }
 
@@ -76,10 +76,8 @@ export function DictionaryFilters({ query, onQueryChange }: DictionaryFiltersPro
           id="character-search"
           type="search"
           placeholder="Search by glyph, meaning, or reading…"
-          value={query.q ?? ""}
-          onChange={(e) =>
-            onQueryChange({ ...query, q: e.target.value || undefined })
-          }
+          value={query.q ?? ''}
+          onChange={(e) => onQueryChange({ ...query, q: e.target.value || undefined })}
           className="h-11"
           autoComplete="off"
         />
@@ -88,7 +86,7 @@ export function DictionaryFilters({ query, onQueryChange }: DictionaryFiltersPro
       {/* Filter row */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Select
-          value={query.language ?? ""}
+          value={query.language ?? ''}
           onValueChange={(value) =>
             onQueryChange({
               ...query,
@@ -111,7 +109,7 @@ export function DictionaryFilters({ query, onQueryChange }: DictionaryFiltersPro
         </Select>
 
         <Select
-          value={query.scriptVariant ?? ""}
+          value={query.scriptVariant ?? ''}
           onValueChange={(value) =>
             onQueryChange({
               ...query,
@@ -132,10 +130,8 @@ export function DictionaryFilters({ query, onQueryChange }: DictionaryFiltersPro
         </Select>
 
         <Select
-          value={query.level ?? ""}
-          onValueChange={(value) =>
-            onQueryChange({ ...query, level: value || undefined })
-          }
+          value={query.level ?? ''}
+          onValueChange={(value) => onQueryChange({ ...query, level: value || undefined })}
         >
           <SelectTrigger aria-label="Filter by level">
             <SelectValue placeholder="All levels" />

@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /**
  * Keyboard shortcuts for the writing practice workspace (PRD 13:
@@ -15,7 +15,7 @@
  *   2     Freehand mode
  */
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef } from 'react';
 
 export interface PracticeShortcutHandlers {
   onShowHint: () => void;
@@ -35,12 +35,7 @@ export interface PracticeShortcutHandlers {
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   const tag = target.tagName;
-  return (
-    tag === "INPUT" ||
-    tag === "TEXTAREA" ||
-    tag === "SELECT" ||
-    target.isContentEditable
-  );
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
 }
 
 /**
@@ -60,7 +55,7 @@ export function usePracticeShortcuts(handlers: PracticeShortcutHandlers): void {
       const h = handlersRef.current;
       const key = event.key;
 
-      if (key === "Enter") {
+      if (key === 'Enter') {
         if (h.drawingActive && h.canSubmit) {
           event.preventDefault();
           h.onSubmit();
@@ -75,27 +70,27 @@ export function usePracticeShortcuts(handlers: PracticeShortcutHandlers): void {
       if (!h.drawingActive) return;
 
       switch (key.toLowerCase()) {
-        case "h":
+        case 'h':
           event.preventDefault();
           h.onShowHint();
           break;
-        case "r":
+        case 'r':
           event.preventDefault();
           h.onReplay();
           break;
-        case "u":
+        case 'u':
           event.preventDefault();
           h.onUndo();
           break;
-        case "c":
+        case 'c':
           event.preventDefault();
           h.onClear();
           break;
-        case "1":
+        case '1':
           event.preventDefault();
           h.onModeTrace();
           break;
-        case "2":
+        case '2':
           event.preventDefault();
           h.onModeFreehand();
           break;
@@ -104,7 +99,7 @@ export function usePracticeShortcuts(handlers: PracticeShortcutHandlers): void {
       }
     }
 
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 }

@@ -10,10 +10,7 @@ import {
   Skeleton,
 } from '@/components/ui';
 import { useAdminAnalytics } from '@/lib/api/hooks/useAdmin';
-import {
-  ANALYTICS_EVENT_NAMES,
-  type AnalyticsEventName,
-} from '@kanjihanzi/shared';
+import { ANALYTICS_EVENT_NAMES, type AnalyticsEventName } from '@kanjihanzi/shared';
 
 const DAY_MS = 86_400_000;
 const WINDOW_DAYS = 30;
@@ -56,14 +53,14 @@ export function AnalyticsView() {
 
   const { data, isLoading, isError, error } = useAdminAnalytics(
     range ? { from: range.from, to: range.to } : {},
-    { enabled: range !== null }
+    { enabled: range !== null },
   );
 
   const buckets = data?.buckets ?? [];
 
   const perEventTotals = useMemo(() => {
     const totals = new Map<AnalyticsEventName, number>(
-      ANALYTICS_EVENT_NAMES.map((name) => [name, 0])
+      ANALYTICS_EVENT_NAMES.map((name) => [name, 0]),
     );
     for (const bucket of buckets) {
       totals.set(bucket.eventName, (totals.get(bucket.eventName) ?? 0) + bucket.count);
@@ -76,7 +73,7 @@ export function AnalyticsView() {
       [...ANALYTICS_EVENT_NAMES]
         .map((name) => ({ name, count: perEventTotals.get(name) ?? 0 }))
         .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
-    [perEventTotals]
+    [perEventTotals],
   );
 
   const dailyTotals = useMemo(() => {
@@ -152,11 +149,7 @@ export function AnalyticsView() {
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <StatTile label="Events (30 days)" value={stats.total} />
-            <StatTile
-              label="Top event"
-              value={stats.top ? stats.top.name : '—'}
-              small
-            />
+            <StatTile label="Top event" value={stats.top ? stats.top.name : '—'} small />
             <StatTile label="Days with activity" value={`${stats.activeDays} / ${WINDOW_DAYS}`} />
             <StatTile
               label="Event types seen"
@@ -168,8 +161,7 @@ export function AnalyticsView() {
             <CardHeader>
               <CardTitle className="text-base">Events by type</CardTitle>
               <CardDescription>
-                Total counts per analytics event, last {WINDOW_DAYS} days · sorted
-                descending
+                Total counts per analytics event, last {WINDOW_DAYS} days · sorted descending
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -240,11 +232,7 @@ const BAR_MAX_W = 430;
 const BAR_CHART_W = 760;
 
 /** Horizontal bar chart: one row per analytics event. */
-function EventBarChart({
-  rows,
-}: {
-  rows: Array<{ name: AnalyticsEventName; count: number }>;
-}) {
+function EventBarChart({ rows }: { rows: Array<{ name: AnalyticsEventName; count: number }> }) {
   const max = Math.max(...rows.map((row) => row.count), 1);
   const height = rows.length * BAR_ROW_H + 8;
   const barX = BAR_LABEL_W + 12;
@@ -259,8 +247,7 @@ function EventBarChart({
       <title>{`Analytics event totals, last ${WINDOW_DAYS} days`}</title>
       {rows.map((row, index) => {
         const y = index * BAR_ROW_H;
-        const width =
-          row.count > 0 ? Math.max(3, (row.count / max) * BAR_MAX_W) : 0;
+        const width = row.count > 0 ? Math.max(3, (row.count / max) * BAR_MAX_W) : 0;
         return (
           <g key={row.name}>
             <text
@@ -307,11 +294,7 @@ const COL_PAD_T = 12;
 const COL_PAD_B = 30;
 
 /** Column chart: one bar per day, all events combined. */
-function DailyColumnChart({
-  points,
-}: {
-  points: Array<{ date: string; count: number }>;
-}) {
+function DailyColumnChart({ points }: { points: Array<{ date: string; count: number }> }) {
   const plotW = COL_CHART_W - COL_PAD_L - COL_PAD_R;
   const plotH = COL_CHART_H - COL_PAD_T - COL_PAD_B;
   const max = Math.max(...points.map((p) => p.count), 1);
@@ -363,14 +346,7 @@ function DailyColumnChart({
         return (
           <g key={point.date}>
             {height > 0 && (
-              <rect
-                x={x}
-                y={y}
-                width={barW}
-                height={height}
-                rx={2}
-                fill="hsl(var(--primary))"
-              >
+              <rect x={x} y={y} width={barW} height={height} rx={2} fill="hsl(var(--primary))">
                 <title>{`${point.date}: ${point.count} events`}</title>
               </rect>
             )}

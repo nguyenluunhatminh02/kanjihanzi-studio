@@ -49,14 +49,14 @@ Stroke counts follow standard Japanese Kanji dictionaries (Jouyou Kanji).
 
 ## Dataset metadata
 
-| Field              | Value                                    |
-| ------------------ | ---------------------------------------- |
-| `writingStandard`  | `JAPANESE_STANDARD`                      |
-| `datasetVersion`   | `seed-2026.01`                           |
-| `scriptVariant`    | `JAPANESE_KANJI`                         |
-| `languageCode`     | `ja`                                     |
-| `qualityStatus`    | `UNVERIFIED`                             |
-| `directionVerified`| `false`                                  |
+| Field               | Value               |
+| ------------------- | ------------------- |
+| `writingStandard`   | `JAPANESE_STANDARD` |
+| `datasetVersion`    | `seed-2026.01`      |
+| `scriptVariant`     | `JAPANESE_KANJI`    |
+| `languageCode`      | `ja`                |
+| `qualityStatus`     | `UNVERIFIED`        |
+| `directionVerified` | `false`             |
 
 ## Regenerating
 

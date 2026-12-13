@@ -6,16 +6,16 @@
  * browser can offer "import from seed" without a server round-trip.
  */
 
-import jaIndex from "../../../../../../packages/stroke-data/seed/ja/index.json";
-import zhIndex from "../../../../../../packages/stroke-data/seed/zh/index.json";
-import { SEED_ASSETS } from "./seed-assets";
-import type { ImportStrokeDataRequest, ScriptVariant } from "@kanjihanzi/shared";
+import jaIndex from '../../../../../../packages/stroke-data/seed/ja/index.json';
+import zhIndex from '../../../../../../packages/stroke-data/seed/zh/index.json';
+import { SEED_ASSETS } from './seed-assets';
+import type { ImportStrokeDataRequest, ScriptVariant } from '@kanjihanzi/shared';
 
 /** One row in the seed picker list. */
 export interface SeedCatalogEntry {
   /** Stable key: "<language>:<index.path>". */
   key: string;
-  language: "ja" | "zh";
+  language: 'ja' | 'zh';
   glyph: string;
   unicodeSequence: string;
   characterId: string;
@@ -44,10 +44,7 @@ interface SeedIndexFile {
 const JA = jaIndex as unknown as SeedIndexFile;
 const ZH = zhIndex as unknown as SeedIndexFile;
 
-function toEntries(
-  language: "ja" | "zh",
-  index: SeedIndexFile
-): SeedCatalogEntry[] {
+function toEntries(language: 'ja' | 'zh', index: SeedIndexFile): SeedCatalogEntry[] {
   return index.characters.map((entry) => ({
     key: `${language}:${entry.path}`,
     language,
@@ -63,10 +60,7 @@ function toEntries(
 }
 
 /** All seed assets across languages, Japanese first. */
-export const SEED_CATALOG: SeedCatalogEntry[] = [
-  ...toEntries("ja", JA),
-  ...toEntries("zh", ZH),
-];
+export const SEED_CATALOG: SeedCatalogEntry[] = [...toEntries('ja', JA), ...toEntries('zh', ZH)];
 
 /** Raw seed asset JSON shape (matches packages/stroke-data seed files). */
 export interface SeedAsset {
@@ -77,7 +71,7 @@ export interface SeedAsset {
   datasetVersion: string;
   coordinateSystem: { width: number; height: number };
   strokeCount: number;
-  strokes: ImportStrokeDataRequest["strokes"];
+  strokes: ImportStrokeDataRequest['strokes'];
   source: {
     name: string;
     notes?: string;
@@ -91,7 +85,7 @@ export interface SeedAsset {
  */
 export function loadSeedAsset(entry: SeedCatalogEntry): SeedAsset | null {
   const raw = SEED_ASSETS[entry.key];
-  if (!raw || typeof raw !== "object") return null;
+  if (!raw || typeof raw !== 'object') return null;
   return raw as SeedAsset;
 }
 
@@ -101,7 +95,7 @@ export function loadSeedAsset(entry: SeedCatalogEntry): SeedAsset | null {
  */
 export function seedAssetToImportRequest(
   entry: SeedCatalogEntry,
-  asset: SeedAsset
+  asset: SeedAsset,
 ): ImportStrokeDataRequest {
   return {
     characterId: entry.characterId,
@@ -120,15 +114,13 @@ export function seedAssetToImportRequest(
 }
 
 /** Filter the catalog by glyph or unicode token (case-insensitive). */
-export function searchSeedCatalog(
-  query: string
-): SeedCatalogEntry[] {
+export function searchSeedCatalog(query: string): SeedCatalogEntry[] {
   const q = query.trim().toLowerCase();
   if (!q) return SEED_CATALOG;
   return SEED_CATALOG.filter(
     (entry) =>
       entry.glyph.toLowerCase().includes(q) ||
       entry.unicodeSequence.toLowerCase().includes(q) ||
-      entry.characterId.toLowerCase().includes(q)
+      entry.characterId.toLowerCase().includes(q),
   );
 }

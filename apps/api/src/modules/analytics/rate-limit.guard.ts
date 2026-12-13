@@ -1,4 +1,6 @@
-import { CanActivate, ExecutionContext,
+import {
+  CanActivate,
+  ExecutionContext,
   HttpException,
   HttpStatus,
   Injectable,
@@ -25,10 +27,10 @@ export class AnalyticsRateLimitGuard implements CanActivate {
   constructor(private readonly reflector: Reflector) {}
 
   canActivate(context: ExecutionContext): boolean {
-    const config = this.reflector.getAllAndOverride<RateLimitConfig | undefined>(
-      RATE_LIMIT_KEY,
-      [context.getClass(), context.getHandler()],
-    );
+    const config = this.reflector.getAllAndOverride<RateLimitConfig | undefined>(RATE_LIMIT_KEY, [
+      context.getClass(),
+      context.getHandler(),
+    ]);
     if (!config) {
       return true;
     }

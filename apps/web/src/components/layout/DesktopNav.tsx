@@ -10,12 +10,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
-import {
-  mainNavSections,
-  isPathActive,
-  isSectionActive,
-  type NavSection,
-} from './nav-config';
+import { mainNavSections, isPathActive, isSectionActive, type NavSection } from './nav-config';
 
 interface DesktopNavProps {
   className?: string;
@@ -151,9 +146,7 @@ function DesktopDropdown({
         className={cn(
           'inline-flex items-center gap-1 rounded-md px-3 py-2 text-sm font-medium transition-colors',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-          sectionActive
-            ? 'text-foreground'
-            : 'text-muted-foreground hover:text-foreground',
+          sectionActive ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
         )}
       >
         {section.label}
@@ -161,10 +154,7 @@ function DesktopDropdown({
           aria-hidden="true"
           viewBox="0 0 20 20"
           fill="currentColor"
-          className={cn(
-            'h-3.5 w-3.5 transition-transform',
-            isOpen && 'rotate-180',
-          )}
+          className={cn('h-3.5 w-3.5 transition-transform', isOpen && 'rotate-180')}
         >
           <path
             fillRule="evenodd"
@@ -172,9 +162,7 @@ function DesktopDropdown({
             clipRule="evenodd"
           />
         </svg>
-        <span className="sr-only">
-          {isOpen ? ' (menu open)' : ' (menu closed)'}
-        </span>
+        <span className="sr-only">{isOpen ? ' (menu open)' : ' (menu closed)'}</span>
       </button>
 
       {isOpen && (

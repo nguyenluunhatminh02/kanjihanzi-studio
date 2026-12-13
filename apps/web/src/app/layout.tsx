@@ -50,8 +50,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'KanjiHanzi Studio — Master Every Stroke',
-    description:
-      'Learn Japanese Kanji and Chinese Hanzi through interactive stroke practice.',
+    description: 'Learn Japanese Kanji and Chinese Hanzi through interactive stroke practice.',
   },
   robots: {
     index: true,
@@ -62,16 +61,10 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body
-        className={`${inter.variable} ${notoSerifJp.variable} font-sans antialiased`}
-      >
+      <body className={`${inter.variable} ${notoSerifJp.variable} font-sans antialiased`}>
         <ApiProviders>
           <div className="flex min-h-screen flex-col">
             <Header />

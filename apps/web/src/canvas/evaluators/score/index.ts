@@ -13,4 +13,4 @@ export {
   type ScoreFlags,
   type ScoreCalculatorOptions,
   type ScoreResult,
-} from "./ScoreCalculator";
+} from './ScoreCalculator';

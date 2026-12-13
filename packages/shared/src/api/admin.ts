@@ -3,13 +3,8 @@
  * All admin endpoints require role-based authorization and audit logging.
  */
 
-import type {
-  ContentStatus,
-  LanguageCode,
-  ReadingType,
-  ScriptVariant,
-} from "../domain/types";
-import type { ReferenceStroke, StrokeCoordinateSystem } from "../domain/stroke";
+import type { ContentStatus, LanguageCode, ReadingType, ScriptVariant } from '../domain/types';
+import type { ReferenceStroke, StrokeCoordinateSystem } from '../domain/stroke';
 
 /** Reading row accepted when creating or replacing character readings. */
 export interface AdminCharacterReadingInput {
@@ -114,9 +109,7 @@ export interface CreateLessonRequest {
 }
 
 /** PATCH /admin/lessons/:id request body; all fields optional. */
-export type UpdateLessonRequest = Partial<
-  Omit<CreateLessonRequest, "levelId">
-> & {
+export type UpdateLessonRequest = Partial<Omit<CreateLessonRequest, 'levelId'>> & {
   levelId?: string;
 };
 
@@ -253,13 +246,7 @@ export interface ListAdminCharactersQuery {
  * state machine from PRD section 29.2.
  */
 export type StrokeDataPipelineStatus =
-  | 'DRAFT'
-  | 'IMPORTED'
-  | 'VALIDATING'
-  | 'REVIEWED'
-  | 'PUBLISHED'
-  | 'REJECTED'
-  | 'SUPERSEDED';
+  'DRAFT' | 'IMPORTED' | 'VALIDATING' | 'REVIEWED' | 'PUBLISHED' | 'REJECTED' | 'SUPERSEDED';
 
 export interface AdminStrokeDataSetSummary {
   strokeSetId: string;

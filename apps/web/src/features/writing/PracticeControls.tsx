@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /**
  * Practice workspace controls (PRD section 10.5).
@@ -8,8 +8,8 @@
  * Buttons live outside the canvas so they stay keyboard-reachable (PRD 13).
  */
 
-import type { WorkspaceMode } from "./usePracticeSession";
-import { Button } from "@/components/ui";
+import type { WorkspaceMode } from './usePracticeSession';
+import { Button } from '@/components/ui';
 
 export interface PracticeControlsProps {
   mode: WorkspaceMode;
@@ -29,11 +29,11 @@ export interface PracticeControlsProps {
 
 /** Keyboard shortcut hints rendered inside each control (PRD 13). */
 const SHORTCUTS = {
-  hint: "H",
-  replay: "R",
-  undo: "U",
-  clear: "C",
-  submit: "Enter",
+  hint: 'H',
+  replay: 'R',
+  undo: 'U',
+  clear: 'C',
+  submit: 'Enter',
 } as const;
 
 function ShortcutKey({ children }: { children: string }) {
@@ -65,22 +65,18 @@ export function PracticeControls({
   return (
     <div className="mx-auto mt-6 w-full max-w-[500px]">
       {/* Mode toggle (PRD 10.5: Mode: [Trace] [Freehand]) */}
-      <div
-        className="mb-4 flex items-center gap-2"
-        role="group"
-        aria-label="Practice mode"
-      >
+      <div className="mb-4 flex items-center gap-2" role="group" aria-label="Practice mode">
         <span className="text-sm font-medium text-muted-foreground">Mode:</span>
         <div className="flex rounded-md border" role="radiogroup">
           <button
             type="button"
             role="radio"
-            aria-checked={mode === "TRACE"}
-            onClick={() => onModeChange("TRACE")}
+            aria-checked={mode === 'TRACE'}
+            onClick={() => onModeChange('TRACE')}
             className={`px-3 py-1.5 text-sm font-medium transition-colors ${
-              mode === "TRACE"
-                ? "bg-primary text-primary-foreground"
-                : "bg-background hover:bg-muted"
+              mode === 'TRACE'
+                ? 'bg-primary text-primary-foreground'
+                : 'bg-background hover:bg-muted'
             } rounded-l-md`}
           >
             Trace
@@ -88,12 +84,12 @@ export function PracticeControls({
           <button
             type="button"
             role="radio"
-            aria-checked={mode === "FREEHAND"}
-            onClick={() => onModeChange("FREEHAND")}
+            aria-checked={mode === 'FREEHAND'}
+            onClick={() => onModeChange('FREEHAND')}
             className={`px-3 py-1.5 text-sm font-medium transition-colors ${
-              mode === "FREEHAND"
-                ? "bg-primary text-primary-foreground"
-                : "bg-background hover:bg-muted"
+              mode === 'FREEHAND'
+                ? 'bg-primary text-primary-foreground'
+                : 'bg-background hover:bg-muted'
             } rounded-r-md border-l`}
           >
             Freehand
@@ -111,7 +107,7 @@ export function PracticeControls({
           aria-pressed={showGuide}
           aria-label="Show hint"
         >
-          {showGuide ? "Hide Hint" : "Show Hint"}
+          {showGuide ? 'Hide Hint' : 'Show Hint'}
           <ShortcutKey>{SHORTCUTS.hint}</ShortcutKey>
         </Button>
         <Button

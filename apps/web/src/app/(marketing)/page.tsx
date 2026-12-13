@@ -34,8 +34,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'KanjiHanzi Studio — Master Every Stroke',
-    description:
-      'Learn Japanese Kanji and Chinese Hanzi through interactive stroke practice.',
+    description: 'Learn Japanese Kanji and Chinese Hanzi through interactive stroke practice.',
   },
   alternates: {
     canonical: '/',

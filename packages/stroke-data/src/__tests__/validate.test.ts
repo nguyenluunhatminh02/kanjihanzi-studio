@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { CharacterStrokeData, ReferenceStroke } from '../format';
-import {
-  parseUnicodeSequence,
-  validateStrokeData,
-  validateUnicodeSequence,
-} from '../validate';
+import { parseUnicodeSequence, validateStrokeData, validateUnicodeSequence } from '../validate';
 
 function makeStroke(overrides: Partial<ReferenceStroke> = {}): ReferenceStroke {
   return {
@@ -114,9 +110,7 @@ describe('validateStrokeData', () => {
     });
     expect(codes(vsMetadata)).toContain('STROKE_COUNT_MISMATCH');
 
-    const vsStrokes = validateStrokeData(
-      makeData({ strokeCount: 3, strokes: [makeStroke()] }),
-    );
+    const vsStrokes = validateStrokeData(makeData({ strokeCount: 3, strokes: [makeStroke()] }));
     expect(codes(vsStrokes)).toContain('STROKE_COUNT_MISMATCH');
   });
 
@@ -127,16 +121,12 @@ describe('validateStrokeData', () => {
   });
 
   it('flags invalid coordinate systems', () => {
-    const result = validateStrokeData(
-      makeData({ coordinateSystem: { width: 0, height: 100 } }),
-    );
+    const result = validateStrokeData(makeData({ coordinateSystem: { width: 0, height: 100 } }));
     expect(codes(result)).toContain('INVALID_COORDINATE_SYSTEM');
   });
 
   it('flags empty centerlines, single-point centerlines and missing anchors', () => {
-    const empty = validateStrokeData(
-      makeData({ strokes: [makeStroke({ centerline: [] })] }),
-    );
+    const empty = validateStrokeData(makeData({ strokes: [makeStroke({ centerline: [] })] }));
     expect(codes(empty)).toContain('EMPTY_CENTERLINE');
 
     const single = validateStrokeData(
@@ -201,9 +191,7 @@ describe('validateStrokeData', () => {
   });
 
   it('flags empty and unparseable outline paths', () => {
-    const empty = validateStrokeData(
-      makeData({ strokes: [makeStroke({ outlinePath: '  ' })] }),
-    );
+    const empty = validateStrokeData(makeData({ strokes: [makeStroke({ outlinePath: '  ' })] }));
     expect(codes(empty)).toContain('MALFORMED_OUTLINE');
 
     const broken = validateStrokeData(
@@ -261,9 +249,9 @@ describe('validateStrokeData', () => {
     const missingLicense = validateStrokeData(makeData(), { source: { name: 'ds' } });
     expect(codes(missingLicense)).toContain('MISSING_SOURCE_METADATA');
 
-    expect(
-      validateStrokeData(makeData(), { source: { name: 'ds', license: 'CC0' } }).valid,
-    ).toBe(true);
+    expect(validateStrokeData(makeData(), { source: { name: 'ds', license: 'CC0' } }).valid).toBe(
+      true,
+    );
   });
 
   it('flags identity mismatches between glyph, Unicode sequence and asset id', () => {

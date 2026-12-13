@@ -4,30 +4,17 @@
  */
 
 import { apiClient } from '@/lib/api/client';
-import type {
-  AuthResponse,
-  LoginRequest,
-  RegisterRequest,
-  UserProfile,
-} from '@kanjihanzi/shared';
+import type { AuthResponse, LoginRequest, RegisterRequest, UserProfile } from '@kanjihanzi/shared';
 
 /** POST /auth/register — create account and open session. */
-export async function registerUser(
-  data: RegisterRequest,
-): Promise<AuthResponse> {
-  const response = await apiClient.post<{ data: AuthResponse }>(
-    '/auth/register',
-    data,
-  );
+export async function registerUser(data: RegisterRequest): Promise<AuthResponse> {
+  const response = await apiClient.post<{ data: AuthResponse }>('/auth/register', data);
   return response.data;
 }
 
 /** POST /auth/login — authenticate and open session. */
 export async function loginUser(data: LoginRequest): Promise<AuthResponse> {
-  const response = await apiClient.post<{ data: AuthResponse }>(
-    '/auth/login',
-    data,
-  );
+  const response = await apiClient.post<{ data: AuthResponse }>('/auth/login', data);
   return response.data;
 }
 

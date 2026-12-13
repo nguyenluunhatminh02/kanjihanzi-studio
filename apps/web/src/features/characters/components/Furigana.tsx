@@ -3,8 +3,8 @@
  * Chinese entries fall back to a spaced pinyin line under the term.
  */
 
-import type { CharacterVocabularyItem } from "@kanjihanzi/shared";
-import { cn } from "@/lib/utils";
+import type { CharacterVocabularyItem } from '@kanjihanzi/shared';
+import { cn } from '@/lib/utils';
 
 interface FuriganaProps {
   term: string;
@@ -19,20 +19,14 @@ interface FuriganaProps {
  */
 export function Furigana({ term, reading, language, className }: FuriganaProps) {
   if (!reading) {
-    return <span className={cn("font-medium", className)}>{term}</span>;
+    return <span className={cn('font-medium', className)}>{term}</span>;
   }
 
-  if (language === "ja") {
+  if (language === 'ja') {
     return (
-      <ruby
-        className={cn("font-medium", className)}
-        style={{ rubyAlign: "center" }}
-      >
+      <ruby className={cn('font-medium', className)} style={{ rubyAlign: 'center' }}>
         {term}
-        <rt
-          className="text-muted-foreground"
-          style={{ fontSize: "0.55em", lineHeight: 1.2 }}
-        >
+        <rt className="text-muted-foreground" style={{ fontSize: '0.55em', lineHeight: 1.2 }}>
           {reading}
         </rt>
       </ruby>
@@ -41,12 +35,7 @@ export function Furigana({ term, reading, language, className }: FuriganaProps) 
 
   // Spaced layout (task allows ruby or spaced): term above, reading below.
   return (
-    <span
-      className={cn(
-        "inline-flex flex-col items-center leading-tight",
-        className,
-      )}
-    >
+    <span className={cn('inline-flex flex-col items-center leading-tight', className)}>
       <span className="font-medium">{term}</span>
       <span className="text-xs text-muted-foreground">{reading}</span>
     </span>

@@ -2,7 +2,7 @@
  * Learning track, level and lesson DTOs (PRD section 20.3).
  */
 
-import type { ContentStatus, LanguageCode } from "../domain/types";
+import type { ContentStatus, LanguageCode } from '../domain/types';
 
 /** Level reference embedded in a track list item (PRD section 20.3 example). */
 export interface TrackLevelRef {

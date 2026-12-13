@@ -17,10 +17,7 @@ export class LessonsService {
    * Mark a published lesson complete for the user (idempotent).
    * Only PUBLISHED lessons are accepted, matching GET /lessons/:id.
    */
-  async completeLesson(
-    userId: string,
-    lessonId: string,
-  ): Promise<CompleteLessonResponse> {
+  async completeLesson(userId: string, lessonId: string): Promise<CompleteLessonResponse> {
     const lesson = await this.prisma.lesson.findFirst({
       where: { id: lessonId, status: 'PUBLISHED' },
       select: { id: true },

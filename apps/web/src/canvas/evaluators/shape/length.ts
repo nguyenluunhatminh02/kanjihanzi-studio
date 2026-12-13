@@ -8,7 +8,7 @@
  * Pure functions. No external dependencies.
  */
 
-import type { NormalizedPoint } from "@kanjihanzi/shared";
+import type { NormalizedPoint } from '@kanjihanzi/shared';
 
 /** Result of a length comparison. */
 export interface LengthComparison {

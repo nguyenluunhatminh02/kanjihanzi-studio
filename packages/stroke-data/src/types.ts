@@ -11,7 +11,7 @@ import type {
   ScriptVariant,
   StrokeCoordinateSystem,
   StrokeQualityStatus,
-} from "@kanjihanzi/shared";
+} from '@kanjihanzi/shared';
 
 // Re-export shared stroke contracts so package modules import a single local hub.
 export type {
@@ -29,7 +29,7 @@ export interface SeedStrokeAsset extends CharacterStrokeData {
   /** Unicode notation, e.g. "U+4E00". */
   unicodeSequence: string;
   /** Language track this asset belongs to. */
-  languageCode: "zh" | "ja";
+  languageCode: 'zh' | 'ja';
   /** Provenance label for the synthetic generator. */
   source: {
     name: string;
@@ -53,7 +53,7 @@ export interface SeedIndexEntry {
 /** Index document listing every generated seed asset. */
 export interface SeedIndex {
   datasetVersion: string;
-  languageCode: "zh" | "ja";
+  languageCode: 'zh' | 'ja';
   generator: string;
   counts: {
     simplified?: number;

@@ -58,9 +58,7 @@ export class PracticeValidator {
       }
 
       if (stroke.passed && stroke.errors.length > 0) {
-        errors.push(
-          `stroke ${stroke.strokeIndex} is marked passed but carries errors`,
-        );
+        errors.push(`stroke ${stroke.strokeIndex} is marked passed but carries errors`);
       }
     }
 
@@ -110,16 +108,12 @@ export class PracticeValidator {
         break;
       case 'INCOMPLETE':
         if (dto.strokeResults.length >= dto.totalStrokes) {
-          errors.push(
-            'result INCOMPLETE requires fewer strokeResults than totalStrokes',
-          );
+          errors.push('result INCOMPLETE requires fewer strokeResults than totalStrokes');
         }
         break;
       case 'NEEDS_IMPROVEMENT':
         if (allPassed && scorePassed && dto.mistakeCount === 0) {
-          errors.push(
-            'result NEEDS_IMPROVEMENT is inconsistent with a fully passing attempt',
-          );
+          errors.push('result NEEDS_IMPROVEMENT is inconsistent with a fully passing attempt');
         }
         break;
     }

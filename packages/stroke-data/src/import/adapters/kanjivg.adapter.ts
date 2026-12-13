@@ -81,13 +81,9 @@ function parseJsonRecord(raw: unknown): SourceRecord | undefined {
         : '';
   const glyphFromCode = codepointToGlyph(codepoint);
   const glyph =
-    typeof raw['glyph'] === 'string' && raw['glyph'] !== ''
-      ? raw['glyph']
-      : glyphFromCode;
-  const element =
-    typeof raw['element'] === 'string' ? raw['element'] : glyph;
-  const characterId =
-    typeof raw['id'] === 'string' && raw['id'] !== '' ? raw['id'] : glyph;
+    typeof raw['glyph'] === 'string' && raw['glyph'] !== '' ? raw['glyph'] : glyphFromCode;
+  const element = typeof raw['element'] === 'string' ? raw['element'] : glyph;
+  const characterId = typeof raw['id'] === 'string' && raw['id'] !== '' ? raw['id'] : glyph;
 
   const viewBox = isRecord(raw['viewBox'])
     ? {
@@ -106,8 +102,7 @@ function parseJsonRecord(raw: unknown): SourceRecord | undefined {
   const strokes: SourceStroke[] = [];
   strokesRaw.forEach((item, idx) => {
     if (!isRecord(item)) return;
-    const number =
-      typeof item['number'] === 'number' ? item['number'] : idx;
+    const number = typeof item['number'] === 'number' ? item['number'] : idx;
     const d =
       typeof item['d'] === 'string'
         ? item['d']
@@ -118,9 +113,7 @@ function parseJsonRecord(raw: unknown): SourceRecord | undefined {
     const strokeViewBox = isRecord(item['viewBox'])
       ? {
           width:
-            typeof item['viewBox']['width'] === 'number'
-              ? item['viewBox']['width']
-              : viewBox.width,
+            typeof item['viewBox']['width'] === 'number' ? item['viewBox']['width'] : viewBox.width,
           height:
             typeof item['viewBox']['height'] === 'number'
               ? item['viewBox']['height']
@@ -148,8 +141,7 @@ function parseJsonRecord(raw: unknown): SourceRecord | undefined {
     });
   });
 
-  const strokeCount =
-    typeof raw['strokeCount'] === 'number' ? raw['strokeCount'] : strokes.length;
+  const strokeCount = typeof raw['strokeCount'] === 'number' ? raw['strokeCount'] : strokes.length;
 
   // KanjiVG adapter exposes the glyph itself in the unicode field.
   const unicodeValue = element !== '' ? element : glyph;
@@ -159,8 +151,7 @@ function parseJsonRecord(raw: unknown): SourceRecord | undefined {
       characterId,
       languageCode: 'ja' as SourceRecord['identity']['languageCode'],
       language: 'ja' as SourceRecord['identity']['language'],
-      scriptVariant:
-        'JAPANESE_KANJI' as SourceRecord['identity']['scriptVariant'],
+      scriptVariant: 'JAPANESE_KANJI' as SourceRecord['identity']['scriptVariant'],
       unicode: unicodeValue,
       glyph: element !== '' ? element : glyph,
       writingStandard: 'KANJIVG',
@@ -190,20 +181,15 @@ function parseXmlContent(text: string): ParseResult {
     warnings.push('KanjiVG-like XML: viewBox attribute missing; defaulting to 109x109');
   }
 
-  const elementMatch = text.match(
-    /kvg:element\s*=\s*["']([^"']+)["']/i,
-  );
+  const elementMatch = text.match(/kvg:element\s*=\s*["']([^"']+)["']/i);
   const glyph = elementMatch ? elementMatch[1]! : '';
 
   const codepointMatch = text.match(/StrokePaths_([0-9a-fA-F]+)/);
   const codepoint = codepointMatch ? codepointMatch[1]! : '';
-  const unicode =
-    codepoint !== '' ? `U+${codepoint.toUpperCase()}` : '';
+  const unicode = codepoint !== '' ? `U+${codepoint.toUpperCase()}` : '';
   const resolvedGlyph = glyph !== '' ? glyph : codepointToGlyph(codepoint);
 
-  const pathMatches = [
-    ...text.matchAll(/<path\b[^>]*\bd\s*=\s*["']([^"']+)["'][^>]*\/?>/gi),
-  ];
+  const pathMatches = [...text.matchAll(/<path\b[^>]*\bd\s*=\s*["']([^"']+)["'][^>]*\/?>/gi)];
 
   const strokes: SourceStroke[] = [];
   pathMatches.forEach((m, idx) => {
@@ -235,8 +221,7 @@ function parseXmlContent(text: string): ParseResult {
       characterId: resolvedGlyph !== '' ? resolvedGlyph : `U+${codepoint}`,
       languageCode: 'ja' as SourceRecord['identity']['languageCode'],
       language: 'ja' as SourceRecord['identity']['language'],
-      scriptVariant:
-        'JAPANESE_KANJI' as SourceRecord['identity']['scriptVariant'],
+      scriptVariant: 'JAPANESE_KANJI' as SourceRecord['identity']['scriptVariant'],
       unicode,
       glyph: resolvedGlyph,
       writingStandard: 'KANJIVG',
@@ -286,9 +271,7 @@ export class KanjiVGAdapter implements StrokeSourceAdapter {
     }
 
     if (!/<svg[\s>]/i.test(text)) {
-      throw new Error(
-        `${this.name} failed to parse content: not XML or JSON`,
-      );
+      throw new Error(`${this.name} failed to parse content: not XML or JSON`);
     }
 
     return parseXmlContent(text);

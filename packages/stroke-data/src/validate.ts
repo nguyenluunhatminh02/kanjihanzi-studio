@@ -18,9 +18,7 @@ const SCRIPT_VARIANTS = ['JAPANESE_KANJI', 'CHINESE_SIMPLIFIED', 'CHINESE_TRADIT
  * Accepts "U+XXXX" tokens (space-separated) or literal character sequences.
  * Returns an error message, or null when valid.
  */
-export function validateUnicodeSequence(
-  sequence: string | undefined | null,
-): string | null {
+export function validateUnicodeSequence(sequence: string | undefined | null): string | null {
   if (sequence === undefined || sequence === null) {
     return 'Unicode sequence is missing';
   }
@@ -66,9 +64,7 @@ function isValidCodePoint(code: number): boolean {
  * Parse a Unicode sequence string into code points.
  * Returns null when the sequence is invalid.
  */
-export function parseUnicodeSequence(
-  sequence: string | undefined | null,
-): number[] | null {
+export function parseUnicodeSequence(sequence: string | undefined | null): number[] | null {
   if (validateUnicodeSequence(sequence) !== null) {
     return null;
   }
@@ -125,8 +121,7 @@ export function validateStrokeData(
   // The script variant must be one of the supported values; the character
   // language is only checkable when character context is provided.
   const scriptVariant = data.scriptVariant;
-  const hasScript =
-    typeof scriptVariant === 'string' && SCRIPT_VARIANTS.includes(scriptVariant);
+  const hasScript = typeof scriptVariant === 'string' && SCRIPT_VARIANTS.includes(scriptVariant);
   const languageFromContext = context?.character?.languageCode;
   const languageRequired = context?.character !== undefined;
   const hasLanguage =
@@ -144,9 +139,7 @@ export function validateStrokeData(
 
   // --- Unicode sequence validity ---
   if (context?.character) {
-    const unicodeError = validateUnicodeSequence(
-      context.character.unicodeSequence,
-    );
+    const unicodeError = validateUnicodeSequence(context.character.unicodeSequence);
     if (unicodeError !== null) {
       issues.push({
         code: 'INVALID_UNICODE_SEQUENCE',
@@ -159,9 +152,7 @@ export function validateStrokeData(
   const strokeCount = data.strokeCount;
   const expectedFromMeta = context?.character?.strokeCount;
   const countValid =
-    typeof strokeCount === 'number' &&
-    Number.isInteger(strokeCount) &&
-    strokeCount > 0;
+    typeof strokeCount === 'number' && Number.isInteger(strokeCount) && strokeCount > 0;
 
   if (!countValid || strokeCount !== strokes.length) {
     issues.push({
@@ -257,9 +248,7 @@ export function validateStrokeData(
           strokeIndex: position,
         });
       } else {
-        const outOfBounds = centerline.some(
-          (p) => p.x < 0 || p.x > 1 || p.y < 0 || p.y > 1,
-        );
+        const outOfBounds = centerline.some((p) => p.x < 0 || p.x > 1 || p.y < 0 || p.y > 1);
         if (outOfBounds) {
           issues.push({
             code: 'COORDINATES_OUT_OF_BOUNDS',

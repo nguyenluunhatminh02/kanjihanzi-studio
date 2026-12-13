@@ -46,11 +46,7 @@ export function FormField({
       ) : null}
       {children}
       {error ? (
-        <p
-          id={errorId}
-          role="alert"
-          className="mt-1.5 text-sm font-medium text-destructive"
-        >
+        <p id={errorId} role="alert" className="mt-1.5 text-sm font-medium text-destructive">
           {error}
         </p>
       ) : null}

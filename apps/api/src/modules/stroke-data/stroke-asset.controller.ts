@@ -1,11 +1,4 @@
-import {
-  Controller,
-  Get,
-  Header,
-  Param,
-  NotFoundException,
-  Res,
-} from '@nestjs/common';
+import { Controller, Get, Header, Param, NotFoundException, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { normalize, resolve } from 'node:path';
@@ -28,8 +21,7 @@ export class StrokeAssetController {
 
   constructor() {
     const configured =
-      process.env.STROKE_ASSETS_DIR ||
-      resolve(process.cwd(), 'apps/api/public/strokes');
+      process.env.STROKE_ASSETS_DIR || resolve(process.cwd(), 'apps/api/public/strokes');
     this.assetsRoot = resolve(configured);
   }
 

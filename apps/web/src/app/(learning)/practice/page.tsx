@@ -1,17 +1,17 @@
-"use client";
+'use client';
 
 /**
  * Writing Practice page (PRD sections 10.5, 16).
  * Loads the Canvas Engine only on this route via dynamic import with ssr: false.
  */
 
-import dynamic from "next/dynamic";
-import { useCallback, useMemo, useState } from "react";
-import type { CharacterStrokeData, UserStroke } from "@kanjihanzi/shared";
-import type { CanvasMode, FeedbackOverlay, WritingCanvasProps } from "@/canvas/types";
+import dynamic from 'next/dynamic';
+import { useCallback, useMemo, useState } from 'react';
+import type { CharacterStrokeData, UserStroke } from '@kanjihanzi/shared';
+import type { CanvasMode, FeedbackOverlay, WritingCanvasProps } from '@/canvas/types';
 
 // Canvas Engine is practice-only; keep it out of the shared bundle (PRD 26.1).
-const WritingCanvas = dynamic(() => import("@/canvas/WritingCanvas"), {
+const WritingCanvas = dynamic(() => import('@/canvas/WritingCanvas'), {
   ssr: false,
   loading: () => (
     <div
@@ -23,10 +23,10 @@ const WritingCanvas = dynamic(() => import("@/canvas/WritingCanvas"), {
 
 /** Sample character: 一 (U+4E00) — single horizontal stroke. */
 const SAMPLE_STROKE_DATA: CharacterStrokeData = {
-  characterId: "sample-ichi",
-  scriptVariant: "JAPANESE_KANJI",
-  writingStandard: "JIS X 0208",
-  datasetVersion: "demo-0.1.0",
+  characterId: 'sample-ichi',
+  scriptVariant: 'JAPANESE_KANJI',
+  writingStandard: 'JIS X 0208',
+  datasetVersion: 'demo-0.1.0',
   coordinateSystem: { width: 1024, height: 1024 },
   strokeCount: 1,
   strokes: [
@@ -42,19 +42,19 @@ const SAMPLE_STROKE_DATA: CharacterStrokeData = {
       startAnchor: { x: 0.15, y: 0.5 },
       endAnchor: { x: 0.85, y: 0.5 },
       directionVerified: true,
-      qualityStatus: "VERIFIED",
+      qualityStatus: 'VERIFIED',
     },
   ],
 };
 
 const MODE_OPTIONS: { value: CanvasMode; label: string }[] = [
-  { value: "ANIMATION", label: "Animation" },
-  { value: "TRACE", label: "Trace" },
-  { value: "FREEHAND", label: "Freehand" },
+  { value: 'ANIMATION', label: 'Animation' },
+  { value: 'TRACE', label: 'Trace' },
+  { value: 'FREEHAND', label: 'Freehand' },
 ];
 
 export default function PracticePage() {
-  const [mode, setMode] = useState<CanvasMode>("TRACE");
+  const [mode, setMode] = useState<CanvasMode>('TRACE');
   const [showGuide, setShowGuide] = useState(true);
   const [strokes, setStrokes] = useState<UserStroke[]>([]);
   const [feedbackOverlay, setFeedbackOverlay] = useState<FeedbackOverlay | null>(null);
@@ -68,18 +68,18 @@ export default function PracticePage() {
   }, []);
 
   const handleUndo = useCallback(() => {
-    const container = document.querySelector<HTMLElement>("[data-canvas-root]");
-    container?.dispatchEvent(new CustomEvent("canvas:undo"));
+    const container = document.querySelector<HTMLElement>('[data-canvas-root]');
+    container?.dispatchEvent(new CustomEvent('canvas:undo'));
   }, []);
 
   const handleClear = useCallback(() => {
-    const container = document.querySelector<HTMLElement>("[data-canvas-root]");
-    container?.dispatchEvent(new CustomEvent("canvas:clear"));
+    const container = document.querySelector<HTMLElement>('[data-canvas-root]');
+    container?.dispatchEvent(new CustomEvent('canvas:clear'));
   }, []);
 
   const handleReplay = useCallback(() => {
-    const container = document.querySelector<HTMLElement>("[data-canvas-root]");
-    container?.dispatchEvent(new CustomEvent("canvas:replay"));
+    const container = document.querySelector<HTMLElement>('[data-canvas-root]');
+    container?.dispatchEvent(new CustomEvent('canvas:replay'));
   }, []);
 
   return (
@@ -92,7 +92,11 @@ export default function PracticePage() {
       </header>
 
       {/* Mode selector */}
-      <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Practice mode">
+      <div
+        className="mb-4 flex flex-wrap items-center gap-2"
+        role="group"
+        aria-label="Practice mode"
+      >
         {MODE_OPTIONS.map((opt) => (
           <button
             key={opt.value}
@@ -101,8 +105,8 @@ export default function PracticePage() {
             aria-pressed={mode === opt.value}
             className={`px-3 py-1.5 text-sm rounded-md border transition-colors ${
               mode === opt.value
-                ? "bg-primary text-primary-foreground border-primary"
-                : "bg-background hover:bg-muted border-border"
+                ? 'bg-primary text-primary-foreground border-primary'
+                : 'bg-background hover:bg-muted border-border'
             }`}
           >
             {opt.label}
@@ -162,8 +166,8 @@ export default function PracticePage() {
       {/* Status */}
       <p className="mt-3 text-sm text-muted-foreground" aria-live="polite">
         {strokes.length === 0
-          ? "No strokes drawn yet."
-          : `${strokes.length} stroke${strokes.length === 1 ? "" : "s"} recorded.`}
+          ? 'No strokes drawn yet.'
+          : `${strokes.length} stroke${strokes.length === 1 ? '' : 's'} recorded.`}
       </p>
     </div>
   );

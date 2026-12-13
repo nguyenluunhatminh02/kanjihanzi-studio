@@ -15,7 +15,7 @@ import type {
  */
 export async function rejectStrokeData(
   strokeSetId: string,
-  reason: string
+  reason: string,
 ): Promise<ApiSuccess<{ strokeSetId: string; status: StrokeDataPipelineStatus }>> {
   const response = await apiClient.post<
     ApiSuccess<{ strokeSetId: string; status: StrokeDataPipelineStatus }>
@@ -27,11 +27,9 @@ export async function rejectStrokeData(
  * GET /admin/stroke-data/sources
  * List all dataset sources with license metadata (PRD 21.2).
  */
-export async function listDatasetSources(): Promise<
-  ApiSuccess<DatasetSourceSummary[]>
-> {
+export async function listDatasetSources(): Promise<ApiSuccess<DatasetSourceSummary[]>> {
   const response = await apiClient.get<ApiSuccess<DatasetSourceSummary[]>>(
-    '/admin/stroke-data/sources'
+    '/admin/stroke-data/sources',
   );
   return response;
 }
@@ -41,11 +39,11 @@ export async function listDatasetSources(): Promise<
  * Create or update a dataset source record.
  */
 export async function createDatasetSource(
-  data: CreateDatasetSourceRequest
+  data: CreateDatasetSourceRequest,
 ): Promise<ApiSuccess<DatasetSourceSummary>> {
   const response = await apiClient.post<ApiSuccess<DatasetSourceSummary>>(
     '/admin/stroke-data/sources',
-    data
+    data,
   );
   return response;
 }
@@ -56,10 +54,10 @@ export async function createDatasetSource(
  */
 export async function listStrokeSetVersions(
   characterId: string,
-  scriptVariant: string
+  scriptVariant: string,
 ): Promise<ApiSuccess<StrokeSetVersion[]>> {
   const response = await apiClient.get<ApiSuccess<StrokeSetVersion[]>>(
-    `/admin/stroke-data/versions?characterId=${characterId}&scriptVariant=${scriptVariant}`
+    `/admin/stroke-data/versions?characterId=${characterId}&scriptVariant=${scriptVariant}`,
   );
   return response;
 }
@@ -69,10 +67,10 @@ export async function listStrokeSetVersions(
  * Fetch the actual stroke geometry for preview.
  */
 export async function getStrokeGeometry(
-  strokeSetId: string
+  strokeSetId: string,
 ): Promise<ApiSuccess<StrokeGeometryData>> {
   const response = await apiClient.get<ApiSuccess<StrokeGeometryData>>(
-    `/admin/stroke-data/${strokeSetId}/geometry`
+    `/admin/stroke-data/${strokeSetId}/geometry`,
   );
   return response;
 }

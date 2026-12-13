@@ -3,10 +3,10 @@
  * Shows language name, track description and level count.
  */
 
-import Link from "next/link";
-import type { TrackSummary } from "@kanjihanzi/shared";
-import { cn } from "@/lib/utils";
-import { languageToPathSegment } from "../api/queries";
+import Link from 'next/link';
+import type { TrackSummary } from '@kanjihanzi/shared';
+import { cn } from '@/lib/utils';
+import { languageToPathSegment } from '../api/queries';
 
 interface TrackCardProps {
   track: TrackSummary;
@@ -15,14 +15,14 @@ interface TrackCardProps {
 
 const TRACK_STYLES: Record<string, { accent: string; glyph: string; badge: string }> = {
   ja: {
-    accent: "bg-[#1a1a1a] text-[#faf8f3]",
-    glyph: "日",
-    badge: "Nihongo",
+    accent: 'bg-[#1a1a1a] text-[#faf8f3]',
+    glyph: '日',
+    badge: 'Nihongo',
   },
   zh: {
-    accent: "bg-[#c23a2b] text-[#faf8f3]",
-    glyph: "中",
-    badge: "Zhongwen",
+    accent: 'bg-[#c23a2b] text-[#faf8f3]',
+    glyph: '中',
+    badge: 'Zhongwen',
   },
 };
 
@@ -35,17 +35,17 @@ export function TrackCard({ track, description }: TrackCardProps) {
     <Link
       href={`/learn/${segment}`}
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-2xl border border-border",
-        "bg-card shadow-sm transition-all duration-300",
-        "hover:-translate-y-0.5 hover:shadow-md",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+        'group relative flex flex-col overflow-hidden rounded-2xl border border-border',
+        'bg-card shadow-sm transition-all duration-300',
+        'hover:-translate-y-0.5 hover:shadow-md',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
       )}
     >
       <div className="flex items-start justify-between p-6">
         <div>
           <span
             className={cn(
-              "inline-flex rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-widest",
+              'inline-flex rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-widest',
               style.accent,
             )}
           >
@@ -53,9 +53,7 @@ export function TrackCard({ track, description }: TrackCardProps) {
           </span>
           <h3 className="mt-4 text-xl font-bold tracking-tight">{track.name}</h3>
           {description && (
-            <p className="mt-2 text-sm text-muted-foreground line-clamp-2">
-              {description}
-            </p>
+            <p className="mt-2 text-sm text-muted-foreground line-clamp-2">{description}</p>
           )}
         </div>
         <span
@@ -68,8 +66,8 @@ export function TrackCard({ track, description }: TrackCardProps) {
 
       <div className="mt-auto border-t border-border bg-muted/30 px-6 py-3">
         <p className="text-xs font-medium text-muted-foreground">
-          {levelCount} level{levelCount === 1 ? "" : "s"} ·{" "}
-          {track.levels.map((l) => l.code).join(" → ")}
+          {levelCount} level{levelCount === 1 ? '' : 's'} ·{' '}
+          {track.levels.map((l) => l.code).join(' → ')}
         </p>
       </div>
     </Link>

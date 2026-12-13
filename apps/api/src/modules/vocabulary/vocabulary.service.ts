@@ -30,11 +30,7 @@ export class VocabularyService {
         message: 'Character not found',
       });
     }
-    return normalizeVocabulary(
-      character.vocabulary,
-      character.id,
-      character.languageCode,
-    );
+    return normalizeVocabulary(character.vocabulary, character.id, character.languageCode);
   }
 }
 
@@ -81,10 +77,7 @@ function isVocabularyEntry(value: unknown): value is VocabularyEntry {
   if (typeof candidate.meaning !== 'string' || candidate.meaning.length === 0) {
     return false;
   }
-  if (
-    candidate.reading !== undefined &&
-    typeof candidate.reading !== 'string'
-  ) {
+  if (candidate.reading !== undefined && typeof candidate.reading !== 'string') {
     return false;
   }
   return true;

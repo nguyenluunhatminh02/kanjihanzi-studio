@@ -3,11 +3,18 @@
  * Tests batch construction, retry logic, and state transitions.
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import type { SyncProgressRequest, SyncProgressResponse } from "@kanjihanzi/shared";
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import type { SyncProgressRequest, SyncProgressResponse } from '@kanjihanzi/shared';
 
 // Use vi.hoisted to define mocks before vi.mock hoisting
-const { mockGetGuestProgressBySyncState, mockUpdateSyncStates, mockGetAllGuestProgress, mockPost, mockIsOnline, mockWaitForOnline } = vi.hoisted(() => ({
+const {
+  mockGetGuestProgressBySyncState,
+  mockUpdateSyncStates,
+  mockGetAllGuestProgress,
+  mockPost,
+  mockIsOnline,
+  mockWaitForOnline,
+} = vi.hoisted(() => ({
   mockGetGuestProgressBySyncState: vi.fn(),
   mockUpdateSyncStates: vi.fn(),
   mockGetAllGuestProgress: vi.fn(),
@@ -16,13 +23,13 @@ const { mockGetGuestProgressBySyncState, mockUpdateSyncStates, mockGetAllGuestPr
   mockWaitForOnline: vi.fn(),
 }));
 
-vi.mock("../indexeddb", () => ({
+vi.mock('../indexeddb', () => ({
   getGuestProgressBySyncState: mockGetGuestProgressBySyncState,
   updateSyncStates: mockUpdateSyncStates,
   getAllGuestProgress: mockGetAllGuestProgress,
 }));
 
-vi.mock("@/lib/api/client", () => ({
+vi.mock('@/lib/api/client', () => ({
   apiClient: {
     post: mockPost,
   },
@@ -34,7 +41,7 @@ vi.mock("@/lib/api/client", () => ({
       statusCode: number,
       error: string,
       message: string,
-      details?: Record<string, unknown>
+      details?: Record<string, unknown>,
     ) {
       super(message);
       this.statusCode = statusCode;
@@ -44,31 +51,31 @@ vi.mock("@/lib/api/client", () => ({
   },
 }));
 
-vi.mock("../offlineDetection", () => ({
+vi.mock('../offlineDetection', () => ({
   isOnline: mockIsOnline,
   isOffline: () => !mockIsOnline(),
   waitForOnline: mockWaitForOnline,
 }));
 
-import { syncAllPending, retryFailedSync, getSyncStatus } from "../syncService";
+import { syncAllPending, retryFailedSync, getSyncStatus } from '../syncService';
 
 function makePendingRecord(overrides: Record<string, unknown> = {}) {
   return {
-    recordId: overrides.recordId ?? "rec-1",
+    recordId: overrides.recordId ?? 'rec-1',
     schemaVersion: 1,
-    characterId: overrides.characterId ?? "char-1",
+    characterId: overrides.characterId ?? 'char-1',
     practiceCount: overrides.practiceCount ?? 1,
     successfulCount: overrides.successfulCount ?? 1,
     bestScore: overrides.bestScore ?? 80,
-    lastPracticedAt: overrides.lastPracticedAt ?? "2026-01-01T00:00:00.000Z",
+    lastPracticedAt: overrides.lastPracticedAt ?? '2026-01-01T00:00:00.000Z',
     lessonCompleted: overrides.lessonCompleted ?? false,
-    syncState: "pending",
-    createdAt: "2026-01-01T00:00:00.000Z",
-    updatedAt: "2026-01-01T00:00:00.000Z",
+    syncState: 'pending',
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
   };
 }
 
-describe("syncService", () => {
+describe('syncService', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockIsOnline.mockReturnValue(true);
@@ -79,16 +86,14 @@ describe("syncService", () => {
     vi.restoreAllMocks();
   });
 
-  describe("syncAllPending", () => {
-    it("throws when offline", async () => {
+  describe('syncAllPending', () => {
+    it('throws when offline', async () => {
       mockIsOnline.mockReturnValue(false);
 
-      await expect(syncAllPending()).rejects.toThrow(
-        "Cannot sync while offline"
-      );
+      await expect(syncAllPending()).rejects.toThrow('Cannot sync while offline');
     });
 
-    it("returns empty array when no pending records", async () => {
+    it('returns empty array when no pending records', async () => {
       mockGetGuestProgressBySyncState.mockResolvedValue([]);
 
       const results = await syncAllPending();
@@ -97,17 +102,17 @@ describe("syncService", () => {
       expect(mockPost).not.toHaveBeenCalled();
     });
 
-    it("syncs pending records successfully", async () => {
+    it('syncs pending records successfully', async () => {
       const pending = [
-        makePendingRecord({ recordId: "a", characterId: "c1" }),
-        makePendingRecord({ recordId: "b", characterId: "c2" }),
+        makePendingRecord({ recordId: 'a', characterId: 'c1' }),
+        makePendingRecord({ recordId: 'b', characterId: 'c2' }),
       ];
 
       mockGetGuestProgressBySyncState.mockResolvedValue(pending);
       mockUpdateSyncStates.mockResolvedValue(undefined);
 
       const response: SyncProgressResponse = {
-        batchId: "batch-1",
+        batchId: 'batch-1',
         importedRecords: 2,
         skippedRecords: 0,
         characters: [],
@@ -122,56 +127,50 @@ describe("syncService", () => {
       expect(results[0].success).toBe(true);
       expect(results[0].importedRecords).toBe(2);
       expect(mockPost).toHaveBeenCalledTimes(1);
-      expect(mockUpdateSyncStates).toHaveBeenCalledWith(
-        ["a", "b"],
-        "syncing"
-      );
-      expect(mockUpdateSyncStates).toHaveBeenCalledWith(
-        ["a", "b"],
-        "synced"
-      );
+      expect(mockUpdateSyncStates).toHaveBeenCalledWith(['a', 'b'], 'syncing');
+      expect(mockUpdateSyncStates).toHaveBeenCalledWith(['a', 'b'], 'synced');
     });
 
-    it("marks records as failed on sync error", async () => {
-      const pending = [makePendingRecord({ recordId: "a" })];
+    it('marks records as failed on sync error', async () => {
+      const pending = [makePendingRecord({ recordId: 'a' })];
       mockGetGuestProgressBySyncState.mockResolvedValue(pending);
       mockUpdateSyncStates.mockResolvedValue(undefined);
-      mockPost.mockRejectedValue(new Error("Network error"));
+      mockPost.mockRejectedValue(new Error('Network error'));
 
       const results = await syncAllPending({ batchSize: 50, maxRetries: 0, retryDelayMs: 0 });
 
       expect(results).toHaveLength(1);
       expect(results[0].success).toBe(false);
-      expect(results[0].error).toBe("Network error");
-      expect(mockUpdateSyncStates).toHaveBeenCalledWith(["a"], "syncing");
-      expect(mockUpdateSyncStates).toHaveBeenCalledWith(["a"], "failed");
+      expect(results[0].error).toBe('Network error');
+      expect(mockUpdateSyncStates).toHaveBeenCalledWith(['a'], 'syncing');
+      expect(mockUpdateSyncStates).toHaveBeenCalledWith(['a'], 'failed');
     });
 
-    it("does not mark as synced on client error", async () => {
-      const pending = [makePendingRecord({ recordId: "a" })];
+    it('does not mark as synced on client error', async () => {
+      const pending = [makePendingRecord({ recordId: 'a' })];
       mockGetGuestProgressBySyncState.mockResolvedValue(pending);
       mockUpdateSyncStates.mockResolvedValue(undefined);
 
-      const clientError = Object.assign(new Error("Bad Request"), {
+      const clientError = Object.assign(new Error('Bad Request'), {
         statusCode: 400,
       });
       // Make it an ApiClientError instance
-      const { ApiClientError } = await import("@/lib/api/client");
-      const error = new ApiClientError(400, "Bad Request", "Validation failed");
+      const { ApiClientError } = await import('@/lib/api/client');
+      const error = new ApiClientError(400, 'Bad Request', 'Validation failed');
       mockPost.mockRejectedValue(error);
 
       const results = await syncAllPending({ batchSize: 50, maxRetries: 3, retryDelayMs: 0 });
 
       expect(results).toHaveLength(1);
       expect(results[0].success).toBe(false);
-      expect(mockUpdateSyncStates).toHaveBeenCalledWith(["a"], "failed");
+      expect(mockUpdateSyncStates).toHaveBeenCalledWith(['a'], 'failed');
       // Should not retry on 4xx
       expect(mockPost).toHaveBeenCalledTimes(1);
     });
   });
 
-  describe("retryFailedSync", () => {
-    it("returns empty array when no failed records", async () => {
+  describe('retryFailedSync', () => {
+    it('returns empty array when no failed records', async () => {
       mockGetGuestProgressBySyncState.mockResolvedValue([]);
 
       const results = await retryFailedSync();
@@ -180,9 +179,9 @@ describe("syncService", () => {
       expect(mockUpdateSyncStates).not.toHaveBeenCalled();
     });
 
-    it("resets failed records to pending and retries sync", async () => {
-      const failed = [makePendingRecord({ recordId: "a", syncState: "failed" })];
-      const pending = [makePendingRecord({ recordId: "a" })];
+    it('resets failed records to pending and retries sync', async () => {
+      const failed = [makePendingRecord({ recordId: 'a', syncState: 'failed' })];
+      const pending = [makePendingRecord({ recordId: 'a' })];
 
       mockGetGuestProgressBySyncState
         .mockResolvedValueOnce(failed) // for failed check
@@ -190,7 +189,7 @@ describe("syncService", () => {
 
       mockUpdateSyncStates.mockResolvedValue(undefined);
       mockPost.mockResolvedValue({
-        batchId: "batch-1",
+        batchId: 'batch-1',
         importedRecords: 1,
         skippedRecords: 0,
         characters: [],
@@ -199,14 +198,14 @@ describe("syncService", () => {
 
       const results = await retryFailedSync();
 
-      expect(mockUpdateSyncStates).toHaveBeenCalledWith(["a"], "pending");
+      expect(mockUpdateSyncStates).toHaveBeenCalledWith(['a'], 'pending');
       expect(results).toHaveLength(1);
       expect(results[0].success).toBe(true);
     });
   });
 
-  describe("getSyncStatus", () => {
-    it("returns counts by sync state", async () => {
+  describe('getSyncStatus', () => {
+    it('returns counts by sync state', async () => {
       mockGetGuestProgressBySyncState
         .mockResolvedValueOnce([makePendingRecord()]) // pending
         .mockResolvedValueOnce([]) // syncing

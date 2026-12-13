@@ -106,10 +106,7 @@ function RegisterForm() {
 
   const passwordValue = watch('password', '');
 
-  const passwordStrength = useMemo(
-    () => calculatePasswordStrength(passwordValue),
-    [passwordValue],
-  );
+  const passwordStrength = useMemo(() => calculatePasswordStrength(passwordValue), [passwordValue]);
 
   // Focus email input on mount
   useEffect(() => {
@@ -137,20 +134,16 @@ function RegisterForm() {
           const details = apiError.details as Record<string, unknown>;
           if (Array.isArray(details.details)) {
             const fieldErrs: Record<string, string> = {};
-            (details.details as Array<{ field?: string; message: string }>).forEach(
-              (err) => {
-                if (err.field) {
-                  fieldErrs[err.field] = err.message;
-                }
-              },
-            );
+            (details.details as Array<{ field?: string; message: string }>).forEach((err) => {
+              if (err.field) {
+                fieldErrs[err.field] = err.message;
+              }
+            });
             setFieldErrors(fieldErrs);
           }
         }
 
-        setSubmitError(
-          apiError.message || 'Registration failed. Please try again.',
-        );
+        setSubmitError(apiError.message || 'Registration failed. Please try again.');
       } else {
         setSubmitError('An unexpected error occurred. Please try again.');
       }
@@ -264,11 +257,7 @@ function RegisterForm() {
 
               {/* Password strength indicator */}
               {passwordValue && (
-                <div
-                  id="password-strength"
-                  className="space-y-1.5"
-                  aria-live="polite"
-                >
+                <div id="password-strength" className="space-y-1.5" aria-live="polite">
                   <div className="flex gap-1">
                     {[0, 1, 2, 3].map((i) => (
                       <div
@@ -283,9 +272,7 @@ function RegisterForm() {
                   </div>
                   <p className="text-xs text-muted-foreground">
                     Strength:{' '}
-                    <span className="font-medium">
-                      {strengthLabels[passwordStrength.score]}
-                    </span>
+                    <span className="font-medium">{strengthLabels[passwordStrength.score]}</span>
                   </p>
                   {passwordStrength.feedback.length > 0 && (
                     <ul className="text-xs text-muted-foreground">

@@ -7,9 +7,9 @@
  * CanvasRenderingContext2D + state; no DOM, timers or React.
  */
 
-import type { NormalizedPoint, ReferenceStroke } from "@kanjihanzi/shared";
-import type { LayerRenderer, RenderContext } from "../types";
-import { denormalizePoint } from "../geometry/coordinates";
+import type { NormalizedPoint, ReferenceStroke } from '@kanjihanzi/shared';
+import type { LayerRenderer, RenderContext } from '../types';
+import { denormalizePoint } from '../geometry/coordinates';
 
 /** Visual style of the reference stroke layer. */
 export interface ReferenceStrokeStyle {
@@ -43,18 +43,18 @@ export interface ReferenceStrokeStyle {
 
 /** Default reference stroke style. */
 export const DEFAULT_REFERENCE_STYLE: ReferenceStrokeStyle = {
-  highlightColor: "#2563eb",
-  normalColor: "#9ca3af",
+  highlightColor: '#2563eb',
+  normalColor: '#9ca3af',
   highlightLineWidth: 4,
   normalLineWidth: 2,
   showNumbers: true,
-  badgeBackground: "#6b7280",
-  badgeHighlightBackground: "#2563eb",
-  badgeTextColor: "#ffffff",
+  badgeBackground: '#6b7280',
+  badgeHighlightBackground: '#2563eb',
+  badgeTextColor: '#ffffff',
   badgeFontSize: 14,
   badgeSize: 26,
-  startColor: "#22c55e",
-  endColor: "#ef4444",
+  startColor: '#22c55e',
+  endColor: '#ef4444',
   anchorRadius: 6,
 };
 
@@ -97,8 +97,8 @@ export function drawReferenceStrokeCenterline(
   }
   ctx.strokeStyle = options.color;
   ctx.lineWidth = options.lineWidth;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
 
   ctx.beginPath();
   const first = denormalizePoint(stroke.centerline[0]!, width, height);
@@ -186,8 +186,8 @@ export function drawStrokeNumberBadge(
 
   ctx.fillStyle = options.textColor;
   ctx.font = `bold ${options.fontSize}px system-ui, sans-serif`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
   ctx.fillText(String(strokeNumber), cx, cy);
   ctx.restore();
 }
@@ -218,9 +218,7 @@ export function referenceStrokeRenderer(
 
     drawReferenceStrokeCenterline(ctx, stroke, width, height, {
       color: isHighlighted ? style.highlightColor : style.normalColor,
-      lineWidth: isHighlighted
-        ? style.highlightLineWidth
-        : style.normalLineWidth,
+      lineWidth: isHighlighted ? style.highlightLineWidth : style.normalLineWidth,
     });
 
     // Anchors only on the highlighted stroke so the layer stays readable.
@@ -234,9 +232,7 @@ export function referenceStrokeRenderer(
 
     if (style.showNumbers) {
       drawStrokeNumberBadge(ctx, stroke, stroke.index + 1, width, height, {
-        background: isHighlighted
-          ? style.badgeHighlightBackground
-          : style.badgeBackground,
+        background: isHighlighted ? style.badgeHighlightBackground : style.badgeBackground,
         textColor: style.badgeTextColor,
         fontSize: style.badgeFontSize,
         size: style.badgeSize,
@@ -253,10 +249,7 @@ export class ReferenceStrokeRenderer implements LayerRenderer {
     const { ctx, width, height, strokeData, state } = context;
 
     // During animation the active stroke is the highlight target.
-    const highlightIndex =
-      context.mode === "ANIMATION"
-        ? state.animation.currentStrokeIndex
-        : null;
+    const highlightIndex = context.mode === 'ANIMATION' ? state.animation.currentStrokeIndex : null;
 
     referenceStrokeRenderer(ctx, {
       width,

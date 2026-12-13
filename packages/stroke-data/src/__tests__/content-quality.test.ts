@@ -160,12 +160,7 @@ function unicodeOf(glyph: string): string {
 
 function isInBounds(p: Point): boolean {
   return (
-    Number.isFinite(p.x) &&
-    Number.isFinite(p.y) &&
-    p.x >= 0 &&
-    p.x <= 1 &&
-    p.y >= 0 &&
-    p.y <= 1
+    Number.isFinite(p.x) && Number.isFinite(p.y) && p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1
   );
 }
 
@@ -234,10 +229,9 @@ for (const dataset of DATASETS) {
       for (const { entry, asset } of entries) {
         expect(asset.characterId, `${entry.path} characterId`).toBe(entry.characterId);
         expect(asset.glyph, `${entry.path} glyph`).toBe(entry.glyph);
-        expect(
-          asset.unicodeSequence.toUpperCase(),
-          `${entry.path} unicodeSequence`,
-        ).toBe(entry.unicodeSequence.toUpperCase());
+        expect(asset.unicodeSequence.toUpperCase(), `${entry.path} unicodeSequence`).toBe(
+          entry.unicodeSequence.toUpperCase(),
+        );
         expect(asset.languageCode, `${entry.path} languageCode`).toBe(lang);
         expect(asset.strokeCount, `${entry.path} strokeCount`).toBe(entry.strokeCount);
       }
@@ -313,15 +307,28 @@ for (const dataset of DATASETS) {
           expect(stroke.index, `${where} index`).toBe(position);
           expect(stroke.centerline.length, `${where} centerline length`).toBeGreaterThanOrEqual(2);
           stroke.centerline.forEach((point, i) => {
-            expect(isInBounds(point), `${where} centerline[${i}]=${JSON.stringify(point)} out of bounds`).toBe(true);
+            expect(
+              isInBounds(point),
+              `${where} centerline[${i}]=${JSON.stringify(point)} out of bounds`,
+            ).toBe(true);
           });
-          expect(isInBounds(stroke.startAnchor), `${where} startAnchor=${JSON.stringify(stroke.startAnchor)}`).toBe(true);
-          expect(isInBounds(stroke.endAnchor), `${where} endAnchor=${JSON.stringify(stroke.endAnchor)}`).toBe(true);
+          expect(
+            isInBounds(stroke.startAnchor),
+            `${where} startAnchor=${JSON.stringify(stroke.startAnchor)}`,
+          ).toBe(true);
+          expect(
+            isInBounds(stroke.endAnchor),
+            `${where} endAnchor=${JSON.stringify(stroke.endAnchor)}`,
+          ).toBe(true);
 
           const first = stroke.centerline[0]!;
           const last = stroke.centerline[stroke.centerline.length - 1]!;
-          expect(first, `${where} startAnchor must equal first centerline point`).toEqual(stroke.startAnchor);
-          expect(last, `${where} endAnchor must equal last centerline point`).toEqual(stroke.endAnchor);
+          expect(first, `${where} startAnchor must equal first centerline point`).toEqual(
+            stroke.startAnchor,
+          );
+          expect(last, `${where} endAnchor must equal last centerline point`).toEqual(
+            stroke.endAnchor,
+          );
         });
       }
     });
@@ -361,24 +368,20 @@ for (const dataset of DATASETS) {
       const seen = new Map<string, string>();
       for (const entry of index.characters) {
         const key = identityKey(lang, entry.scriptVariant, entry.unicodeSequence);
-        expect(
-          seen.has(key),
-          `duplicate identity ${key}: ${seen.get(key)} and ${entry.path}`,
-        ).toBe(false);
+        expect(seen.has(key), `duplicate identity ${key}: ${seen.get(key)} and ${entry.path}`).toBe(
+          false,
+        );
         seen.set(key, entry.path);
       }
     });
 
     it('character metadata stroke counts agree with their stroke sets', () => {
-      const strokeByIdentity = new Map<
-        string,
-        { entry: SeedIndexEntry; asset: SeedAsset }
-      >();
+      const strokeByIdentity = new Map<string, { entry: SeedIndexEntry; asset: SeedAsset }>();
       for (const { entry, asset } of entries) {
-        strokeByIdentity.set(
-          identityKey(lang, entry.scriptVariant, entry.unicodeSequence),
-          { entry, asset },
-        );
+        strokeByIdentity.set(identityKey(lang, entry.scriptVariant, entry.unicodeSequence), {
+          entry,
+          asset,
+        });
       }
 
       let compared = 0;
@@ -407,10 +410,7 @@ for (const dataset of DATASETS) {
       const seen = new Set<string>();
       for (const character of dataset.characters) {
         const key = identityKey(lang, dataset.charScript, character.unicodeSequence);
-        expect(
-          seen.has(key),
-          `duplicate character metadata identity ${key}`,
-        ).toBe(false);
+        expect(seen.has(key), `duplicate character metadata identity ${key}`).toBe(false);
         seen.add(key);
       }
     });
@@ -435,14 +435,8 @@ for (const dataset of DATASETS) {
           character.meaningSummary.trim(),
           `${lang} ${character.glyph} meaningSummary`,
         ).not.toBe('');
-        expect(
-          character.meanings.length,
-          `${lang} ${character.glyph} meanings`,
-        ).toBeGreaterThan(0);
-        expect(
-          character.readings.length,
-          `${lang} ${character.glyph} readings`,
-        ).toBeGreaterThan(0);
+        expect(character.meanings.length, `${lang} ${character.glyph} meanings`).toBeGreaterThan(0);
+        expect(character.readings.length, `${lang} ${character.glyph} readings`).toBeGreaterThan(0);
       }
     });
 
@@ -470,7 +464,10 @@ for (const dataset of DATASETS) {
           `${lang} ${character.glyph} has duplicate reading sortOrder values`,
         ).toBe(orders.length);
         orders.forEach((value, i) => {
-          expect(value, `${lang} ${character.glyph} reading sortOrder must be contiguous from 0`).toBe(i);
+          expect(
+            value,
+            `${lang} ${character.glyph} reading sortOrder must be contiguous from 0`,
+          ).toBe(i);
         });
         for (const reading of character.readings) {
           expect(

@@ -17,14 +17,10 @@ export function LessonCreatePage() {
         <div>
           <h2 className="text-2xl font-bold tracking-tight">New lesson</h2>
           <p className="text-muted-foreground">
-            Create a lesson under a curriculum level and assign characters in
-            order.
+            Create a lesson under a curriculum level and assign characters in order.
           </p>
         </div>
-        <Link
-          href="/admin/lessons"
-          className="text-sm text-muted-foreground hover:text-foreground"
-        >
+        <Link href="/admin/lessons" className="text-sm text-muted-foreground hover:text-foreground">
           ← Back to lessons
         </Link>
       </div>
@@ -44,21 +40,13 @@ export function LessonEditPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-2xl font-bold tracking-tight">
-            {isLoading
-              ? 'Loading lesson…'
-              : data
-                ? `Edit ${data.title}`
-                : 'Edit lesson'}
+            {isLoading ? 'Loading lesson…' : data ? `Edit ${data.title}` : 'Edit lesson'}
           </h2>
           <p className="text-muted-foreground">
-            Update lesson metadata, publish state and ordered character
-            assignments.
+            Update lesson metadata, publish state and ordered character assignments.
           </p>
         </div>
-        <Link
-          href="/admin/lessons"
-          className="text-sm text-muted-foreground hover:text-foreground"
-        >
+        <Link href="/admin/lessons" className="text-sm text-muted-foreground hover:text-foreground">
           ← Back to lessons
         </Link>
       </div>
@@ -75,8 +63,8 @@ export function LessonEditPage() {
         >
           <p className="font-medium">Could not load lesson</p>
           <p className="mt-1">
-            {error instanceof Error ? error.message : 'Unknown error'}. The GET
-            /admin/lessons/:id endpoint may not be implemented yet.
+            {error instanceof Error ? error.message : 'Unknown error'}. The GET /admin/lessons/:id
+            endpoint may not be implemented yet.
           </p>
         </div>
       ) : (

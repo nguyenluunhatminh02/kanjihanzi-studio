@@ -5,18 +5,15 @@
  * Route: /learn/lesson/[lessonId]
  */
 
-"use client";
+'use client';
 
-import { use } from "react";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { useLessonDetail } from "@/features/learning/api/queries";
-import { CharacterSequenceGridContainer } from "@/features/learning/components/CharacterSequenceGrid";
-import { LearningBreadcrumb } from "@/features/learning/components/LearningBreadcrumb";
-import {
-  LearningPageError,
-  LearningPageLoading,
-} from "@/features/learning/components/StateViews";
+import { use } from 'react';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { useLessonDetail } from '@/features/learning/api/queries';
+import { CharacterSequenceGridContainer } from '@/features/learning/components/CharacterSequenceGrid';
+import { LearningBreadcrumb } from '@/features/learning/components/LearningBreadcrumb';
+import { LearningPageError, LearningPageLoading } from '@/features/learning/components/StateViews';
 
 interface LessonPageProps {
   params: Promise<{ lessonId: string }>;
@@ -25,21 +22,12 @@ interface LessonPageProps {
 export default function LessonDetailPage({ params }: LessonPageProps) {
   const { lessonId } = use(params);
 
-  const {
-    data: lesson,
-    isLoading,
-    isError,
-    error,
-    refetch,
-  } = useLessonDetail(lessonId);
+  const { data: lesson, isLoading, isError, error, refetch } = useLessonDetail(lessonId);
 
   return (
     <div className="container mx-auto px-4 py-8 md:py-12">
       <LearningBreadcrumb
-        items={[
-          { label: "Learn", href: "/learn" },
-          { label: lesson?.title ?? "Lesson" },
-        ]}
+        items={[{ label: 'Learn', href: '/learn' }, { label: lesson?.title ?? 'Lesson' }]}
       />
 
       {isLoading && <LearningPageLoading label="Loading lesson" />}
@@ -47,11 +35,7 @@ export default function LessonDetailPage({ params }: LessonPageProps) {
       {isError && (
         <LearningPageError
           title="Could not load lesson"
-          message={
-            error instanceof Error
-              ? error.message
-              : "The lesson could not be loaded."
-          }
+          message={error instanceof Error ? error.message : 'The lesson could not be loaded.'}
           onRetry={() => refetch()}
         />
       )}
@@ -59,13 +43,9 @@ export default function LessonDetailPage({ params }: LessonPageProps) {
       {lesson && (
         <>
           <header className="mb-8">
-            <h1 className="text-3xl font-bold tracking-tight md:text-4xl">
-              {lesson.title}
-            </h1>
+            <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{lesson.title}</h1>
             {lesson.description && (
-              <p className="mt-2 max-w-2xl text-muted-foreground">
-                {lesson.description}
-              </p>
+              <p className="mt-2 max-w-2xl text-muted-foreground">{lesson.description}</p>
             )}
             <div className="mt-4 flex flex-wrap items-center gap-3">
               {lesson.estimatedMinutes ? (
@@ -89,7 +69,7 @@ export default function LessonDetailPage({ params }: LessonPageProps) {
               ) : null}
               <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
                 {lesson.characters.length} character
-                {lesson.characters.length === 1 ? "" : "s"}
+                {lesson.characters.length === 1 ? '' : 's'}
               </span>
               <Link href="/practice">
                 <Button size="sm">Start Practice</Button>
@@ -98,9 +78,7 @@ export default function LessonDetailPage({ params }: LessonPageProps) {
           </header>
 
           <section aria-label="Characters in this lesson">
-            <h2 className="mb-4 text-lg font-semibold tracking-tight">
-              Character Sequence
-            </h2>
+            <h2 className="mb-4 text-lg font-semibold tracking-tight">Character Sequence</h2>
             <CharacterSequenceGridContainer
               characters={lesson.characters}
               isLoading={false}

@@ -1,7 +1,4 @@
-import {
-  Injectable, CanActivate, ExecutionContext,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { Injectable, CanActivate, ExecutionContext, UnauthorizedException } from '@nestjs/common';
 
 /**
  * Session guard (PRD section 22.1).

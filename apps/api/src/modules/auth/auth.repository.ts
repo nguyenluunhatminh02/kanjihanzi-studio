@@ -18,18 +18,11 @@ export class AuthRepository {
     return this.prisma.user.findUnique({ where: { id } });
   }
 
-  create(data: {
-    email: string;
-    passwordHash: string;
-    displayName: string;
-  }): Promise<User> {
+  create(data: { email: string; passwordHash: string; displayName: string }): Promise<User> {
     return this.prisma.user.create({ data });
   }
 
-  update(
-    id: string,
-    data: Prisma.UserUpdateInput,
-  ): Promise<User> {
+  update(id: string, data: Prisma.UserUpdateInput): Promise<User> {
     return this.prisma.user.update({ where: { id }, data });
   }
 }

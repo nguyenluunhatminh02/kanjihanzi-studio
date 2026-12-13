@@ -1,5 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import type { StrokeDataValidationIssue, ReferenceStroke, StrokeCoordinateSystem } from '@kanjihanzi/shared';
+import type {
+  StrokeDataValidationIssue,
+  ReferenceStroke,
+  StrokeCoordinateSystem,
+} from '@kanjihanzi/shared';
 
 /**
  * Stroke data validation service (PRD section 21.4).
@@ -49,8 +53,7 @@ export class StrokeDataValidator {
       // Check coordinates are within bounds
       if (stroke.centerline) {
         const outOfBounds = stroke.centerline.some(
-          (point) =>
-            point.x < 0 || point.x > 1 || point.y < 0 || point.y > 1,
+          (point) => point.x < 0 || point.x > 1 || point.y < 0 || point.y > 1,
         );
         if (outOfBounds) {
           issues.push({

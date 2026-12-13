@@ -40,15 +40,11 @@ export function statusBadgeVariant(
 export function readingTypesForLanguage(
   language: 'ja' | 'zh',
 ): Array<'ONYOMI' | 'KUNYOMI' | 'PINYIN' | 'ZHUYIN' | 'OTHER'> {
-  return language === 'ja'
-    ? ['ONYOMI', 'KUNYOMI', 'OTHER']
-    : ['PINYIN', 'ZHUYIN', 'OTHER'];
+  return language === 'ja' ? ['ONYOMI', 'KUNYOMI', 'OTHER'] : ['PINYIN', 'ZHUYIN', 'OTHER'];
 }
 
 /** Default script variant when the language track changes. */
-export function defaultScriptForLanguage(
-  language: 'ja' | 'zh',
-): ScriptVariant {
+export function defaultScriptForLanguage(language: 'ja' | 'zh'): ScriptVariant {
   return language === 'ja' ? 'JAPANESE_KANJI' : 'CHINESE_SIMPLIFIED';
 }
 

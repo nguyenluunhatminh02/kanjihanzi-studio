@@ -16,10 +16,10 @@
  *   Total:                 100%
  */
 
-import type { StrokeErrorCode, StrokeEvaluationMetrics } from "@kanjihanzi/shared";
+import type { StrokeErrorCode, StrokeEvaluationMetrics } from '@kanjihanzi/shared';
 
 /** Algorithm version tag written into every saved attempt (PRD section 20.6). */
-export const ALGORITHM_VERSION = "stroke-eval-1.0.0";
+export const ALGORITHM_VERSION = 'stroke-eval-1.0.0';
 
 /** Default pass threshold (PRD section 17.9). Configurable hypothesis. */
 export const DEFAULT_PASS_THRESHOLD = 70;
@@ -167,32 +167,28 @@ export function calculateScore(
  */
 export function buildMetricScores(metrics: StrokeEvaluationMetrics): MetricScores {
   // Trajectory: metrics.trajectoryDistance is the normalized DTW cost in [0, 1].
-  const trajectory = metrics.trajectoryDistance !== undefined
-    ? clamp01(1 - metrics.trajectoryDistance)
-    : 0;
+  const trajectory =
+    metrics.trajectoryDistance !== undefined ? clamp01(1 - metrics.trajectoryDistance) : 0;
 
   // Endpoints: combine start and end distance into a single 0..1 score.
   // Distances are in normalized [0, 1] coordinates; max plausible distance ~ sqrt(2).
   const maxEndpointDistance = Math.SQRT2;
-  const startScore = metrics.startDistance !== undefined
-    ? clamp01(1 - metrics.startDistance / maxEndpointDistance)
-    : 0;
-  const endScore = metrics.endDistance !== undefined
-    ? clamp01(1 - metrics.endDistance / maxEndpointDistance)
-    : 0;
+  const startScore =
+    metrics.startDistance !== undefined
+      ? clamp01(1 - metrics.startDistance / maxEndpointDistance)
+      : 0;
+  const endScore =
+    metrics.endDistance !== undefined ? clamp01(1 - metrics.endDistance / maxEndpointDistance) : 0;
   const endpoints = (startScore + endScore) / 2;
 
   // Direction: already in [-1, 1] from DirectionValidator; clamp to [0, 1].
-  const direction = metrics.directionSimilarity !== undefined
-    ? clamp01((metrics.directionSimilarity + 1) / 2)
-    : 0;
+  const direction =
+    metrics.directionSimilarity !== undefined ? clamp01((metrics.directionSimilarity + 1) / 2) : 0;
 
   // Length: ratio of user length to reference length. Score is 1 when ratio = 1,
   // decays symmetrically on both sides. Use min(ratio, 1/ratio).
   const lengthRatio = metrics.lengthRatio ?? 0;
-  const length = lengthRatio > 0
-    ? clamp01(Math.min(lengthRatio, 1 / lengthRatio))
-    : 0;
+  const length = lengthRatio > 0 ? clamp01(Math.min(lengthRatio, 1 / lengthRatio)) : 0;
 
   // Coverage: already in [0, 1].
   const coverage = clamp01(metrics.coverage ?? 0);
@@ -205,8 +201,7 @@ export function buildMetricScores(metrics: StrokeEvaluationMetrics): MetricScore
  * Redistributes direction's weight proportionally across the remaining four.
  */
 function renormalizeWeights(weights: ScoreWeights): ScoreWeights {
-  const remaining =
-    weights.trajectory + weights.endpoints + weights.length + weights.coverage;
+  const remaining = weights.trajectory + weights.endpoints + weights.length + weights.coverage;
 
   if (remaining <= 0) {
     // Fallback: equal weights across the four active components.
@@ -234,11 +229,7 @@ function renormalizeWeights(weights: ScoreWeights): ScoreWeights {
  */
 function normalizeWeights(weights: ScoreWeights): ScoreWeights {
   const total =
-    weights.trajectory +
-    weights.endpoints +
-    weights.direction +
-    weights.length +
-    weights.coverage;
+    weights.trajectory + weights.endpoints + weights.direction + weights.length + weights.coverage;
 
   if (total <= 0) {
     return { ...DEFAULT_WEIGHTS };

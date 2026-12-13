@@ -39,10 +39,7 @@ export async function createTestApp(): Promise<INestApplication> {
   );
 
   app.useGlobalFilters(new HttpExceptionFilter());
-  app.useGlobalInterceptors(
-    new RequestIdInterceptor(),
-    new LoggingInterceptor(),
-  );
+  app.useGlobalInterceptors(new RequestIdInterceptor(), new LoggingInterceptor());
 
   // Quiet the interceptor logger noise in test output.
   Logger.overrideLogger(['error', 'warn']);

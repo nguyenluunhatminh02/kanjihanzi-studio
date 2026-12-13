@@ -6,24 +6,12 @@
  * logic for failed batches.
  */
 
-import type { SyncProgressRequest, SyncProgressResponse } from "@kanjihanzi/shared";
-import { apiClient, ApiClientError } from "@/lib/api/client";
-import {
-  getAllGuestProgress,
-  getGuestProgressBySyncState,
-  updateSyncStates,
-} from "./indexeddb";
-import {
-  constructSyncPayload,
-  splitIntoBatches,
-  validateBatchForSync,
-} from "./mergeLogic";
-import { isOffline, waitForOnline } from "./offlineDetection";
-import {
-  DEFAULT_SYNC_CONFIG,
-  type SyncBatchResult,
-  type SyncConfig,
-} from "./types";
+import type { SyncProgressRequest, SyncProgressResponse } from '@kanjihanzi/shared';
+import { apiClient, ApiClientError } from '@/lib/api/client';
+import { getAllGuestProgress, getGuestProgressBySyncState, updateSyncStates } from './indexeddb';
+import { constructSyncPayload, splitIntoBatches, validateBatchForSync } from './mergeLogic';
+import { isOffline, waitForOnline } from './offlineDetection';
+import { DEFAULT_SYNC_CONFIG, type SyncBatchResult, type SyncConfig } from './types';
 
 /**
  * Sync all pending guest progress records to the server.
@@ -31,13 +19,13 @@ import {
  * only after a successful response from the server.
  */
 export async function syncAllPending(
-  config: SyncConfig = DEFAULT_SYNC_CONFIG
+  config: SyncConfig = DEFAULT_SYNC_CONFIG,
 ): Promise<SyncBatchResult[]> {
   if (isOffline()) {
-    throw new Error("Cannot sync while offline");
+    throw new Error('Cannot sync while offline');
   }
 
-  const pending = await getGuestProgressBySyncState("pending");
+  const pending = await getGuestProgressBySyncState('pending');
   if (pending.length === 0) {
     return [];
   }
@@ -46,8 +34,8 @@ export async function syncAllPending(
   const validation = validateBatchForSync(pending);
   if (!validation.valid) {
     const errorMessages = Array.from(validation.errors.entries())
-      .map(([recordId, errors]) => `${recordId}: ${errors.join(", ")}`)
-      .join("; ");
+      .map(([recordId, errors]) => `${recordId}: ${errors.join(', ')}`)
+      .join('; ');
     throw new Error(`Invalid records: ${errorMessages}`);
   }
 
@@ -63,7 +51,7 @@ export async function syncAllPending(
   const results: SyncBatchResult[] = [];
 
   // Mark all records as syncing before starting
-  await updateSyncStates(recordIds, "syncing");
+  await updateSyncStates(recordIds, 'syncing');
 
   for (let i = 0; i < payloadBatches.length; i++) {
     const batch = payloadBatches[i];
@@ -78,7 +66,7 @@ export async function syncAllPending(
       const response = await syncBatchWithRetry(batchPayload, config);
 
       // Mark records as synced only after success
-      await updateSyncStates(batchRecordIds, "synced");
+      await updateSyncStates(batchRecordIds, 'synced');
 
       results.push({
         batchId: batchPayload.batchId,
@@ -88,14 +76,14 @@ export async function syncAllPending(
       });
     } catch (error) {
       // Mark failed records back to pending for retry
-      await updateSyncStates(batchRecordIds, "failed");
+      await updateSyncStates(batchRecordIds, 'failed');
 
       const errorMessage =
         error instanceof ApiClientError
           ? error.message
           : error instanceof Error
             ? error.message
-            : "Unknown error";
+            : 'Unknown error';
 
       results.push({
         batchId: batchPayload.batchId,
@@ -118,15 +106,15 @@ export async function syncAllPending(
  * Resets failed records to pending, then runs syncAllPending.
  */
 export async function retryFailedSync(
-  config: SyncConfig = DEFAULT_SYNC_CONFIG
+  config: SyncConfig = DEFAULT_SYNC_CONFIG,
 ): Promise<SyncBatchResult[]> {
-  const failed = await getGuestProgressBySyncState("failed");
+  const failed = await getGuestProgressBySyncState('failed');
   if (failed.length === 0) {
     return [];
   }
 
   const failedIds = failed.map((r) => r.recordId);
-  await updateSyncStates(failedIds, "pending");
+  await updateSyncStates(failedIds, 'pending');
 
   return syncAllPending(config);
 }
@@ -136,7 +124,7 @@ export async function retryFailedSync(
  */
 async function syncBatchWithRetry(
   payload: SyncProgressRequest,
-  config: SyncConfig
+  config: SyncConfig,
 ): Promise<SyncProgressResponse> {
   let lastError: Error | undefined;
 
@@ -147,10 +135,7 @@ async function syncBatchWithRetry(
         await waitForOnline();
       }
 
-      const response = await apiClient.post<SyncProgressResponse>(
-        "/progress/sync",
-        payload
-      );
+      const response = await apiClient.post<SyncProgressResponse>('/progress/sync', payload);
 
       return response;
     } catch (error) {
@@ -172,19 +157,19 @@ async function syncBatchWithRetry(
     }
   }
 
-  throw lastError ?? new Error("Sync failed after maximum retries");
+  throw lastError ?? new Error('Sync failed after maximum retries');
 }
 
 /**
  * Generate a UUID for batch identity.
  */
 function generateBatchId(): string {
-  if (typeof crypto !== "undefined" && crypto.randomUUID) {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
     return crypto.randomUUID();
   }
-  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
     const r = (Math.random() * 16) | 0;
-    const v = c === "x" ? r : (r & 0x3) | 0x8;
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
     return v.toString(16);
   });
 }
@@ -207,10 +192,10 @@ export async function getSyncStatus(): Promise<{
   isOnline: boolean;
 }> {
   const [pending, syncing, synced, failed] = await Promise.all([
-    getGuestProgressBySyncState("pending"),
-    getGuestProgressBySyncState("syncing"),
-    getGuestProgressBySyncState("synced"),
-    getGuestProgressBySyncState("failed"),
+    getGuestProgressBySyncState('pending'),
+    getGuestProgressBySyncState('syncing'),
+    getGuestProgressBySyncState('synced'),
+    getGuestProgressBySyncState('failed'),
   ]);
 
   return {

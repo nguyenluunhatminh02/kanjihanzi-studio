@@ -150,8 +150,7 @@ export function sessionConfigFromEnv(): SessionConfig {
       ? rawSecure === 'true'
       : process.env.NODE_ENV === 'production';
   const sameSiteRaw = process.env.COOKIE_SAMESITE ?? 'lax';
-  const sameSite =
-    sameSiteRaw === 'strict' || sameSiteRaw === 'none' ? sameSiteRaw : 'lax';
+  const sameSite = sameSiteRaw === 'strict' || sameSiteRaw === 'none' ? sameSiteRaw : 'lax';
   const ttlHours = Number(process.env.SESSION_TTL_HOURS);
   return {
     secret: process.env.SESSION_SECRET ?? '',

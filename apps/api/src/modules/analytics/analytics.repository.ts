@@ -59,9 +59,7 @@ export class AnalyticsRepository {
     }
 
     const where =
-      conditions.length > 0
-        ? Prisma.sql`WHERE ${Prisma.join(conditions, ' AND ')}`
-        : Prisma.empty;
+      conditions.length > 0 ? Prisma.sql`WHERE ${Prisma.join(conditions, ' AND ')}` : Prisma.empty;
 
     const rows = await this.prisma.$queryRaw<
       Array<{ bucket: Date; event_name: string; count: bigint }>
@@ -78,10 +76,7 @@ export class AnalyticsRepository {
     `;
 
     return rows.map((r) => ({
-      date:
-        r.bucket instanceof Date
-          ? r.bucket.toISOString().slice(0, 10)
-          : String(r.bucket),
+      date: r.bucket instanceof Date ? r.bucket.toISOString().slice(0, 10) : String(r.bucket),
       eventName: r.event_name,
       count: Number(r.count),
     }));

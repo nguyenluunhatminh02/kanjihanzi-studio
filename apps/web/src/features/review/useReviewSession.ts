@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /**
  * Review session state machine (PRD sections 20.8, 24.3).
@@ -8,17 +8,14 @@
  * result, fires review_completed, and advances the queue.
  */
 
-import { useCallback, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
-import { ApiClientError } from "@/lib/api/client";
-import { queryKeys } from "@/lib/api/hooks/queryKeys";
-import { useCompleteReview } from "@/lib/api/hooks/useReview";
-import type { ReviewDueItem, ReviewOutcome } from "@kanjihanzi/shared";
-import { trackReviewCompleted, trackReviewStarted } from "./analytics";
-import type {
-  ReviewSessionItemResult,
-  ReviewSessionStatus,
-} from "./types";
+import { useCallback, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { ApiClientError } from '@/lib/api/client';
+import { queryKeys } from '@/lib/api/hooks/queryKeys';
+import { useCompleteReview } from '@/lib/api/hooks/useReview';
+import type { ReviewDueItem, ReviewOutcome } from '@kanjihanzi/shared';
+import { trackReviewCompleted, trackReviewStarted } from './analytics';
+import type { ReviewSessionItemResult, ReviewSessionStatus } from './types';
 
 export interface UseReviewSessionResult {
   status: ReviewSessionStatus;
@@ -43,7 +40,7 @@ export interface UseReviewSessionResult {
 }
 
 export function useReviewSession(): UseReviewSessionResult {
-  const [status, setStatus] = useState<ReviewSessionStatus>("idle");
+  const [status, setStatus] = useState<ReviewSessionStatus>('idle');
   const [queue, setQueue] = useState<ReviewDueItem[]>([]);
   const [index, setIndex] = useState(0);
   const [results, setResults] = useState<ReviewSessionItemResult[]>([]);
@@ -59,11 +56,9 @@ export function useReviewSession(): UseReviewSessionResult {
     setIndex(0);
     setResults([]);
     setError(null);
-    setStatus("active");
+    setStatus('active');
 
-    const languages = Array.from(
-      new Set(nextQueue.map((item) => item.language)),
-    ).join(",");
+    const languages = Array.from(new Set(nextQueue.map((item) => item.language))).join(',');
 
     trackReviewStarted({
       queueSize: nextQueue.length,
@@ -74,7 +69,7 @@ export function useReviewSession(): UseReviewSessionResult {
   const submitOutcome = useCallback(
     async (outcome: ReviewOutcome) => {
       const item = queue[index];
-      if (!item || status !== "active") return;
+      if (!item || status !== 'active') return;
 
       setError(null);
 
@@ -105,7 +100,7 @@ export function useReviewSession(): UseReviewSessionResult {
         });
 
         if (index + 1 >= queue.length) {
-          setStatus("finished");
+          setStatus('finished');
         } else {
           setIndex((prev) => prev + 1);
         }
@@ -113,7 +108,7 @@ export function useReviewSession(): UseReviewSessionResult {
         if (err instanceof ApiClientError) {
           setError(err.message);
         } else {
-          setError("Could not save the review. Please try again.");
+          setError('Could not save the review. Please try again.');
         }
       }
     },
@@ -121,7 +116,7 @@ export function useReviewSession(): UseReviewSessionResult {
   );
 
   const exit = useCallback(() => {
-    setStatus("idle");
+    setStatus('idle');
     setQueue([]);
     setIndex(0);
     setResults([]);
@@ -134,7 +129,7 @@ export function useReviewSession(): UseReviewSessionResult {
     status,
     queue,
     index,
-    current: status === "active" ? queue[index] ?? null : null,
+    current: status === 'active' ? (queue[index] ?? null) : null,
     results,
     isSubmitting: completeReview.isPending,
     error,

@@ -47,9 +47,8 @@ export function ProductExplainer() {
           </h2>
           <InkBrushStroke className="mx-auto mt-4 h-5 w-40" />
           <p className="mt-6 text-base leading-relaxed text-[#1a1a1a]/70 sm:text-lg">
-            Recognition is not recall. KanjiHanzi Studio centers the handwriting
-            workspace: watch, trace, write, and fix the exact stroke that went
-            wrong.
+            Recognition is not recall. KanjiHanzi Studio centers the handwriting workspace: watch,
+            trace, write, and fix the exact stroke that went wrong.
           </p>
         </div>
 
@@ -65,12 +64,8 @@ export function ProductExplainer() {
               >
                 {item.glyph}
               </span>
-              <h3 className="mt-4 font-serif text-lg font-semibold text-[#1a1a1a]">
-                {item.title}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#1a1a1a]/65">
-                {item.body}
-              </p>
+              <h3 className="mt-4 font-serif text-lg font-semibold text-[#1a1a1a]">{item.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#1a1a1a]/65">{item.body}</p>
             </li>
           ))}
         </ul>

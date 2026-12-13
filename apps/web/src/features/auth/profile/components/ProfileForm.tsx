@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /**
  * Display-name edit form (PRD section 17 UsersModule, E06-06).
@@ -6,15 +6,15 @@
  * displayNameSchema from @kanjihanzi/shared.
  */
 
-import * as React from "react";
-import type { UserProfile } from "@kanjihanzi/shared";
-import { displayNameSchema } from "@kanjihanzi/shared";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { mapApiErrorToToast } from "@/lib/api/errorHandler";
-import { useUpdateProfile } from "../hooks";
+import * as React from 'react';
+import type { UserProfile } from '@kanjihanzi/shared';
+import { displayNameSchema } from '@kanjihanzi/shared';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { mapApiErrorToToast } from '@/lib/api/errorHandler';
+import { useUpdateProfile } from '../hooks';
 
 export interface ProfileFormProps {
   profile: UserProfile;
@@ -27,7 +27,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
   const [displayName, setDisplayName] = React.useState(profile.displayName);
   const [fieldError, setFieldError] = React.useState<string | null>(null);
   const [status, setStatus] = React.useState<
-    { kind: "success" } | { kind: "error"; message: string } | null
+    { kind: 'success' } | { kind: 'error'; message: string } | null
   >(null);
 
   // Keep the field in sync when the server profile refreshes (e.g. after login).
@@ -45,16 +45,16 @@ export function ProfileForm({ profile }: ProfileFormProps) {
 
     const parsed = displayNameSchema.safeParse(displayName);
     if (!parsed.success) {
-      setFieldError(parsed.error.issues[0]?.message ?? "Invalid display name");
+      setFieldError(parsed.error.issues[0]?.message ?? 'Invalid display name');
       return;
     }
 
     try {
       await updateProfile.mutateAsync({ displayName: parsed.data });
-      setStatus({ kind: "success" });
+      setStatus({ kind: 'success' });
     } catch (err) {
       const toast = mapApiErrorToToast(err);
-      setStatus({ kind: "error", message: toast.description });
+      setStatus({ kind: 'error', message: toast.description });
     }
   };
 
@@ -63,8 +63,8 @@ export function ProfileForm({ profile }: ProfileFormProps) {
       <CardHeader>
         <CardTitle>Display name</CardTitle>
         <CardDescription>
-          This name appears on your profile and in shared activity. Between 1
-          and {MAX_LENGTH} characters.
+          This name appears on your profile and in shared activity. Between 1 and {MAX_LENGTH}{' '}
+          characters.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -83,15 +83,11 @@ export function ProfileForm({ profile }: ProfileFormProps) {
               maxLength={MAX_LENGTH}
               autoComplete="nickname"
               aria-invalid={fieldError ? true : undefined}
-              aria-describedby={fieldError ? "display-name-error" : undefined}
+              aria-describedby={fieldError ? 'display-name-error' : undefined}
               disabled={isPending}
             />
             {fieldError ? (
-              <p
-                id="display-name-error"
-                role="alert"
-                className="text-sm text-destructive"
-              >
+              <p id="display-name-error" role="alert" className="text-sm text-destructive">
                 {fieldError}
               </p>
             ) : null}
@@ -101,12 +97,12 @@ export function ProfileForm({ profile }: ProfileFormProps) {
             <Button type="submit" loading={isPending} disabled={!isDirty || isPending}>
               Save changes
             </Button>
-            {status?.kind === "success" ? (
+            {status?.kind === 'success' ? (
               <p role="status" className="text-sm text-emerald-700">
                 Display name updated.
               </p>
             ) : null}
-            {status?.kind === "error" ? (
+            {status?.kind === 'error' ? (
               <p role="alert" className="text-sm text-destructive">
                 {status.message}
               </p>

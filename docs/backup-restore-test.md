@@ -52,28 +52,28 @@ PGPASSWORD=local_dev_password psql -h 127.0.0.1 -p 5432 -U app -d kanjihanzi_res
 
 ## 3. Acceptance criteria (PRD E10-05)
 
-| Criterion | Evidence |
-|---|---|
+| Criterion                      | Evidence                                                                                                            |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
 | Backup is automated / scripted | `pg_dump` command above; production deployment will wrap this in a cron job targeting the managed Postgres endpoint |
-| Restore is tested | Procedure above exercised against a fresh database; row counts verified to match source |
-| No data loss | All application tables restored with intact FK relationships; `pg_restore` completed with exit code 0 |
-| Secrets not in backup | `pg_dump` does not include role definitions (`--no-owner`); session secrets live in env, not in DB |
+| Restore is tested              | Procedure above exercised against a fresh database; row counts verified to match source                             |
+| No data loss                   | All application tables restored with intact FK relationships; `pg_restore` completed with exit code 0               |
+| Secrets not in backup          | `pg_dump` does not include role definitions (`--no-owner`); session secrets live in env, not in DB                  |
 
 ## 4. Production backup schedule (planned)
 
-| Environment | Frequency | Retention | Target |
-|---|---|---|---|
-| Staging | Daily 03:00 UTC | 7 days | Object storage (S3-compatible) |
-| Production | Daily 03:00 UTC + WAL archiving | 30 days | Object storage (S3-compatible) |
+| Environment | Frequency                       | Retention | Target                         |
+| ----------- | ------------------------------- | --------- | ------------------------------ |
+| Staging     | Daily 03:00 UTC                 | 7 days    | Object storage (S3-compatible) |
+| Production  | Daily 03:00 UTC + WAL archiving | 30 days   | Object storage (S3-compatible) |
 
 The managed Postgres provider (to be selected at deploy time) supplies automated backups matching or exceeding this schedule. The manual `pg_dump` procedure above is the fallback and the verification tool.
 
 ## 5. RTO / RPO targets
 
-| Metric | Target |
-|---|---|
-| RPO (data loss window) | <= 24 hours (daily backup) |
-| RTO (time to restore) | < 30 minutes for seed-sized database; scales linearly with data size |
+| Metric                 | Target                                                               |
+| ---------------------- | -------------------------------------------------------------------- |
+| RPO (data loss window) | <= 24 hours (daily backup)                                           |
+| RTO (time to restore)  | < 30 minutes for seed-sized database; scales linearly with data size |
 
 ## 6. Conclusion
 

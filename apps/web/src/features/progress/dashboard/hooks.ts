@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /**
  * Dashboard data hooks (PRD section 10.2).
@@ -7,28 +7,25 @@
  * Guests compute stats locally from IndexedDB records.
  */
 
-import { useQuery, useQueries } from "@tanstack/react-query";
-import { apiClient } from "@/lib/api/client";
-import { queryKeys } from "@/lib/api/hooks/queryKeys";
-import { useSession } from "@/features/auth/useSession";
-import { useGuestProgress } from "../guest/hooks";
+import { useQuery, useQueries } from '@tanstack/react-query';
+import { apiClient } from '@/lib/api/client';
+import { queryKeys } from '@/lib/api/hooks/queryKeys';
+import { useSession } from '@/features/auth/useSession';
+import { useGuestProgress } from '../guest/hooks';
 import type {
   ApiSuccess,
   ProgressSummary,
   TrackSummary,
   LevelSummary,
   LessonSummary,
-} from "@kanjihanzi/shared";
+} from '@kanjihanzi/shared';
 import {
   computeGuestStats,
   recommendNextLesson,
   countLessonsByLanguage,
   buildLessonLanguageMap,
-} from "./stats";
-import type {
-  CurriculumTrackNode,
-  GuestDashboardStats,
-} from "./types";
+} from './stats';
+import type { CurriculumTrackNode, GuestDashboardStats } from './types';
 
 /**
  * Fetch progress summary for authenticated users (PRD 20.7).
@@ -36,7 +33,7 @@ import type {
 export function useProgressSummary() {
   return useQuery({
     queryKey: queryKeys.progress.summary(),
-    queryFn: () => apiClient.get<ApiSuccess<ProgressSummary>>("/progress/summary"),
+    queryFn: () => apiClient.get<ApiSuccess<ProgressSummary>>('/progress/summary'),
     select: (data) => data.data,
   });
 }
@@ -47,7 +44,7 @@ export function useProgressSummary() {
 export function useCurriculumTree() {
   const tracksQuery = useQuery({
     queryKey: queryKeys.tracks.lists(),
-    queryFn: () => apiClient.get<ApiSuccess<TrackSummary[]>>("/tracks"),
+    queryFn: () => apiClient.get<ApiSuccess<TrackSummary[]>>('/tracks'),
     select: (data) => data.data,
   });
 
@@ -56,8 +53,7 @@ export function useCurriculumTree() {
   const levelsQueries = useQueries({
     queries: trackIds.map((trackId) => ({
       queryKey: queryKeys.levels.list(trackId),
-      queryFn: () =>
-        apiClient.get<ApiSuccess<LevelSummary[]>>(`/tracks/${trackId}/levels`),
+      queryFn: () => apiClient.get<ApiSuccess<LevelSummary[]>>(`/tracks/${trackId}/levels`),
       select: (data: ApiSuccess<LevelSummary[]>) => data.data,
       enabled: !!trackId,
     })),
@@ -67,14 +63,13 @@ export function useCurriculumTree() {
     (q.data ?? []).map((level) => ({
       levelId: level.id,
       trackId: trackIds[idx],
-    }))
+    })),
   );
 
   const lessonsQueries = useQueries({
     queries: levelIds.map(({ levelId }) => ({
       queryKey: queryKeys.lessons.list(levelId),
-      queryFn: () =>
-        apiClient.get<ApiSuccess<LessonSummary[]>>(`/levels/${levelId}/lessons`),
+      queryFn: () => apiClient.get<ApiSuccess<LessonSummary[]>>(`/levels/${levelId}/lessons`),
       select: (data: ApiSuccess<LessonSummary[]>) => data.data,
       enabled: !!levelId,
     })),
@@ -104,7 +99,7 @@ export function useCurriculumTree() {
       for (let lIdx = 0; lIdx < levels.length; lIdx++) {
         const level = levels[lIdx];
         const levelQueryIdx = levelIds.findIndex(
-          (l) => l.levelId === level.id && l.trackId === track.id
+          (l) => l.levelId === level.id && l.trackId === track.id,
         );
         const lessons = lessonsQueries[levelQueryIdx]?.data ?? [];
 
@@ -141,9 +136,10 @@ export function useDashboardData() {
     // For now, we'll use the curriculum tree to find uncompleted lessons
   }
 
-  const nextLesson = curriculumQuery.tree.length > 0
-    ? recommendNextLesson(curriculumQuery.tree, completedLessonIds)
-    : null;
+  const nextLesson =
+    curriculumQuery.tree.length > 0
+      ? recommendNextLesson(curriculumQuery.tree, completedLessonIds)
+      : null;
 
   return {
     summary: summaryQuery.data,
@@ -177,9 +173,10 @@ export function useGuestDashboardData() {
     }
   }
 
-  const nextLesson = curriculumQuery.tree.length > 0
-    ? recommendNextLesson(curriculumQuery.tree, completedLessonIds)
-    : null;
+  const nextLesson =
+    curriculumQuery.tree.length > 0
+      ? recommendNextLesson(curriculumQuery.tree, completedLessonIds)
+      : null;
 
   const lessonTotals = countLessonsByLanguage(curriculumQuery.tree);
 

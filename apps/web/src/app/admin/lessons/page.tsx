@@ -18,8 +18,7 @@ export default function AdminLessonsPage() {
         <div>
           <h2 className="text-2xl font-bold tracking-tight">Lessons</h2>
           <p className="text-muted-foreground">
-            Create and edit tracks, levels and lessons; assign characters to
-            lessons.
+            Create and edit tracks, levels and lessons; assign characters to lessons.
           </p>
         </div>
         <Badge variant="outline">FR-006 · FR-046</Badge>
@@ -30,14 +29,12 @@ export default function AdminLessonsPage() {
           <CardHeader>
             <CardTitle className="text-base">Curriculum tree</CardTitle>
             <CardDescription>
-              Tracks → levels → lessons hierarchy. Managed by the curriculum
-              admin module.
+              Tracks → levels → lessons hierarchy. Managed by the curriculum admin module.
             </CardDescription>
           </CardHeader>
           <CardContent>
             <p className="text-sm text-muted-foreground">
-              Shell only — list and edit UI will be provided by the lessons
-              admin agent.
+              Shell only — list and edit UI will be provided by the lessons admin agent.
             </p>
           </CardContent>
         </Card>
@@ -51,8 +48,7 @@ export default function AdminLessonsPage() {
           </CardHeader>
           <CardContent>
             <p className="text-sm text-muted-foreground">
-              Shell only — assignment editor will be provided by the lessons
-              admin agent.
+              Shell only — assignment editor will be provided by the lessons admin agent.
             </p>
           </CardContent>
         </Card>

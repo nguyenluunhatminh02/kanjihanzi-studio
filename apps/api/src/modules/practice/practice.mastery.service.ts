@@ -53,17 +53,13 @@ export class PracticeMasteryService {
     }
 
     const window = snapshots.slice(0, MASTERY_WINDOW);
-    const masteryScore = this.average(
-      window.map((attempt) => attempt.overallScore),
-    );
+    const masteryScore = this.average(window.map((attempt) => attempt.overallScore));
 
     const totalCompleted = snapshots.length;
     const recentPasses = snapshots
       .slice(0, MASTERY_WINDOW)
       .filter((attempt) => attempt.result === 'PASSED').length;
-    const latestHasOrderFailure = (snapshots[0]?.failedErrorCodes ?? []).includes(
-      'WRONG_ORDER',
-    );
+    const latestHasOrderFailure = (snapshots[0]?.failedErrorCodes ?? []).includes('WRONG_ORDER');
 
     const mastered =
       totalCompleted >= this.minAttempts &&

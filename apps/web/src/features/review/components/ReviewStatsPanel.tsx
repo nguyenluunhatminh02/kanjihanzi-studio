@@ -1,12 +1,12 @@
-"use client";
+'use client';
 
 /**
  * Review statistics cards for GET /review/stats (PRD FR-044, section 20.8).
  */
 
-import { Card, CardContent } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import type { ReviewStats } from "@kanjihanzi/shared";
+import { Card, CardContent } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import type { ReviewStats } from '@kanjihanzi/shared';
 
 export interface ReviewStatsPanelProps {
   stats: ReviewStats | undefined;
@@ -38,27 +38,27 @@ export function ReviewStatsPanel({ stats, isLoading }: ReviewStatsPanelProps) {
 
   const cards: StatCard[] = [
     {
-      label: "Due now",
+      label: 'Due now',
       value: String(stats.dueCount),
-      hint: "Waiting in your queue",
+      hint: 'Waiting in your queue',
     },
     {
-      label: "Scheduled",
+      label: 'Scheduled',
       value: String(stats.scheduledCount),
-      hint: "Active review schedules",
+      hint: 'Active review schedules',
     },
     {
-      label: "Reviewed (7 days)",
+      label: 'Reviewed (7 days)',
       value: String(stats.reviewedLast7Days),
-      hint: "Completed this week",
+      hint: 'Completed this week',
     },
     {
-      label: "Average interval",
+      label: 'Average interval',
       value:
-        typeof stats.averageIntervalDays === "number"
+        typeof stats.averageIntervalDays === 'number'
           ? `${Math.round(stats.averageIntervalDays * 10) / 10}d`
-          : "—",
-      hint: "Spacing between reviews",
+          : '—',
+      hint: 'Spacing between reviews',
     },
   ];
 
@@ -68,15 +68,9 @@ export function ReviewStatsPanel({ stats, isLoading }: ReviewStatsPanelProps) {
         {cards.map((card) => (
           <Card key={card.label} className="py-3">
             <CardContent className="px-4 py-0">
-              <p className="text-xs font-medium text-muted-foreground">
-                {card.label}
-              </p>
-              <p className="mt-1 text-2xl font-bold tabular-nums">
-                {card.value}
-              </p>
-              <p className="mt-0.5 text-xs text-muted-foreground/80">
-                {card.hint}
-              </p>
+              <p className="text-xs font-medium text-muted-foreground">{card.label}</p>
+              <p className="mt-1 text-2xl font-bold tabular-nums">{card.value}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground/80">{card.hint}</p>
             </CardContent>
           </Card>
         ))}

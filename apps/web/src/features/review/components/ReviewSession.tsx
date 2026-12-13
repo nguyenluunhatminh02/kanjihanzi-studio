@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /**
  * Active review session: reuses the practice writing canvas to write the
@@ -6,26 +6,26 @@
  * POST /review/complete (PRD sections 16, 20.8, 24.3, FR-043).
  */
 
-import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import type { CharacterStrokeData, UserStroke } from "@kanjihanzi/shared";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { Skeleton } from "@/components/ui/skeleton";
-import type { CanvasMode } from "@/canvas/types";
-import { useReviewStrokeData } from "../api";
+import dynamic from 'next/dynamic';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { CharacterStrokeData, UserStroke } from '@kanjihanzi/shared';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { Skeleton } from '@/components/ui/skeleton';
+import type { CanvasMode } from '@/canvas/types';
+import { useReviewStrokeData } from '../api';
 import {
   REVIEW_OUTCOME_OPTIONS,
   SUGGESTED_ACTION_LABELS,
   SUGGESTED_ACTION_VARIANTS,
-} from "../types";
-import type { UseReviewSessionResult } from "../useReviewSession";
-import { formatDueAt, formatMeanings, languageLabel } from "../utils";
+} from '../types';
+import type { UseReviewSessionResult } from '../useReviewSession';
+import { formatDueAt, formatMeanings, languageLabel } from '../utils';
 
 // Canvas Engine loads only for the active session (PRD 26.1), same as practice.
-const WritingCanvas = dynamic(() => import("@/canvas/WritingCanvas"), {
+const WritingCanvas = dynamic(() => import('@/canvas/WritingCanvas'), {
   ssr: false,
   loading: () => (
     <div
@@ -45,7 +45,7 @@ const WritingCanvas = dynamic(() => import("@/canvas/WritingCanvas"), {
  * TODO(canvas): add a first-class "REVIEW" member to CanvasMode and switch
  * this constant over.
  */
-const REVIEW_CANVAS_MODE: CanvasMode = "FREEHAND";
+const REVIEW_CANVAS_MODE: CanvasMode = 'FREEHAND';
 
 export interface ReviewSessionProps {
   session: UseReviewSessionResult;
@@ -60,9 +60,8 @@ export function ReviewSession({ session, onExit }: ReviewSessionProps) {
   const [showGuide, setShowGuide] = useState(false);
   const [strokes, setStrokes] = useState<UserStroke[]>([]);
 
-  const strokeQuery = useReviewStrokeData(current?.characterId ?? "");
-  const strokeData: CharacterStrokeData | null =
-    strokeQuery.data ?? null;
+  const strokeQuery = useReviewStrokeData(current?.characterId ?? '');
+  const strokeData: CharacterStrokeData | null = strokeQuery.data ?? null;
 
   // Reset per-item drawing state when moving to the next character.
   useEffect(() => {
@@ -77,20 +76,14 @@ export function ReviewSession({ session, onExit }: ReviewSessionProps) {
   // Imperative canvas controls bubble from the data-canvas-root container
   // (same contract as the practice page).
   const dispatchCanvasEvent = useCallback((name: string) => {
-    const container = document.querySelector<HTMLElement>("[data-canvas-root]");
+    const container = document.querySelector<HTMLElement>('[data-canvas-root]');
     container?.dispatchEvent(new CustomEvent(name));
   }, []);
 
-  const handleUndo = useCallback(
-    () => dispatchCanvasEvent("canvas:undo"),
-    [dispatchCanvasEvent],
-  );
-  const handleClear = useCallback(
-    () => dispatchCanvasEvent("canvas:clear"),
-    [dispatchCanvasEvent],
-  );
+  const handleUndo = useCallback(() => dispatchCanvasEvent('canvas:undo'), [dispatchCanvasEvent]);
+  const handleClear = useCallback(() => dispatchCanvasEvent('canvas:clear'), [dispatchCanvasEvent]);
   const handleReplay = useCallback(
-    () => dispatchCanvasEvent("canvas:replay"),
+    () => dispatchCanvasEvent('canvas:replay'),
     [dispatchCanvasEvent],
   );
 
@@ -111,7 +104,7 @@ export function ReviewSession({ session, onExit }: ReviewSessionProps) {
               Character {position} of {total}
             </span>
             <span className="text-muted-foreground">
-              {strokes.length} stroke{strokes.length === 1 ? "" : "s"}
+              {strokes.length} stroke{strokes.length === 1 ? '' : 's'}
             </span>
           </div>
           <Progress value={progressPercent} aria-label="Session progress" />
@@ -127,24 +120,18 @@ export function ReviewSession({ session, onExit }: ReviewSessionProps) {
           <div
             aria-hidden="true"
             className="flex h-20 w-20 shrink-0 items-center justify-center rounded-md border bg-muted/40 text-5xl"
-            style={{ fontFamily: "var(--font-noto-serif-jp), serif" }}
+            style={{ fontFamily: 'var(--font-noto-serif-jp), serif' }}
           >
             {current.glyph}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-lg font-semibold">
-              {formatMeanings(current.meanings)}
-            </p>
+            <p className="text-lg font-semibold">{formatMeanings(current.meanings)}</p>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               <Badge variant="outline">{languageLabel(current.language)}</Badge>
-              <Badge
-                variant={SUGGESTED_ACTION_VARIANTS[current.suggestedAction]}
-              >
+              <Badge variant={SUGGESTED_ACTION_VARIANTS[current.suggestedAction]}>
                 {SUGGESTED_ACTION_LABELS[current.suggestedAction]}
               </Badge>
-              <Badge variant="secondary">
-                Due {formatDueAt(current.dueAt)}
-              </Badge>
+              <Badge variant="secondary">Due {formatDueAt(current.dueAt)}</Badge>
             </div>
             <p className="mt-1.5 text-sm text-muted-foreground">
               Write it from memory, then rate how it went.
@@ -166,20 +153,10 @@ export function ReviewSession({ session, onExit }: ReviewSessionProps) {
         </label>
 
         <div className="flex flex-wrap gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleUndo}
-            disabled={strokes.length === 0}
-          >
+          <Button variant="outline" size="sm" onClick={handleUndo} disabled={strokes.length === 0}>
             Undo stroke
           </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleClear}
-            disabled={strokes.length === 0}
-          >
+          <Button variant="outline" size="sm" onClick={handleClear} disabled={strokes.length === 0}>
             Clear all
           </Button>
           <Button variant="outline" size="sm" onClick={handleReplay}>
@@ -226,21 +203,15 @@ export function ReviewSession({ session, onExit }: ReviewSessionProps) {
               aria-label={`${option.label} — ${option.hint}`}
             >
               <span className="font-semibold">{option.label}</span>
-              <span className="text-xs text-muted-foreground">
-                {option.hint}
-              </span>
+              <span className="text-xs text-muted-foreground">{option.hint}</span>
             </button>
           ))}
         </div>
       </div>
 
       {/* Submission error, announced politely */}
-      <p
-        className="mt-3 min-h-5 text-sm text-destructive"
-        role="alert"
-        aria-live="polite"
-      >
-        {session.error ?? ""}
+      <p className="mt-3 min-h-5 text-sm text-destructive" role="alert" aria-live="polite">
+        {session.error ?? ''}
       </p>
     </section>
   );

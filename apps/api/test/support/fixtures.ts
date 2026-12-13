@@ -47,14 +47,10 @@ export async function registerUser(
   const password = overrides.password ?? 'Str0ngTestPass1';
   const displayName = overrides.displayName ?? 'Integration Learner';
 
-  const res = await agent
-    .post(`${API}/auth/register`)
-    .send({ email, password, displayName });
+  const res = await agent.post(`${API}/auth/register`).send({ email, password, displayName });
 
   if (res.status !== 201) {
-    throw new Error(
-      `register failed: ${res.status} ${JSON.stringify(res.body)}`,
-    );
+    throw new Error(`register failed: ${res.status} ${JSON.stringify(res.body)}`);
   }
   return {
     id: res.body.data.user.id as string,
@@ -142,9 +138,7 @@ export async function findSeededCharacter(languageCode: 'ja' | 'zh' = 'ja') {
     },
   });
   if (!character) {
-    throw new Error(
-      `seed data missing: no ${languageCode} character with stroke sets`,
-    );
+    throw new Error(`seed data missing: no ${languageCode} character with stroke sets`);
   }
   return {
     ...character,

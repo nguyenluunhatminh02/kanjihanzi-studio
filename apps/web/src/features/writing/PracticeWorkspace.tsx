@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /**
  * Writing Practice workspace (PRD sections 10.5, 10.6, 16, 17.12).
@@ -11,20 +11,20 @@
  * drawing surface until Retry or Next Character.
  */
 
-import dynamic from "next/dynamic";
-import Link from "next/link";
-import { useCallback, useMemo } from "react";
-import type { CharacterStrokeData } from "@kanjihanzi/shared";
-import type { AttemptEvaluation } from "@/canvas/evaluators";
-import type { FeedbackOverlay, UserStroke } from "@/canvas/types";
-import { Skeleton } from "@/components/ui";
-import { PracticeControls } from "./PracticeControls";
-import { PracticeResultView } from "./PracticeResultView";
-import { usePracticeShortcuts } from "./usePracticeShortcuts";
-import type { WorkspaceMode } from "./usePracticeSession";
+import dynamic from 'next/dynamic';
+import Link from 'next/link';
+import { useCallback, useMemo } from 'react';
+import type { CharacterStrokeData } from '@kanjihanzi/shared';
+import type { AttemptEvaluation } from '@/canvas/evaluators';
+import type { FeedbackOverlay, UserStroke } from '@/canvas/types';
+import { Skeleton } from '@/components/ui';
+import { PracticeControls } from './PracticeControls';
+import { PracticeResultView } from './PracticeResultView';
+import { usePracticeShortcuts } from './usePracticeShortcuts';
+import type { WorkspaceMode } from './usePracticeSession';
 
 // Canvas Engine is practice-only; keep it out of the shared bundle (PRD 26.1).
-const WritingCanvas = dynamic(() => import("@/canvas/WritingCanvas"), {
+const WritingCanvas = dynamic(() => import('@/canvas/WritingCanvas'), {
   ssr: false,
   loading: () => (
     <div
@@ -50,10 +50,10 @@ export interface PracticeWorkspaceProps {
   errorMessage: string | null;
   mode: WorkspaceMode;
   showGuide: boolean;
-  phase: "drawing" | "result";
+  phase: 'drawing' | 'result';
   strokes: UserStroke[];
   evaluation: AttemptEvaluation | null;
-  saveStatus: "idle" | "saving" | "saved" | "saved-local" | "error";
+  saveStatus: 'idle' | 'saving' | 'saved' | 'saved-local' | 'error';
   saveError: string | null;
   isSubmitting: boolean;
   strokeCurrent: number;
@@ -71,16 +71,14 @@ export interface PracticeWorkspaceProps {
   nextCharacterHref: string | null;
 }
 
-function saveStatusNote(
-  status: PracticeWorkspaceProps["saveStatus"],
-): string | null {
+function saveStatusNote(status: PracticeWorkspaceProps['saveStatus']): string | null {
   switch (status) {
-    case "saving":
-      return "Saving attempt…";
-    case "saved":
-      return "Attempt saved to your account.";
-    case "saved-local":
-      return "Attempt saved on this device. Sign in to sync your progress.";
+    case 'saving':
+      return 'Saving attempt…';
+    case 'saved':
+      return 'Attempt saved to your account.';
+    case 'saved-local':
+      return 'Attempt saved on this device. Sign in to sync your progress.';
     default:
       return null;
   }
@@ -118,20 +116,20 @@ export function PracticeWorkspace({
   hasNextCharacter,
   nextCharacterHref,
 }: PracticeWorkspaceProps) {
-  const drawingActive = phase === "drawing";
+  const drawingActive = phase === 'drawing';
 
   // Imperative canvas commands bubble from the [data-canvas-root] wrapper.
-  const dispatchCanvas = useCallback((command: "undo" | "clear") => {
-    const root = document.querySelector<HTMLElement>("[data-canvas-root]");
+  const dispatchCanvas = useCallback((command: 'undo' | 'clear') => {
+    const root = document.querySelector<HTMLElement>('[data-canvas-root]');
     root?.dispatchEvent(new CustomEvent(`canvas:${command}`));
   }, []);
 
   const handleUndo = useCallback(() => {
-    dispatchCanvas("undo");
+    dispatchCanvas('undo');
   }, [dispatchCanvas]);
 
   const handleClear = useCallback(() => {
-    dispatchCanvas("clear");
+    dispatchCanvas('clear');
   }, [dispatchCanvas]);
 
   usePracticeShortcuts({
@@ -141,8 +139,8 @@ export function PracticeWorkspace({
     onClear: handleClear,
     onSubmit,
     onRetry,
-    onModeTrace: () => onModeChange("TRACE"),
-    onModeFreehand: () => onModeChange("FREEHAND"),
+    onModeTrace: () => onModeChange('TRACE'),
+    onModeFreehand: () => onModeChange('FREEHAND'),
     drawingActive,
     canSubmit,
   });
@@ -162,9 +160,7 @@ export function PracticeWorkspace({
         role="alert"
         className="mx-auto max-w-2xl rounded-lg border border-destructive/30 bg-destructive/10 p-6 text-sm text-destructive"
       >
-        <h2 className="mb-2 text-base font-semibold">
-          Practice data unavailable
-        </h2>
+        <h2 className="mb-2 text-base font-semibold">Practice data unavailable</h2>
         <p>{errorMessage}</p>
         <p className="mt-2 text-muted-foreground">
           Try again in a moment, or pick another character.
@@ -189,7 +185,7 @@ export function PracticeWorkspace({
   }
 
   // Result view (PRD 10.6) replaces the drawing surface.
-  if (phase === "result" && evaluation) {
+  if (phase === 'result' && evaluation) {
     return (
       <PracticeResultView
         glyph={glyph || strokeData.characterId}
@@ -206,7 +202,7 @@ export function PracticeWorkspace({
 
   const positionLabel = characterPosition
     ? `Character ${characterPosition.current}/${characterPosition.total}`
-    : "Character";
+    : 'Character';
 
   return (
     <div className="mx-auto w-full max-w-3xl">
@@ -226,30 +222,25 @@ export function PracticeWorkspace({
                 lessonTitle
               )
             ) : (
-              "Writing Practice"
+              'Writing Practice'
             )}
           </span>
           <span className="font-medium text-foreground">{positionLabel}</span>
         </div>
         <div className="mt-2 flex items-baseline gap-4">
           <p className="font-serif text-3xl leading-none" aria-hidden="true">
-            {glyph || "—"}
+            {glyph || '—'}
           </p>
           <div>
             <p className="text-sm font-medium">
-              Character:{" "}
-              <span className="font-serif text-lg">{glyph || "—"}</span>
+              Character: <span className="font-serif text-lg">{glyph || '—'}</span>
             </p>
-            {meaning ? (
-              <p className="text-sm text-muted-foreground">
-                Meaning: {meaning}
-              </p>
-            ) : null}
+            {meaning ? <p className="text-sm text-muted-foreground">Meaning: {meaning}</p> : null}
           </div>
         </div>
         <span className="sr-only">
           Practicing character {glyph || characterId}
-          {meaning ? `, meaning ${meaning}` : ""}
+          {meaning ? `, meaning ${meaning}` : ''}
         </span>
       </header>
 
@@ -270,7 +261,8 @@ export function PracticeWorkspace({
       {strokeData.strokes.length > 0 && (
         <details className="mx-auto mt-4 w-full max-w-[500px] rounded-md border bg-card">
           <summary className="cursor-pointer px-3 py-2 text-sm font-medium text-muted-foreground select-none hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
-            Stroke order ({strokeData.strokes.length} stroke{strokeData.strokes.length === 1 ? "" : "s"})
+            Stroke order ({strokeData.strokes.length} stroke
+            {strokeData.strokes.length === 1 ? '' : 's'})
           </summary>
           <ol className="grid grid-cols-4 gap-2 px-3 pb-3 sm:grid-cols-6 md:grid-cols-8">
             {strokeData.strokes.map((stroke) => (
@@ -282,7 +274,7 @@ export function PracticeWorkspace({
                   {stroke.index + 1}
                 </span>
                 <span className="text-[10px] leading-tight text-muted-foreground">
-                  {stroke.directionVerified ? "Verified" : "Unverified"}
+                  {stroke.directionVerified ? 'Verified' : 'Unverified'}
                 </span>
               </li>
             ))}
@@ -309,9 +301,9 @@ export function PracticeWorkspace({
 
       {/* Shortcut legend for screen readers and small screens */}
       <p className="sr-only">
-        Keyboard shortcuts: H shows or hides the hint, R replays the stroke
-        animation, U undoes the last stroke, C clears all strokes, Enter
-        submits the attempt, 1 selects Trace mode, 2 selects Freehand mode.
+        Keyboard shortcuts: H shows or hides the hint, R replays the stroke animation, U undoes the
+        last stroke, C clears all strokes, Enter submits the attempt, 1 selects Trace mode, 2
+        selects Freehand mode.
       </p>
     </div>
   );

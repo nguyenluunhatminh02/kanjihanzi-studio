@@ -15,8 +15,8 @@ export function CharactersAdminPage() {
         <div>
           <h2 className="text-2xl font-bold tracking-tight">Characters</h2>
           <p className="text-muted-foreground">
-            Search, create and edit character metadata, readings, meanings and
-            curriculum mappings (FR-045).
+            Search, create and edit character metadata, readings, meanings and curriculum mappings
+            (FR-045).
           </p>
         </div>
       </div>
@@ -33,8 +33,7 @@ export function CharacterCreatePage() {
         <div>
           <h2 className="text-2xl font-bold tracking-tight">New character</h2>
           <p className="text-muted-foreground">
-            Create a character record with readings, meanings and optional
-            curriculum mappings.
+            Create a character record with readings, meanings and optional curriculum mappings.
           </p>
         </div>
         <Link
@@ -63,8 +62,7 @@ export function CharacterEditPage() {
             {isLoading ? 'Loading character…' : data ? `Edit ${data.glyph}` : 'Edit character'}
           </h2>
           <p className="text-muted-foreground">
-            Update metadata, readings, meanings, publish state and curriculum
-            mappings.
+            Update metadata, readings, meanings, publish state and curriculum mappings.
           </p>
         </div>
         <Link

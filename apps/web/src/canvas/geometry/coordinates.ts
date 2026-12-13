@@ -3,7 +3,7 @@
  * PRD section 16.5.
  */
 
-import type { NormalizedPoint, PointerSample } from "../types";
+import type { NormalizedPoint, PointerSample } from '../types';
 
 /**
  * Normalize client coordinates to the 0..1 space relative to a DOMRect.

@@ -278,12 +278,7 @@ function cubicAt(
   };
 }
 
-function quadraticAt(
-  p0: SourcePoint,
-  p1: SourcePoint,
-  p2: SourcePoint,
-  t: number,
-): SourcePoint {
+function quadraticAt(p0: SourcePoint, p1: SourcePoint, p2: SourcePoint, t: number): SourcePoint {
   const mt = 1 - t;
   const a = mt * mt;
   const b = 2 * mt * t;
@@ -443,7 +438,10 @@ export function flattenPathToPolyline(
       case 'S': {
         const p1: SourcePoint =
           previousType === 'C' || previousType === 'S'
-            ? { x: 2 * current.x - (previousControl?.x ?? current.x), y: 2 * current.y - (previousControl?.y ?? current.y) }
+            ? {
+                x: 2 * current.x - (previousControl?.x ?? current.x),
+                y: 2 * current.y - (previousControl?.y ?? current.y),
+              }
             : current;
         const p2 = { x: command.x2, y: command.y2 };
         const p3 = { x: command.x, y: command.y };
@@ -467,7 +465,10 @@ export function flattenPathToPolyline(
       case 'T': {
         const p1: SourcePoint =
           previousType === 'Q' || previousType === 'T'
-            ? { x: 2 * current.x - (previousControl?.x ?? current.x), y: 2 * current.y - (previousControl?.y ?? current.y) }
+            ? {
+                x: 2 * current.x - (previousControl?.x ?? current.x),
+                y: 2 * current.y - (previousControl?.y ?? current.y),
+              }
             : current;
         const p2 = { x: command.x, y: command.y };
         for (let i = 1; i <= samples; i += 1) {

@@ -6,23 +6,23 @@
  */
 
 // Types
-export * from "./types";
+export * from './types';
 
 // IndexedDB operations
-export * from "./indexeddb";
+export * from './indexeddb';
 
 // Merge and payload construction logic
-export * from "./mergeLogic";
+export * from './mergeLogic';
 
 // Sync service
-export * from "./syncService";
+export * from './syncService';
 
 // Offline detection
-export * from "./offlineDetection";
+export * from './offlineDetection';
 
 // React hooks
-export * from "./hooks";
+export * from './hooks';
 
 // UI components
-export { MergeConfirmationDialog } from "./MergeConfirmationDialog";
-export type { MergeConfirmationDialogProps } from "./MergeConfirmationDialog";
+export { MergeConfirmationDialog } from './MergeConfirmationDialog';
+export type { MergeConfirmationDialogProps } from './MergeConfirmationDialog';

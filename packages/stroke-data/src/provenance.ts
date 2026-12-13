@@ -107,13 +107,10 @@ export function loadProvenanceFromManifest(manifest: string): DatasetProvenance 
   const obj = parsed as Record<string, unknown>;
   const name = typeof obj['name'] === 'string' ? obj['name'] : '';
   const version = typeof obj['version'] === 'string' ? obj['version'] : '';
-  const licenseName =
-    typeof obj['licenseName'] === 'string' ? obj['licenseName'] : '';
+  const licenseName = typeof obj['licenseName'] === 'string' ? obj['licenseName'] : '';
 
   if (name === '' || version === '' || licenseName === '') {
-    throw new Error(
-      'Provenance manifest must include name, version, and licenseName',
-    );
+    throw new Error('Provenance manifest must include name, version, and licenseName');
   }
 
   return createProvenance({
@@ -121,12 +118,9 @@ export function loadProvenanceFromManifest(manifest: string): DatasetProvenance 
     sourceUrl: typeof obj['sourceUrl'] === 'string' ? obj['sourceUrl'] : '',
     licenseName,
     licenseUrl: typeof obj['licenseUrl'] === 'string' ? obj['licenseUrl'] : '',
-    copyrightNotice:
-      typeof obj['copyrightNotice'] === 'string' ? obj['copyrightNotice'] : '',
+    copyrightNotice: typeof obj['copyrightNotice'] === 'string' ? obj['copyrightNotice'] : '',
     version,
     importedAt:
-      typeof obj['importedAt'] === 'string'
-        ? obj['importedAt']
-        : new Date().toISOString(),
+      typeof obj['importedAt'] === 'string' ? obj['importedAt'] : new Date().toISOString(),
   });
 }

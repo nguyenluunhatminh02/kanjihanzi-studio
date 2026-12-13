@@ -39,9 +39,7 @@ describe('deriveCenterlineFromOutline', () => {
   });
 
   it('rejects outlines that collapse to fewer than two points', () => {
-    expect(() => deriveCenterlineFromOutline('M50 50', BOUNDS)).toThrow(
-      CenterlineDerivationError,
-    );
+    expect(() => deriveCenterlineFromOutline('M50 50', BOUNDS)).toThrow(CenterlineDerivationError);
   });
 
   it('propagates path parse errors', () => {

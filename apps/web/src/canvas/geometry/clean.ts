@@ -5,8 +5,8 @@
  * Pure functions only — no mutation of the input array or its points.
  */
 
-import { distance } from "./metrics";
-import type { CleanStrokeOptions, NormalizedPoint } from "./types";
+import { distance } from './metrics';
+import type { CleanStrokeOptions, NormalizedPoint } from './types';
 
 /** Default minimum gap between retained points, in normalized units. */
 export const DEFAULT_CLEAN_MIN_DISTANCE = 0.005;
@@ -20,11 +20,7 @@ export const DEFAULT_CORNER_ANGLE_DEG = 30;
  * Returns 0 for degenerate (zero-length) legs, which are treated as
  * non-corners and handled by the distance rule instead.
  */
-function turnAngleDeg(
-  a: NormalizedPoint,
-  b: NormalizedPoint,
-  c: NormalizedPoint,
-): number {
+function turnAngleDeg(a: NormalizedPoint, b: NormalizedPoint, c: NormalizedPoint): number {
   const v1x = b.x - a.x;
   const v1y = b.y - a.y;
   const v2x = c.x - b.x;

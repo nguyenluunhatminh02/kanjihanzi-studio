@@ -2,13 +2,9 @@
  * Unit tests for stroke cleaning (PRD section 17.5).
  */
 
-import { describe, expect, it } from "vitest";
-import {
-  cleanStroke,
-  DEFAULT_CLEAN_MIN_DISTANCE,
-  DEFAULT_CORNER_ANGLE_DEG,
-} from "./clean";
-import type { NormalizedPoint } from "./types";
+import { describe, expect, it } from 'vitest';
+import { cleanStroke, DEFAULT_CLEAN_MIN_DISTANCE, DEFAULT_CORNER_ANGLE_DEG } from './clean';
+import type { NormalizedPoint } from './types';
 
 /** Build a dense horizontal run from x=0 to x=1 at y=0 (21 samples). */
 function horizontalRun(step = 0.05): NormalizedPoint[] {
@@ -19,12 +15,12 @@ function horizontalRun(step = 0.05): NormalizedPoint[] {
   return points;
 }
 
-describe("cleanStroke", () => {
-  it("returns an empty array for empty input", () => {
+describe('cleanStroke', () => {
+  it('returns an empty array for empty input', () => {
     expect(cleanStroke([])).toEqual([]);
   });
 
-  it("passes through 1- and 2-point inputs unchanged", () => {
+  it('passes through 1- and 2-point inputs unchanged', () => {
     const one = [{ x: 0.2, y: 0.3 }];
     expect(cleanStroke(one)).toEqual(one);
 
@@ -35,7 +31,7 @@ describe("cleanStroke", () => {
     expect(cleanStroke(two)).toEqual(two);
   });
 
-  it("removes redundant points on a dense straight line", () => {
+  it('removes redundant points on a dense straight line', () => {
     const dense = horizontalRun(0.005); // 201 samples
     const cleaned = cleanStroke(dense);
 
@@ -46,7 +42,7 @@ describe("cleanStroke", () => {
     expect(cleaned[cleaned.length - 1]).toEqual(dense[dense.length - 1]);
   });
 
-  it("keeps consecutive retained points at least minDistance apart", () => {
+  it('keeps consecutive retained points at least minDistance apart', () => {
     const dense = horizontalRun(0.001);
     const cleaned = cleanStroke(dense, { minDistance: 0.02 });
 
@@ -56,7 +52,7 @@ describe("cleanStroke", () => {
     }
   });
 
-  it("preserves a sharp corner even when it sits inside the distance threshold", () => {
+  it('preserves a sharp corner even when it sits inside the distance threshold', () => {
     // L-shape: short horizontal leg (0 -> 0.01) then long vertical leg.
     // The corner at (0.01, 0) is only 0.01 from the start, below the
     // default minDistance, but its 90-degree turn must be kept.
@@ -69,13 +65,11 @@ describe("cleanStroke", () => {
     }
 
     const cleaned = cleanStroke(lShape, { minDistance: 0.05 });
-    const hasCorner = cleaned.some(
-      (p) => Math.abs(p.x - 0.01) < 1e-9 && Math.abs(p.y) < 1e-9,
-    );
+    const hasCorner = cleaned.some((p) => Math.abs(p.x - 0.01) < 1e-9 && Math.abs(p.y) < 1e-9);
     expect(hasCorner).toBe(true);
   });
 
-  it("drops the corner when cornerAngleDeg is set impossibly high", () => {
+  it('drops the corner when cornerAngleDeg is set impossibly high', () => {
     const lShape: NormalizedPoint[] = [];
     for (let x = 0; x <= 0.01 + 1e-9; x += 0.001) {
       lShape.push({ x, y: 0 });
@@ -88,13 +82,11 @@ describe("cleanStroke", () => {
       minDistance: 0.05,
       cornerAngleDeg: 181, // unreachable: angles are <= 180
     });
-    const hasCorner = cleaned.some(
-      (p) => Math.abs(p.x - 0.01) < 1e-9 && Math.abs(p.y) < 1e-9,
-    );
+    const hasCorner = cleaned.some((p) => Math.abs(p.x - 0.01) < 1e-9 && Math.abs(p.y) < 1e-9);
     expect(hasCorner).toBe(false);
   });
 
-  it("always keeps the last point even when it is within minDistance", () => {
+  it('always keeps the last point even when it is within minDistance', () => {
     const points: NormalizedPoint[] = [
       { x: 0, y: 0 },
       { x: 0.5, y: 0 },
@@ -104,14 +96,14 @@ describe("cleanStroke", () => {
     expect(cleaned[cleaned.length - 1]).toEqual({ x: 0.501, y: 0 });
   });
 
-  it("does not mutate the input array", () => {
+  it('does not mutate the input array', () => {
     const dense = horizontalRun(0.005);
     const snapshot = dense.map((p) => ({ ...p }));
     cleanStroke(dense);
     expect(dense).toEqual(snapshot);
   });
 
-  it("exposes sensible defaults", () => {
+  it('exposes sensible defaults', () => {
     expect(DEFAULT_CLEAN_MIN_DISTANCE).toBeGreaterThan(0);
     expect(DEFAULT_CORNER_ANGLE_DEG).toBeGreaterThan(0);
     expect(DEFAULT_CORNER_ANGLE_DEG).toBeLessThanOrEqual(180);

@@ -110,9 +110,7 @@ export function computeGuestStats(
     if (!languageByCharacter.has(record.characterId)) {
       const language =
         options.characterLanguage?.(record.characterId) ??
-        (record.lessonId
-          ? options.lessonLanguage?.(record.lessonId)
-          : undefined);
+        (record.lessonId ? options.lessonLanguage?.(record.lessonId) : undefined);
       if (language) {
         languageByCharacter.set(record.characterId, language);
       }
@@ -175,13 +173,8 @@ export function computeGuestStats(
     }
   }
 
-  stats.recentlyPracticed.sort((a, b) =>
-    b.lastPracticedAt.localeCompare(a.lastPracticedAt),
-  );
-  stats.recentlyPracticed = stats.recentlyPracticed.slice(
-    0,
-    RECENTLY_PRACTICED_LIMIT,
-  );
+  stats.recentlyPracticed.sort((a, b) => b.lastPracticedAt.localeCompare(a.lastPracticedAt));
+  stats.recentlyPracticed = stats.recentlyPracticed.slice(0, RECENTLY_PRACTICED_LIMIT);
 
   return stats;
 }

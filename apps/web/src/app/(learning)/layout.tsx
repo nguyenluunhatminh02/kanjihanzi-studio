@@ -11,11 +11,7 @@
 
 import { Footer } from '@/components/layout/Footer';
 
-export default function LearningLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function LearningLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-[calc(100vh-4rem)] flex-col">
       {/*

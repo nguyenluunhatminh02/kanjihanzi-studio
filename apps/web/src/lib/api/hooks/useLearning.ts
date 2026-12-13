@@ -24,8 +24,7 @@ export function useTracks(filters?: ListTracksQuery) {
 export function useLevels(trackId: string) {
   return useQuery({
     queryKey: queryKeys.levels.list(trackId),
-    queryFn: () =>
-      apiClient.get<ApiSuccess<LevelSummary[]>>(`/tracks/${trackId}/levels`),
+    queryFn: () => apiClient.get<ApiSuccess<LevelSummary[]>>(`/tracks/${trackId}/levels`),
     select: (data) => data.data,
     enabled: !!trackId,
   });
@@ -34,8 +33,7 @@ export function useLevels(trackId: string) {
 export function useLessons(levelId: string) {
   return useQuery({
     queryKey: queryKeys.lessons.list(levelId),
-    queryFn: () =>
-      apiClient.get<ApiSuccess<LessonSummary[]>>(`/levels/${levelId}/lessons`),
+    queryFn: () => apiClient.get<ApiSuccess<LessonSummary[]>>(`/levels/${levelId}/lessons`),
     select: (data) => data.data,
     enabled: !!levelId,
   });
@@ -44,8 +42,7 @@ export function useLessons(levelId: string) {
 export function useLesson(lessonId: string) {
   return useQuery({
     queryKey: queryKeys.lessons.detail(lessonId),
-    queryFn: () =>
-      apiClient.get<ApiSuccess<LessonDetail>>(`/lessons/${lessonId}`),
+    queryFn: () => apiClient.get<ApiSuccess<LessonDetail>>(`/lessons/${lessonId}`),
     select: (data) => data.data,
     enabled: !!lessonId,
   });

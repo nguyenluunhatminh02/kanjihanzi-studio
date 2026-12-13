@@ -116,10 +116,7 @@ function isValidUnicodeSequence(sequence: string): boolean {
  */
 function isValidCoordinateSystem(cs: StrokeCoordinateSystem): boolean {
   return (
-    typeof cs.width === 'number' &&
-    typeof cs.height === 'number' &&
-    cs.width > 0 &&
-    cs.height > 0
+    typeof cs.width === 'number' && typeof cs.height === 'number' && cs.width > 0 && cs.height > 0
   );
 }
 

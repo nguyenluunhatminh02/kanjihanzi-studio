@@ -6,7 +6,7 @@
  * and lesson detail with character sequences.
  */
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from '@tanstack/react-query';
 import type {
   ApiSuccess,
   LanguageCode,
@@ -16,8 +16,8 @@ import type {
   PaginatedApiSuccess,
   TrackDetail,
   TrackSummary,
-} from "@kanjihanzi/shared";
-import { apiClient } from "@/lib/api/client";
+} from '@kanjihanzi/shared';
+import { apiClient } from '@/lib/api/client';
 
 // ---------------------------------------------------------------------------
 // Query keys
@@ -25,22 +25,20 @@ import { apiClient } from "@/lib/api/client";
 
 export const learningKeys = {
   tracks: {
-    all: ["learning", "tracks"] as const,
+    all: ['learning', 'tracks'] as const,
     list: (filters?: { language?: LanguageCode }) =>
-      ["learning", "tracks", "list", filters] as const,
-    detail: (id: string) => ["learning", "tracks", "detail", id] as const,
+      ['learning', 'tracks', 'list', filters] as const,
+    detail: (id: string) => ['learning', 'tracks', 'detail', id] as const,
   },
   levels: {
-    all: ["learning", "levels"] as const,
-    list: (trackId: string) =>
-      ["learning", "levels", "list", trackId] as const,
+    all: ['learning', 'levels'] as const,
+    list: (trackId: string) => ['learning', 'levels', 'list', trackId] as const,
   },
   lessons: {
-    all: ["learning", "lessons"] as const,
+    all: ['learning', 'lessons'] as const,
     list: (levelId: string, filters?: { limit?: number; cursor?: string }) =>
-      ["learning", "lessons", "list", levelId, filters] as const,
-    detail: (lessonId: string) =>
-      ["learning", "lessons", "detail", lessonId] as const,
+      ['learning', 'lessons', 'list', levelId, filters] as const,
+    detail: (lessonId: string) => ['learning', 'lessons', 'detail', lessonId] as const,
   },
 } as const;
 
@@ -49,23 +47,17 @@ export const learningKeys = {
 // ---------------------------------------------------------------------------
 
 /** GET /tracks — optionally filtered by language. */
-export async function fetchTracks(
-  filters?: { language?: LanguageCode },
-): Promise<TrackSummary[]> {
+export async function fetchTracks(filters?: { language?: LanguageCode }): Promise<TrackSummary[]> {
   const params = new URLSearchParams();
-  if (filters?.language) params.set("language", filters.language);
+  if (filters?.language) params.set('language', filters.language);
   const qs = params.toString();
-  const res = await apiClient.get<ApiSuccess<TrackSummary[]>>(
-    `/tracks${qs ? `?${qs}` : ""}`,
-  );
+  const res = await apiClient.get<ApiSuccess<TrackSummary[]>>(`/tracks${qs ? `?${qs}` : ''}`);
   return res.data;
 }
 
 /** GET /tracks/:id — track detail with embedded levels. */
 export async function fetchTrackDetail(id: string): Promise<TrackDetail> {
-  const res = await apiClient.get<ApiSuccess<TrackDetail>>(
-    `/tracks/${encodeURIComponent(id)}`,
-  );
+  const res = await apiClient.get<ApiSuccess<TrackDetail>>(`/tracks/${encodeURIComponent(id)}`);
   return res.data;
 }
 
@@ -87,8 +79,8 @@ export async function fetchAllLessons(levelId: string): Promise<LessonSummary[]>
 
   do {
     const params = new URLSearchParams();
-    params.set("limit", "100");
-    if (cursor) params.set("cursor", cursor);
+    params.set('limit', '100');
+    if (cursor) params.set('cursor', cursor);
 
     const res = await apiClient.get<PaginatedApiSuccess<LessonSummary>>(
       `/levels/${encodeURIComponent(levelId)}/lessons?${params.toString()}`,
@@ -135,7 +127,7 @@ export function useTrackByLanguage(language: LanguageCode) {
 /** Fetch ordered levels for a track. */
 export function useLevels(trackId: string | null | undefined) {
   return useQuery({
-    queryKey: learningKeys.levels.list(trackId ?? ""),
+    queryKey: learningKeys.levels.list(trackId ?? ''),
     queryFn: () => fetchLevels(trackId!),
     enabled: !!trackId,
   });
@@ -144,7 +136,7 @@ export function useLevels(trackId: string | null | undefined) {
 /** Fetch all lessons for a level (auto-paginated). */
 export function useLessons(levelId: string | null | undefined) {
   return useQuery({
-    queryKey: learningKeys.lessons.list(levelId ?? ""),
+    queryKey: learningKeys.lessons.list(levelId ?? ''),
     queryFn: () => fetchAllLessons(levelId!),
     enabled: !!levelId,
   });
@@ -153,7 +145,7 @@ export function useLessons(levelId: string | null | undefined) {
 /** Fetch lesson detail with character sequence. */
 export function useLessonDetail(lessonId: string | null | undefined) {
   return useQuery({
-    queryKey: learningKeys.lessons.detail(lessonId ?? ""),
+    queryKey: learningKeys.lessons.detail(lessonId ?? ''),
     queryFn: () => fetchLessonDetail(lessonId!),
     enabled: !!lessonId,
   });
@@ -166,19 +158,19 @@ export function useLessonDetail(lessonId: string | null | undefined) {
 /** Map URL language segment to LanguageCode. */
 export function parseLanguageParam(lang: string): LanguageCode | null {
   const normalized = lang.toLowerCase();
-  if (normalized === "japanese" || normalized === "ja") return "ja";
-  if (normalized === "chinese" || normalized === "zh") return "zh";
+  if (normalized === 'japanese' || normalized === 'ja') return 'ja';
+  if (normalized === 'chinese' || normalized === 'zh') return 'zh';
   return null;
 }
 
 /** Canonical URL segment for a language code. */
 export function languageToPathSegment(code: LanguageCode): string {
-  return code === "ja" ? "japanese" : "chinese";
+  return code === 'ja' ? 'japanese' : 'chinese';
 }
 
 /** Display label for a language code. */
 export function languageDisplayName(code: LanguageCode): string {
-  return code === "ja" ? "Japanese" : "Chinese";
+  return code === 'ja' ? 'Japanese' : 'Chinese';
 }
 
 /**
@@ -210,7 +202,7 @@ export function groupLessonsByUnit(lessons: LessonSummary[]): LessonUnitGroup[] 
 
   for (const lesson of lessons) {
     const parsed = parseLessonTitle(lesson.title);
-    const unitTitle = parsed?.unit ?? "Lessons";
+    const unitTitle = parsed?.unit ?? 'Lessons';
 
     if (unitTitle !== currentUnit) {
       if (currentLessons.length > 0) {
@@ -230,10 +222,7 @@ export function groupLessonsByUnit(lessons: LessonSummary[]): LessonUnitGroup[] 
 }
 
 /** Find a level within a track by its code (case-insensitive). */
-export function findLevelByCode(
-  levels: LevelSummary[],
-  code: string,
-): LevelSummary | null {
+export function findLevelByCode(levels: LevelSummary[], code: string): LevelSummary | null {
   const normalized = code.toUpperCase();
   return levels.find((l) => l.code.toUpperCase() === normalized) ?? null;
 }

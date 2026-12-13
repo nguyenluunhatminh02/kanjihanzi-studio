@@ -82,10 +82,7 @@ export class ReviewRepository {
     const hasMore = rows.length > params.limit;
     const schedules = hasMore ? rows.slice(0, params.limit) : rows;
     const last = schedules[schedules.length - 1];
-    const nextCursor =
-      hasMore && last
-        ? { nextReviewAt: last.nextReviewAt, id: last.id }
-        : null;
+    const nextCursor = hasMore && last ? { nextReviewAt: last.nextReviewAt, id: last.id } : null;
 
     return { schedules, nextCursor };
   }

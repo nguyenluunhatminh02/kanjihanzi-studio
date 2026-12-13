@@ -13,7 +13,7 @@
  */
 
 /** Review analytics event names from PRD section 4.4. */
-export type ReviewAnalyticsEvent = "review_started" | "review_completed";
+export type ReviewAnalyticsEvent = 'review_started' | 'review_completed';
 
 /** Properties attached to review analytics events. */
 export type ReviewAnalyticsProperties = Record<string, string | number | boolean>;
@@ -27,7 +27,7 @@ export interface ReviewAnalyticsDetail {
 }
 
 /** CustomEvent name other modules can listen to. */
-export const REVIEW_ANALYTICS_EVENT = "kanjihanzi:analytics";
+export const REVIEW_ANALYTICS_EVENT = 'kanjihanzi:analytics';
 
 /**
  * Dispatch a review analytics event. Safe to call on the server (no-op)
@@ -37,7 +37,7 @@ export function trackReviewEvent(
   event: ReviewAnalyticsEvent,
   properties: ReviewAnalyticsProperties = {},
 ): void {
-  if (typeof window === "undefined") return;
+  if (typeof window === 'undefined') return;
 
   try {
     const detail: ReviewAnalyticsDetail = {
@@ -46,9 +46,7 @@ export function trackReviewEvent(
       timestamp: new Date().toISOString(),
     };
 
-    window.dispatchEvent(
-      new CustomEvent(REVIEW_ANALYTICS_EVENT, { detail }),
-    );
+    window.dispatchEvent(new CustomEvent(REVIEW_ANALYTICS_EVENT, { detail }));
 
     // Optional GTM-style bridge; only used when a dataLayer already exists.
     const legacyWindow = window as Window & { dataLayer?: unknown[] };
@@ -61,15 +59,11 @@ export function trackReviewEvent(
 }
 
 /** Fired once when a review session starts. */
-export function trackReviewStarted(
-  properties: ReviewAnalyticsProperties = {},
-): void {
-  trackReviewEvent("review_started", properties);
+export function trackReviewStarted(properties: ReviewAnalyticsProperties = {}): void {
+  trackReviewEvent('review_started', properties);
 }
 
 /** Fired after each successful POST /review/complete. */
-export function trackReviewCompleted(
-  properties: ReviewAnalyticsProperties = {},
-): void {
-  trackReviewEvent("review_completed", properties);
+export function trackReviewCompleted(properties: ReviewAnalyticsProperties = {}): void {
+  trackReviewEvent('review_completed', properties);
 }

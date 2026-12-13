@@ -1,10 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import type {
-  AuthResponse,
-  LoginRequest,
-  RegisterRequest,
-  UserProfile,
-} from '@kanjihanzi/shared';
+import type { AuthResponse, LoginRequest, RegisterRequest, UserProfile } from '@kanjihanzi/shared';
 import { ApiHttpException } from './api-http.exception';
 import { AuthRepository } from './auth.repository';
 import { PasswordService } from './password.service';
@@ -67,10 +62,7 @@ export class AuthService {
       throw invalidCredentials();
     }
 
-    const valid = await this.passwords.verifyPassword(
-      user.passwordHash,
-      input.password,
-    );
+    const valid = await this.passwords.verifyPassword(user.passwordHash, input.password);
     if (!valid) {
       throw invalidCredentials();
     }

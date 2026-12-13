@@ -14,30 +14,30 @@
  * Run from repo root: node scripts/ingest-hanziwriter.mjs
  */
 
-import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-import { createHash } from "node:crypto";
+import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const HW_DIR = join(root, "packages/stroke-data/sources/hanziwriter");
-const SEED_ZH_ROOT = join(root, "packages/stroke-data/seed/zh");
-const SEED_INDEX_PATH = join(SEED_ZH_ROOT, "index.json");
-const SIMPLIFIED_DIR = join(SEED_ZH_ROOT, "simplified");
-const TRADITIONAL_DIR = join(SEED_ZH_ROOT, "traditional");
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const HW_DIR = join(root, 'packages/stroke-data/sources/hanziwriter');
+const SEED_ZH_ROOT = join(root, 'packages/stroke-data/seed/zh');
+const SEED_INDEX_PATH = join(SEED_ZH_ROOT, 'index.json');
+const SIMPLIFIED_DIR = join(SEED_ZH_ROOT, 'simplified');
+const TRADITIONAL_DIR = join(SEED_ZH_ROOT, 'traditional');
 
-const DATASET_VERSION = "hanziwriter-2.0.1";
-const GENERATOR_ID = "hanzi-writer-data@2.0.1";
+const DATASET_VERSION = 'hanziwriter-2.0.1';
+const GENERATOR_ID = 'hanzi-writer-data@2.0.1';
 const GRID = 1024;
 
 const SOURCE = {
-  name: "hanzi-writer-data",
-  url: "https://github.com/chanind/hanzi-writer-data",
-  license: "Arphic Public License (APL)",
+  name: 'hanzi-writer-data',
+  url: 'https://github.com/chanind/hanzi-writer-data',
+  license: 'Arphic Public License (APL)',
   notes:
-    "Stroke data extracted from Arphic Technology fonts by the Make Me A Hanzi project. " +
-    "Medians are directional centerlines authored in stroke order. " +
-    "See packages/stroke-data/sources/hanziwriter/SOURCES.md and NOTICE for full attribution.",
+    'Stroke data extracted from Arphic Technology fonts by the Make Me A Hanzi project. ' +
+    'Medians are directional centerlines authored in stroke order. ' +
+    'See packages/stroke-data/sources/hanziwriter/SOURCES.md and NOTICE for full attribution.',
 };
 
 /**
@@ -55,16 +55,16 @@ function deterministicCharacterId(namespace, key) {
       h ^= acc.charCodeAt(c);
       h = Math.imul(h, 0x01000193);
     }
-    parts.push((h >>> 0).toString(16).padStart(8, "0"));
+    parts.push((h >>> 0).toString(16).padStart(8, '0'));
   }
-  const hex = parts.join("");
+  const hex = parts.join('');
   return [
     hex.slice(0, 8),
     hex.slice(8, 12),
     `5${hex.slice(13, 16)}`,
     `8${hex.slice(17, 20)}`,
     hex.slice(20, 32),
-  ].join("-");
+  ].join('-');
 }
 
 function round4(n) {
@@ -84,7 +84,7 @@ function normalizeMedians(medians) {
     median.map(([x, y]) => ({
       x: round4(clamp01(x / GRID)),
       y: round4(clamp01(y / GRID)),
-    }))
+    })),
   );
 }
 
@@ -93,7 +93,7 @@ function normalizeMedians(medians) {
  */
 function canonicalize(value) {
   if (Array.isArray(value)) return value.map(canonicalize);
-  if (value !== null && typeof value === "object") {
+  if (value !== null && typeof value === 'object') {
     const result = {};
     for (const key of Object.keys(value).sort()) {
       const entry = value[key];
@@ -106,15 +106,13 @@ function canonicalize(value) {
 
 function computeChecksum(value) {
   const json = JSON.stringify(canonicalize(value));
-  const hex = createHash("sha256").update(json, "utf8").digest("hex");
+  const hex = createHash('sha256').update(json, 'utf8').digest('hex');
   return `sha256:${hex}`;
 }
 
 function unicodeSequenceOf(glyph) {
   const cp = glyph.codePointAt(0);
-  return cp !== undefined
-    ? `U+${cp.toString(16).toUpperCase().padStart(4, "0")}`
-    : glyph;
+  return cp !== undefined ? `U+${cp.toString(16).toUpperCase().padStart(4, '0')}` : glyph;
 }
 
 /**
@@ -126,7 +124,7 @@ function convertHanziWriter(hwData, glyph, scriptVariant, writingStandard) {
 
   if (medians.length !== strokes.length) {
     throw new Error(
-      `${glyph}: strokes (${strokes.length}) and medians (${medians.length}) count mismatch`
+      `${glyph}: strokes (${strokes.length}) and medians (${medians.length}) count mismatch`,
     );
   }
 
@@ -141,21 +139,18 @@ function convertHanziWriter(hwData, glyph, scriptVariant, writingStandard) {
       endAnchor: centerline[centerline.length - 1],
       outlinePath: strokes[i],
       directionVerified: true,
-      qualityStatus: "REVIEWED",
+      qualityStatus: 'REVIEWED',
     };
   });
 
   const unicodeSequence = unicodeSequenceOf(glyph);
-  const characterId = deterministicCharacterId(
-    `hanziwriter:${scriptVariant}`,
-    unicodeSequence
-  );
+  const characterId = deterministicCharacterId(`hanziwriter:${scriptVariant}`, unicodeSequence);
 
   const asset = {
     characterId,
     glyph,
     unicodeSequence,
-    languageCode: "zh",
+    languageCode: 'zh',
     scriptVariant,
     writingStandard,
     datasetVersion: DATASET_VERSION,
@@ -175,7 +170,7 @@ function main() {
   }
 
   // Load existing index to preserve character metadata ordering and identity.
-  const existingIndex = JSON.parse(readFileSync(SEED_INDEX_PATH, "utf8"));
+  const existingIndex = JSON.parse(readFileSync(SEED_INDEX_PATH, 'utf8'));
 
   // Map unicodeSequence -> existing entry for identity preservation.
   const existingByUnicode = new Map();
@@ -184,9 +179,7 @@ function main() {
   }
 
   // List available hanzi-writer files.
-  const hwFiles = readdirSync(HW_DIR).filter(
-    (f) => f.endsWith(".json") && f.startsWith("U+")
-  );
+  const hwFiles = readdirSync(HW_DIR).filter((f) => f.endsWith('.json') && f.startsWith('U+'));
   console.log(`hanzi-writer source files: ${hwFiles.length}`);
 
   const newCharacters = [];
@@ -208,7 +201,7 @@ function main() {
 
     let hwData;
     try {
-      hwData = JSON.parse(readFileSync(hwPath, "utf8"));
+      hwData = JSON.parse(readFileSync(hwPath, 'utf8'));
     } catch (err) {
       failed.push({ glyph: entry.glyph, unicode, error: err.message });
       newCharacters.push(entry);
@@ -219,7 +212,7 @@ function main() {
       failed.push({
         glyph: entry.glyph,
         unicode,
-        error: "missing strokes/medians arrays",
+        error: 'missing strokes/medians arrays',
       });
       newCharacters.push(entry);
       continue;
@@ -230,7 +223,7 @@ function main() {
         hwData,
         entry.glyph,
         entry.scriptVariant,
-        entry.writingStandard
+        entry.writingStandard,
       );
 
       // Use the existing characterId from the seed index so downstream
@@ -238,15 +231,13 @@ function main() {
       asset.characterId = entry.characterId;
 
       const targetDir =
-        entry.scriptVariant === "CHINESE_TRADITIONAL"
-          ? TRADITIONAL_DIR
-          : SIMPLIFIED_DIR;
+        entry.scriptVariant === 'CHINESE_TRADITIONAL' ? TRADITIONAL_DIR : SIMPLIFIED_DIR;
       mkdirSync(targetDir, { recursive: true });
       const outPath = join(targetDir, `${unicode}.json`);
-      writeFileSync(outPath, JSON.stringify(asset, null, 2) + "\n", "utf8");
+      writeFileSync(outPath, JSON.stringify(asset, null, 2) + '\n', 'utf8');
 
       const relPath =
-        entry.scriptVariant === "CHINESE_TRADITIONAL"
+        entry.scriptVariant === 'CHINESE_TRADITIONAL'
           ? `traditional/${unicode}.json`
           : `simplified/${unicode}.json`;
 
@@ -257,13 +248,13 @@ function main() {
         scriptVariant: entry.scriptVariant,
         writingStandard: entry.writingStandard,
         strokeCount: asset.strokeCount,
-        qualityStatus: "REVIEWED",
+        qualityStatus: 'REVIEWED',
         path: relPath,
       };
 
       newCharacters.push(newIndexEntry);
 
-      if (entry.scriptVariant === "CHINESE_TRADITIONAL") {
+      if (entry.scriptVariant === 'CHINESE_TRADITIONAL') {
         convertedTraditional.push(entry.glyph);
       } else {
         convertedSimplified.push(entry.glyph);
@@ -276,15 +267,15 @@ function main() {
 
   // Count by script variant.
   const simplifiedCount = newCharacters.filter(
-    (c) => c.scriptVariant === "CHINESE_SIMPLIFIED"
+    (c) => c.scriptVariant === 'CHINESE_SIMPLIFIED',
   ).length;
   const traditionalCount = newCharacters.filter(
-    (c) => c.scriptVariant === "CHINESE_TRADITIONAL"
+    (c) => c.scriptVariant === 'CHINESE_TRADITIONAL',
   ).length;
 
   const newIndex = {
     datasetVersion: DATASET_VERSION,
-    languageCode: "zh",
+    languageCode: 'zh',
     generator: GENERATOR_ID,
     counts: {
       simplified: simplifiedCount,
@@ -294,7 +285,7 @@ function main() {
     characters: newCharacters,
   };
 
-  writeFileSync(SEED_INDEX_PATH, JSON.stringify(newIndex, null, 2) + "\n", "utf8");
+  writeFileSync(SEED_INDEX_PATH, JSON.stringify(newIndex, null, 2) + '\n', 'utf8');
 
   console.log(`
 Ingest summary:
@@ -306,11 +297,11 @@ Ingest summary:
 `);
 
   if (missing.length > 0) {
-    console.log("Characters without hanzi-writer data (kept synthetic):");
+    console.log('Characters without hanzi-writer data (kept synthetic):');
     for (const m of missing) console.log(`  ${m.glyph} ${m.unicode}`);
   }
   if (failed.length > 0) {
-    console.log("Failed conversions:");
+    console.log('Failed conversions:');
     for (const f of failed) console.log(`  ${f.glyph} ${f.unicode}: ${f.error}`);
     process.exit(1);
   }

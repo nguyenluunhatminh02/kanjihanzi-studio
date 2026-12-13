@@ -10,30 +10,27 @@
  * - Action buttons: Watch Animation, Practice Writing
  */
 
-"use client";
+'use client';
 
-import Link from "next/link";
-import type { CharacterReading, CharacterVocabularyItem } from "@kanjihanzi/shared";
-import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/utils";
+import Link from 'next/link';
+import type { CharacterReading, CharacterVocabularyItem } from '@kanjihanzi/shared';
+import { Badge } from '@/components/ui/badge';
+import { buttonVariants } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
+import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 import {
   groupReadings,
   useCharacterDetail,
   useCharacterVocabulary,
-} from "@/features/characters/api/queries";
-import {
-  Furigana,
-  VocabularyTerm,
-} from "@/features/characters/components/Furigana";
-import { scriptVariantLabel } from "@/features/characters/components/CharacterCard";
+} from '@/features/characters/api/queries';
+import { Furigana, VocabularyTerm } from '@/features/characters/components/Furigana';
+import { scriptVariantLabel } from '@/features/characters/components/CharacterCard';
 
 const buttonSizes = {
-  default: "h-10 px-4 py-2 text-sm",
-  lg: "h-11 rounded-md px-8 text-base",
+  default: 'h-10 px-4 py-2 text-sm',
+  lg: 'h-11 rounded-md px-8 text-base',
 } as const;
 
 interface CharacterDetailProps {
@@ -41,16 +38,8 @@ interface CharacterDetailProps {
 }
 
 export function CharacterDetail({ characterId }: CharacterDetailProps) {
-  const {
-    data: character,
-    isLoading,
-    isError,
-    error,
-  } = useCharacterDetail(characterId);
-  const {
-    data: vocabulary,
-    isLoading: vocabLoading,
-  } = useCharacterVocabulary(characterId);
+  const { data: character, isLoading, isError, error } = useCharacterDetail(characterId);
+  const { data: vocabulary, isLoading: vocabLoading } = useCharacterVocabulary(characterId);
 
   if (isLoading) {
     return <CharacterDetailSkeleton />;
@@ -66,12 +55,9 @@ export function CharacterDetail({ characterId }: CharacterDetailProps) {
         <p className="mt-1 text-sm text-muted-foreground">
           {error instanceof Error
             ? error.message
-            : "The character may not exist or the API is unavailable."}
+            : 'The character may not exist or the API is unavailable.'}
         </p>
-        <Link
-          href="/characters"
-          className={cn(buttonVariants.outline, "mt-4")}
-        >
+        <Link href="/characters" className={cn(buttonVariants.outline, 'mt-4')}>
           Back to dictionary
         </Link>
       </div>
@@ -80,9 +66,7 @@ export function CharacterDetail({ characterId }: CharacterDetailProps) {
 
   const readingGroups = groupReadings(character.readings);
   const primaryMeaning =
-    character.meaningSummary ??
-    character.meanings[0]?.meaning ??
-    character.glyph;
+    character.meaningSummary ?? character.meanings[0]?.meaning ?? character.glyph;
 
   return (
     <div className="space-y-8">
@@ -94,15 +78,13 @@ export function CharacterDetail({ characterId }: CharacterDetailProps) {
         >
           {character.glyph}
         </div>
-        <h2 className="mt-6 text-2xl font-semibold md:text-3xl">
-          {primaryMeaning}
-        </h2>
+        <h2 className="mt-6 text-2xl font-semibold md:text-3xl">{primaryMeaning}</h2>
         {character.meanings.length > 1 && (
           <p className="mt-1 text-muted-foreground">
             {character.meanings
               .slice(1)
               .map((m) => m.meaning)
-              .join(", ")}
+              .join(', ')}
           </p>
         )}
       </section>
@@ -110,17 +92,11 @@ export function CharacterDetail({ characterId }: CharacterDetailProps) {
       {/* Metadata badges */}
       <section className="flex flex-wrap items-center justify-center gap-2">
         <Badge variant="secondary">
-          {character.strokeCount} stroke{character.strokeCount === 1 ? "" : "s"}
+          {character.strokeCount} stroke{character.strokeCount === 1 ? '' : 's'}
         </Badge>
-        {character.radical && (
-          <Badge variant="outline">Radical: {character.radical}</Badge>
-        )}
-        <Badge variant="outline">
-          {scriptVariantLabel(character.scriptVariant)}
-        </Badge>
-        {character.writingStandard && (
-          <Badge variant="outline">{character.writingStandard}</Badge>
-        )}
+        {character.radical && <Badge variant="outline">Radical: {character.radical}</Badge>}
+        <Badge variant="outline">{scriptVariantLabel(character.scriptVariant)}</Badge>
+        {character.writingStandard && <Badge variant="outline">{character.writingStandard}</Badge>}
       </section>
 
       {/* Readings */}
@@ -152,9 +128,7 @@ export function CharacterDetail({ characterId }: CharacterDetailProps) {
           ) : vocabulary && vocabulary.length > 0 ? (
             <VocabularyList items={vocabulary} />
           ) : (
-            <p className="text-sm text-muted-foreground">
-              No vocabulary examples available yet.
-            </p>
+            <p className="text-sm text-muted-foreground">No vocabulary examples available yet.</p>
           )}
         </CardContent>
       </Card>
@@ -187,13 +161,11 @@ export function CharacterDetail({ characterId }: CharacterDetailProps) {
 function ReadingGroupRow({
   group,
 }: {
-  group: { type: CharacterReading["type"]; label: string; values: string[] };
+  group: { type: CharacterReading['type']; label: string; values: string[] };
 }) {
   return (
     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-      <span className="text-sm font-medium text-muted-foreground">
-        {group.label}:
-      </span>
+      <span className="text-sm font-medium text-muted-foreground">{group.label}:</span>
       <span className="text-base">
         {group.values.map((value, idx) => (
           <span key={`${group.type}-${idx}`}>
@@ -216,15 +188,11 @@ function VocabularyList({ items }: { items: CharacterVocabularyItem[] }) {
         >
           <div className="flex flex-col gap-0.5">
             <VocabularyTerm item={item} className="text-lg" />
-            {item.reading && item.language !== "ja" && (
-              <span className="text-xs text-muted-foreground">
-                {item.reading}
-              </span>
+            {item.reading && item.language !== 'ja' && (
+              <span className="text-xs text-muted-foreground">{item.reading}</span>
             )}
           </div>
-          <span className="text-right text-sm text-muted-foreground">
-            {item.meaning}
-          </span>
+          <span className="text-right text-sm text-muted-foreground">{item.meaning}</span>
         </li>
       ))}
     </ul>

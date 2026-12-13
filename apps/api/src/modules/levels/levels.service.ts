@@ -1,13 +1,5 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
-import type {
-  LessonDetail,
-  LessonSummary,
-  PageMeta,
-} from '@kanjihanzi/shared';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import type { LessonDetail, LessonSummary, PageMeta } from '@kanjihanzi/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 
 const DEFAULT_LIMIT = 20;
@@ -47,13 +39,8 @@ export class LevelsService {
       });
     }
 
-    const limit = Math.min(
-      Math.max(query.limit ?? DEFAULT_LIMIT, 1),
-      MAX_LIMIT,
-    );
-    const cursor = query.cursor
-      ? this.decodeCursor(query.cursor)
-      : undefined;
+    const limit = Math.min(Math.max(query.limit ?? DEFAULT_LIMIT, 1), MAX_LIMIT);
+    const cursor = query.cursor ? this.decodeCursor(query.cursor) : undefined;
 
     const rows = await this.prisma.lesson.findMany({
       where: {
@@ -84,9 +71,7 @@ export class LevelsService {
     const lessons = hasMore ? rows.slice(0, limit) : rows;
     const last = lessons[lessons.length - 1];
     const nextCursor =
-      hasMore && last
-        ? this.encodeCursor({ sortOrder: last.sortOrder, id: last.id })
-        : null;
+      hasMore && last ? this.encodeCursor({ sortOrder: last.sortOrder, id: last.id }) : null;
 
     return {
       data: lessons.map((lesson) => ({
@@ -145,17 +130,15 @@ export class LevelsService {
 
   /** Encode an opaque lesson cursor (base64url JSON). */
   private encodeCursor(cursor: LessonCursor): string {
-    return Buffer.from(
-      JSON.stringify({ sortOrder: cursor.sortOrder, id: cursor.id }),
-    ).toString('base64url');
+    return Buffer.from(JSON.stringify({ sortOrder: cursor.sortOrder, id: cursor.id })).toString(
+      'base64url',
+    );
   }
 
   /** Decode an opaque lesson cursor; rejects malformed values. */
   private decodeCursor(encoded: string): LessonCursor {
     try {
-      const parsed: unknown = JSON.parse(
-        Buffer.from(encoded, 'base64url').toString('utf-8'),
-      );
+      const parsed: unknown = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf-8'));
       if (
         typeof parsed !== 'object' ||
         parsed === null ||

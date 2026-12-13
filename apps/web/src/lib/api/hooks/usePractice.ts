@@ -29,7 +29,7 @@ export function useAttempts(filters: ListAttemptsQuery = {}) {
       if (filters.cursor) params.set('cursor', filters.cursor);
 
       const response = await apiClient.get<PaginatedApiSuccess<PracticeAttemptRecord>>(
-        `/practice/attempts?${params.toString()}`
+        `/practice/attempts?${params.toString()}`,
       );
       return response;
     },
@@ -40,8 +40,7 @@ export function useAttempts(filters: ListAttemptsQuery = {}) {
 export function useAttemptDetail(attemptId: string) {
   return useQuery({
     queryKey: queryKeys.practice.attemptDetail(attemptId),
-    queryFn: () =>
-      apiClient.get<ApiSuccess<AttemptDetail>>(`/practice/attempts/${attemptId}`),
+    queryFn: () => apiClient.get<ApiSuccess<AttemptDetail>>(`/practice/attempts/${attemptId}`),
     select: (data) => data.data,
     enabled: !!attemptId,
   });
@@ -52,7 +51,7 @@ export function useCharacterAttemptHistory(characterId: string) {
     queryKey: queryKeys.practice.characterHistory(characterId),
     queryFn: () =>
       apiClient.get<ApiSuccess<CharacterAttemptHistory>>(
-        `/practice/characters/${characterId}/history`
+        `/practice/characters/${characterId}/history`,
       ),
     select: (data) => data.data,
     enabled: !!characterId,
@@ -67,15 +66,11 @@ export function useSubmitAttempt() {
       const idempotencyKey = generateIdempotencyKey();
       const payload = { ...data, idempotencyKey };
 
-      return apiClient.post<ApiSuccess<CreateAttemptResponse>>(
-        '/practice/attempts',
-        payload,
-        {
-          headers: {
-            'Idempotency-Key': idempotencyKey,
-          },
-        }
-      );
+      return apiClient.post<ApiSuccess<CreateAttemptResponse>>('/practice/attempts', payload, {
+        headers: {
+          'Idempotency-Key': idempotencyKey,
+        },
+      });
     },
     onSuccess: (response, variables) => {
       // Invalidate related queries

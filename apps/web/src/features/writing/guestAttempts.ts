@@ -7,12 +7,12 @@
  * reload and can be merged on sign-in (PRD 23.2-23.3).
  */
 
-import type { PracticeResult } from "@kanjihanzi/shared";
+import type { PracticeResult } from '@kanjihanzi/shared';
 import {
   generateRecordId,
   getGuestProgressByCharacter,
   saveGuestProgress,
-} from "@/features/progress/guest/indexeddb";
+} from '@/features/progress/guest/indexeddb';
 
 /** Schema version for guest practice records written by this module. */
 export const GUEST_ATTEMPT_SCHEMA_VERSION = 1;
@@ -34,7 +34,7 @@ export interface SaveGuestAttemptResult {
 }
 
 function isPassed(result: PracticeResult): boolean {
-  return result === "PASSED";
+  return result === 'PASSED';
 }
 
 /**

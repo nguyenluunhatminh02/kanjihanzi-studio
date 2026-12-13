@@ -5,13 +5,7 @@
 import type { INestApplication } from '@nestjs/common';
 import { createTestApp } from './support/app';
 import { assertDatabaseReachable, closeDb } from './support/db';
-import {
-  API,
-  agentFor,
-  loginUser,
-  registerUser,
-  uniqueEmail,
-} from './support/fixtures';
+import { API, agentFor, loginUser, registerUser, uniqueEmail } from './support/fixtures';
 
 describe('auth (register / login)', () => {
   let app: INestApplication;
@@ -60,11 +54,13 @@ describe('auth (register / login)', () => {
   });
 
   it('rejects passwords that violate the password policy', async () => {
-    const res = await agentFor(app).post(`${API}/auth/register`).send({
-      email: uniqueEmail('weak'),
-      password: 'short',
-      displayName: 'Weak Password',
-    });
+    const res = await agentFor(app)
+      .post(`${API}/auth/register`)
+      .send({
+        email: uniqueEmail('weak'),
+        password: 'short',
+        displayName: 'Weak Password',
+      });
 
     expect(res.status).toBe(400);
     expect(res.body.statusCode).toBe(400);

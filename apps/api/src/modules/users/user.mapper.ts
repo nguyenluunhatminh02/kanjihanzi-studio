@@ -1,10 +1,5 @@
 import type { User } from '@prisma/client';
-import type {
-  LanguageCode,
-  ScriptVariant,
-  UserProfile,
-  UserSettings,
-} from '@kanjihanzi/shared';
+import type { LanguageCode, ScriptVariant, UserProfile, UserSettings } from '@kanjihanzi/shared';
 
 /** Narrow the free-form preferred_language column to the shared contract. */
 function toLanguageCode(value: string | null | undefined): LanguageCode | undefined {

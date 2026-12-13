@@ -6,11 +6,7 @@
  * framework-agnostic state surface that the React hook binds to.
  */
 
-import type {
-  CharacterStrokeData,
-  NormalizedPoint,
-  ReferenceStroke,
-} from "@kanjihanzi/shared";
+import type { CharacterStrokeData, NormalizedPoint, ReferenceStroke } from '@kanjihanzi/shared';
 
 /** Playback speed multiplier. FR-019. */
 export type AnimationSpeed = 0.5 | 1 | 2;
@@ -20,21 +16,16 @@ export const ANIMATION_SPEEDS: readonly AnimationSpeed[] = [0.5, 1, 2];
 
 /** Playback lifecycle. FR-018. */
 export type AnimationStatus =
-  | "idle"
-  | "playing"
-  | "paused"
-  | "completed"
-  | "reduced-motion"
-  | "unavailable";
+  'idle' | 'playing' | 'paused' | 'completed' | 'reduced-motion' | 'unavailable';
 
 /**
  * Whether stroke direction metadata may be treated as authoritative (FR-021).
  * Unverified approximations must never be presented as confirmed direction.
  */
-export type DirectionTrust = "verified" | "approximate" | "none";
+export type DirectionTrust = 'verified' | 'approximate' | 'none';
 
 /** Availability of stroke assets (FR-020). */
-export type StrokeDataAvailability = "ready" | "missing" | "partial";
+export type StrokeDataAvailability = 'ready' | 'missing' | 'partial';
 
 /** Immutable snapshot of the animation state. */
 export interface StrokeAnimationState {
@@ -136,11 +127,7 @@ export interface PrepareAnimationResult {
 }
 
 /** Extracts stroke geometry from a CharacterStrokeData asset. */
-export type StrokeDataSource =
-  | CharacterStrokeData
-  | ReferenceStroke[]
-  | null
-  | undefined;
+export type StrokeDataSource = CharacterStrokeData | ReferenceStroke[] | null | undefined;
 
 /** Listener invoked whenever the controller state changes. */
 export type StrokeAnimationListener = (state: StrokeAnimationState) => void;

@@ -1,12 +1,4 @@
-import {
-  Controller,
-  Get,
-  Header,
-  Param,
-  NotFoundException,
-  Req,
-  Res,
-} from '@nestjs/common';
+import { Controller, Get, Header, Param, NotFoundException, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import type { StrokeDataResponse } from '@kanjihanzi/shared';

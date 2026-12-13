@@ -67,8 +67,8 @@ export default function AdminStrokeDataPage() {
         <div>
           <h2 className="text-2xl font-bold tracking-tight">Stroke Data</h2>
           <p className="text-muted-foreground">
-            Import datasets, inspect source and license, validate against PRD 21.4,
-            then publish immutable versions.
+            Import datasets, inspect source and license, validate against PRD 21.4, then publish
+            immutable versions.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -94,9 +94,7 @@ export default function AdminStrokeDataPage() {
         <Card>
           <CardHeader>
             <CardTitle className="text-base">2. Validate</CardTitle>
-            <CardDescription>
-              Client and server quality checks per PRD 21.4.
-            </CardDescription>
+            <CardDescription>Client and server quality checks per PRD 21.4.</CardDescription>
           </CardHeader>
           <CardContent>
             <p className="text-sm text-muted-foreground">
@@ -152,9 +150,8 @@ export default function AdminStrokeDataPage() {
             <CardHeader>
               <CardTitle className="text-base">Stroke datasets</CardTitle>
               <CardDescription>
-                Assets tracked by the admin pipeline (import → validate → publish).
-                Open a row for preview, validation report, publish / reject and
-                version history.
+                Assets tracked by the admin pipeline (import → validate → publish). Open a row for
+                preview, validation report, publish / reject and version history.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -170,8 +167,8 @@ export default function AdminStrokeDataPage() {
                 <div className="space-y-2">
                   <p className="text-sm text-destructive">
                     Failed to load stroke datasets:{' '}
-                    {error instanceof Error ? error.message : 'unknown error'}. The
-                    GET /admin/stroke-data endpoint may not be implemented yet.
+                    {error instanceof Error ? error.message : 'unknown error'}. The GET
+                    /admin/stroke-data endpoint may not be implemented yet.
                   </p>
                   <Button variant="outline" size="sm" onClick={() => refetch()}>
                     Retry
@@ -195,9 +192,7 @@ export default function AdminStrokeDataPage() {
                       >
                         <div className="min-w-0">
                           <p className="truncate font-medium">
-                            <span className="mr-2 text-lg leading-none">
-                              {item.glyph}
-                            </span>
+                            <span className="mr-2 text-lg leading-none">{item.glyph}</span>
                             {item.writingStandard}
                           </p>
                           <p className="truncate text-xs text-muted-foreground">

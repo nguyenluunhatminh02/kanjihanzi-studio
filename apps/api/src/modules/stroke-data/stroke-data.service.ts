@@ -132,9 +132,7 @@ export class StrokeDataService {
 
     // Can only publish REVIEWED or VERIFIED assets
     if (strokeSet.qualityStatus !== 'REVIEWED' && strokeSet.qualityStatus !== 'VERIFIED') {
-      throw new BadRequestException(
-        'Stroke set must be REVIEWED or VERIFIED before publishing',
-      );
+      throw new BadRequestException('Stroke set must be REVIEWED or VERIFIED before publishing');
     }
 
     // Set to VERIFIED (published)
@@ -165,10 +163,7 @@ export class StrokeDataService {
     scriptVariant: string,
     requestOrigin?: string,
   ): Promise<StrokeDataResponse | null> {
-    const strokeSet = await this.repository.findPublishedStrokeSet(
-      characterId,
-      scriptVariant,
-    );
+    const strokeSet = await this.repository.findPublishedStrokeSet(characterId, scriptVariant);
 
     if (!strokeSet) {
       return null;
@@ -239,9 +234,7 @@ export class StrokeDataService {
       return `${origin}/api/v1${path}`;
     }
 
-    const legacyBase = (process.env.API_PUBLIC_URL || '')
-      .trim()
-      .replace(/\/+$/, '');
+    const legacyBase = (process.env.API_PUBLIC_URL || '').trim().replace(/\/+$/, '');
     if (legacyBase) {
       return `${legacyBase}${path}`;
     }

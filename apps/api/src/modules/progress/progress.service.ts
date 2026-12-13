@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import type {
   CharacterProgress,
   LanguageProgressStats,
@@ -14,10 +10,7 @@ import type {
   SyncProgressResponse,
   TrackProgress,
 } from '@kanjihanzi/shared';
-import {
-  SYNC_BATCH_MAX_RECORDS,
-  syncProgressRequestSchema,
-} from '@kanjihanzi/shared';
+import { SYNC_BATCH_MAX_RECORDS, syncProgressRequestSchema } from '@kanjihanzi/shared';
 import type { CharacterProgressStatus } from '@kanjihanzi/shared';
 import { ProgressRepository } from './progress.repository';
 
@@ -73,10 +66,7 @@ export class ProgressService {
   // GET /progress/tracks/:id (PRD 20.7)
   // ---------------------------------------------------------------------------
 
-  async getTrackProgress(
-    userId: string,
-    trackId: string,
-  ): Promise<{ data: TrackProgress }> {
+  async getTrackProgress(userId: string, trackId: string): Promise<{ data: TrackProgress }> {
     const track = await this.repository.findTrack(trackId);
     if (!track) {
       throw new NotFoundException({
@@ -86,21 +76,12 @@ export class ProgressService {
     }
 
     const characterIds = await this.repository.getTrackCharacterIds(trackId);
-    const [completedLessons, totalLessons, learning, mastered] =
-      await Promise.all([
-        this.repository.countTrackCompletedLessons(userId, trackId),
-        this.repository.countTrackLessons(trackId),
-        this.repository.countTrackCharactersByStatus(
-          userId,
-          characterIds,
-          ['LEARNING', 'REVIEW'],
-        ),
-        this.repository.countTrackCharactersByStatus(
-          userId,
-          characterIds,
-          'MASTERED',
-        ),
-      ]);
+    const [completedLessons, totalLessons, learning, mastered] = await Promise.all([
+      this.repository.countTrackCompletedLessons(userId, trackId),
+      this.repository.countTrackLessons(trackId),
+      this.repository.countTrackCharactersByStatus(userId, characterIds, ['LEARNING', 'REVIEW']),
+      this.repository.countTrackCharactersByStatus(userId, characterIds, 'MASTERED'),
+    ]);
 
     return {
       data: {
@@ -121,10 +102,7 @@ export class ProgressService {
     userId: string,
     query: ListCharacterProgressQuery,
   ): Promise<{ data: CharacterProgress[]; page: PageMeta }> {
-    const limit = Math.min(
-      Math.max(query.limit ?? DEFAULT_LIMIT, 1),
-      MAX_LIMIT,
-    );
+    const limit = Math.min(Math.max(query.limit ?? DEFAULT_LIMIT, 1), MAX_LIMIT);
     const cursor = query.cursor ? this.decodeCursor(query.cursor) : undefined;
 
     const { items, nextCursor } = await this.repository.listCharacterProgress({
@@ -143,9 +121,7 @@ export class ProgressService {
       practiceCount: row.practiceCount,
       successfulCount: row.successfulCount,
       masteryScore: Number(row.masteryScore),
-      ...(row.lastPracticedAt
-        ? { lastPracticedAt: row.lastPracticedAt.toISOString() }
-        : {}),
+      ...(row.lastPracticedAt ? { lastPracticedAt: row.lastPracticedAt.toISOString() } : {}),
       updatedAt: row.updatedAt.toISOString(),
     }));
 
@@ -171,9 +147,7 @@ export class ProgressService {
         lessonId: row.id,
         title: row.title,
         completed: Boolean(completion),
-        ...(completion
-          ? { completedAt: completion.completedAt.toISOString() }
-          : {}),
+        ...(completion ? { completedAt: completion.completedAt.toISOString() } : {}),
       };
     });
 
@@ -184,17 +158,10 @@ export class ProgressService {
   // POST /progress/sync (PRD 23.2–23.3)
   // ---------------------------------------------------------------------------
 
-  async sync(
-    userId: string,
-    body: unknown,
-  ): Promise<{ data: SyncProgressResponse }> {
+  async sync(userId: string, body: unknown): Promise<{ data: SyncProgressResponse }> {
     // Empty batch has a dedicated error code (integration-test contract).
     const preliminary = body as { records?: unknown } | null | undefined;
-    if (
-      !preliminary ||
-      !Array.isArray(preliminary.records) ||
-      preliminary.records.length === 0
-    ) {
+    if (!preliminary || !Array.isArray(preliminary.records) || preliminary.records.length === 0) {
       throw new BadRequestException({
         code: 'SYNC_BATCH_EMPTY',
         message: 'Batch must contain at least one record',
@@ -224,12 +191,8 @@ export class ProgressService {
     const request: SyncProgressRequest = parsed.data;
 
     // All referenced characters must exist (integration-test contract: 400).
-    const characterIds = [
-      ...new Set(request.records.map((r) => r.characterId)),
-    ];
-    const knownCharacters = await this.repository.findExistingCharacterIds(
-      characterIds,
-    );
+    const characterIds = [...new Set(request.records.map((r) => r.characterId))];
+    const knownCharacters = await this.repository.findExistingCharacterIds(characterIds);
     const unknown = characterIds.filter((id) => !knownCharacters.has(id));
     if (unknown.length > 0) {
       throw new BadRequestException({
@@ -240,14 +203,9 @@ export class ProgressService {
 
     // Dedup gate: skip recordIds already synchronised for this user.
     const recordIds = request.records.map((r) => r.recordId);
-    const alreadySynced = await this.repository.findSyncedRecordIds(
-      userId,
-      recordIds,
-    );
+    const alreadySynced = await this.repository.findSyncedRecordIds(userId, recordIds);
 
-    const freshRecords = request.records.filter(
-      (r) => !alreadySynced.has(r.recordId),
-    );
+    const freshRecords = request.records.filter((r) => !alreadySynced.has(r.recordId));
     let skippedRecords = request.records.length - freshRecords.length;
 
     // Lessons referenced with lessonCompleted must be published to count.
@@ -258,9 +216,7 @@ export class ProgressService {
           .map((r) => r.lessonId as string),
       ),
     ];
-    const publishedLessons = await this.repository.getPublishedLessons(
-      requestedLessonIds,
-    );
+    const publishedLessons = await this.repository.getPublishedLessons(requestedLessonIds);
     const publishedLessonIds = new Set(publishedLessons.map((l) => l.id));
 
     let importedRecords = 0;
@@ -291,10 +247,7 @@ export class ProgressService {
     }
 
     // Canonical post-merge state (PRD 23.2 step 7).
-    const progressRows = await this.repository.getProgressForCharacters(
-      userId,
-      mergedCharacterIds,
-    );
+    const progressRows = await this.repository.getProgressForCharacters(userId, mergedCharacterIds);
     const characters: CharacterProgress[] = progressRows.map((row) => ({
       characterId: row.characterId,
       glyph: row.character.glyph,
@@ -303,19 +256,12 @@ export class ProgressService {
       practiceCount: row.practiceCount,
       successfulCount: row.successfulCount,
       masteryScore: Number(row.masteryScore),
-      ...(row.lastPracticedAt
-        ? { lastPracticedAt: row.lastPracticedAt.toISOString() }
-        : {}),
+      ...(row.lastPracticedAt ? { lastPracticedAt: row.lastPracticedAt.toISOString() } : {}),
       updatedAt: row.updatedAt.toISOString(),
     }));
 
-    const completions = await this.repository.getLessonCompletions(
-      userId,
-      mergedLessonIds,
-    );
-    const completionByLesson = new Map(
-      completions.map((c) => [c.lessonId, c]),
-    );
+    const completions = await this.repository.getLessonCompletions(userId, mergedLessonIds);
+    const completionByLesson = new Map(completions.map((c) => [c.lessonId, c]));
     const lessons: LessonCompletion[] = mergedLessonIds.map((lessonId) => {
       const completion = completionByLesson.get(lessonId);
       const title = publishedLessons.find((l) => l.id === lessonId)?.title;
@@ -323,9 +269,7 @@ export class ProgressService {
         lessonId,
         ...(title ? { title } : {}),
         completed: Boolean(completion),
-        ...(completion
-          ? { completedAt: completion.completedAt.toISOString() }
-          : {}),
+        ...(completion ? { completedAt: completion.completedAt.toISOString() } : {}),
       };
     });
 

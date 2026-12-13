@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /**
  * Merge confirmation dialog shown after user login (PRD section 23.2 step 3).
@@ -6,7 +6,7 @@
  * before syncing.
  */
 
-import * as React from "react";
+import * as React from 'react';
 import {
   Dialog,
   DialogContent,
@@ -14,9 +14,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import type { PendingSyncSummary } from "./types";
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import type { PendingSyncSummary } from './types';
 
 export interface MergeConfirmationDialogProps {
   /** Whether the dialog is open. */
@@ -65,10 +65,9 @@ export function MergeConfirmationDialog({
         <DialogHeader>
           <DialogTitle>Merge Guest Progress</DialogTitle>
           <DialogDescription>
-            We found {summary.totalRecords} progress{" "}
-            {summary.totalRecords === 1 ? "record" : "records"} saved on this
-            device while you were practicing as a guest. Would you like to merge
-            them into your account?
+            We found {summary.totalRecords} progress{' '}
+            {summary.totalRecords === 1 ? 'record' : 'records'} saved on this device while you were
+            practicing as a guest. Would you like to merge them into your account?
           </DialogDescription>
         </DialogHeader>
 
@@ -77,20 +76,16 @@ export function MergeConfirmationDialog({
             <h3 className="mb-2 text-sm font-medium">Summary</h3>
             <ul className="space-y-1 text-sm text-muted-foreground">
               <li>
-                Total records:{" "}
-                <span className="font-medium text-foreground">
-                  {summary.totalRecords}
-                </span>
+                Total records:{' '}
+                <span className="font-medium text-foreground">{summary.totalRecords}</span>
               </li>
               <li>
-                Unique characters:{" "}
-                <span className="font-medium text-foreground">
-                  {summary.uniqueCharacters}
-                </span>
+                Unique characters:{' '}
+                <span className="font-medium text-foreground">{summary.uniqueCharacters}</span>
               </li>
               {summary.oldestRecord && (
                 <li>
-                  Oldest:{" "}
+                  Oldest:{' '}
                   <span className="font-medium text-foreground">
                     {new Date(summary.oldestRecord).toLocaleDateString()}
                   </span>
@@ -98,7 +93,7 @@ export function MergeConfirmationDialog({
               )}
               {summary.newestRecord && (
                 <li>
-                  Newest:{" "}
+                  Newest:{' '}
                   <span className="font-medium text-foreground">
                     {new Date(summary.newestRecord).toLocaleDateString()}
                   </span>
@@ -108,9 +103,9 @@ export function MergeConfirmationDialog({
           </div>
 
           <p className="text-sm text-muted-foreground">
-            Your guest progress will be merged with any existing progress on
-            your account. Practice counts will be combined, best scores will be
-            kept as the highest value, and lesson completions will be preserved.
+            Your guest progress will be merged with any existing progress on your account. Practice
+            counts will be combined, best scores will be kept as the highest value, and lesson
+            completions will be preserved.
           </p>
         </div>
 
@@ -119,7 +114,7 @@ export function MergeConfirmationDialog({
             Not Now
           </Button>
           <Button onClick={handleConfirm} disabled={isSyncing}>
-            {isSyncing ? "Syncing..." : "Merge Progress"}
+            {isSyncing ? 'Syncing...' : 'Merge Progress'}
           </Button>
         </DialogFooter>
       </DialogContent>

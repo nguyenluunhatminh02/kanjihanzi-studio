@@ -1,11 +1,5 @@
 import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
-import {
-  ApiOperation,
-  ApiParam,
-  ApiQuery,
-  ApiResponse,
-  ApiTags,
-} from '@nestjs/swagger';
+import { ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { LevelSummary, TrackDetail, TrackSummary } from '@kanjihanzi/shared';
 import { LearningTracksService } from './learning-tracks.service';
 import { ListTracksQueryDto } from './dto/list-tracks.query';
@@ -50,9 +44,7 @@ export class LearningTracksController {
   @ApiParam({ name: 'id', description: 'Track UUID', format: 'uuid' })
   @ApiResponse({ status: 200, description: 'Track retrieved' })
   @ApiResponse({ status: 404, description: 'Track not found' })
-  async findById(
-    @Param('id', ParseUUIDPipe) id: string,
-  ): Promise<{ data: TrackDetail }> {
+  async findById(@Param('id', ParseUUIDPipe) id: string): Promise<{ data: TrackDetail }> {
     return { data: await this.tracksService.findById(id) };
   }
 
@@ -65,9 +57,7 @@ export class LearningTracksController {
   @ApiParam({ name: 'id', description: 'Track UUID', format: 'uuid' })
   @ApiResponse({ status: 200, description: 'Levels retrieved' })
   @ApiResponse({ status: 404, description: 'Track not found' })
-  async findLevels(
-    @Param('id', ParseUUIDPipe) id: string,
-  ): Promise<{ data: LevelSummary[] }> {
+  async findLevels(@Param('id', ParseUUIDPipe) id: string): Promise<{ data: LevelSummary[] }> {
     return { data: await this.tracksService.findLevels(id) };
   }
 }

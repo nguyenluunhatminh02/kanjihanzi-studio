@@ -24,7 +24,7 @@ export function useCharacters(filters: ListCharactersQuery = {}) {
       if (pageParam) params.set('cursor', pageParam);
 
       const response = await apiClient.get<PaginatedApiSuccess<CharacterSummary>>(
-        `/characters?${params.toString()}`
+        `/characters?${params.toString()}`,
       );
       return response;
     },
@@ -36,8 +36,7 @@ export function useCharacters(filters: ListCharactersQuery = {}) {
 export function useCharacter(characterId: string) {
   return useQuery({
     queryKey: queryKeys.characters.detail(characterId),
-    queryFn: () =>
-      apiClient.get<ApiSuccess<CharacterDetail>>(`/characters/${characterId}`),
+    queryFn: () => apiClient.get<ApiSuccess<CharacterDetail>>(`/characters/${characterId}`),
     select: (data) => data.data,
     enabled: !!characterId,
   });
@@ -49,7 +48,7 @@ export function useStrokeData(characterId: string) {
     queryFn: async () => {
       // First get the stroke data metadata
       const metadata = await apiClient.get<ApiSuccess<StrokeDataResponse>>(
-        `/stroke-data/characters/${characterId}`
+        `/stroke-data/characters/${characterId}`,
       );
 
       // Then fetch the actual stroke data from the asset URL

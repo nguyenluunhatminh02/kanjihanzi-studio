@@ -39,8 +39,8 @@ export function MarketingFooter() {
               </span>
             </div>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-[#1a1a1a]/60">
-              Deliberate character-writing practice for Japanese Kanji and
-              Chinese Hanzi — guest-first, stroke-accurate, script-aware.
+              Deliberate character-writing practice for Japanese Kanji and Chinese Hanzi —
+              guest-first, stroke-accurate, script-aware.
             </p>
           </div>
 
@@ -100,9 +100,7 @@ export function MarketingFooter() {
         </div>
 
         <div className="mt-12 flex flex-col gap-3 border-t border-[#1a1a1a]/10 pt-6 text-sm text-[#1a1a1a]/50 sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            © {new Date().getFullYear()} KanjiHanzi Studio. All rights reserved.
-          </p>
+          <p>© {new Date().getFullYear()} KanjiHanzi Studio. All rights reserved.</p>
           <p className="text-[#1a1a1a]/40">
             Stroke geometry evaluation — not an aesthetic handwriting judgment.
           </p>

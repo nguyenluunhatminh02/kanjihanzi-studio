@@ -1,16 +1,16 @@
-"use client";
+'use client';
 
 /**
  * Continue Learning card (PRD section 10.2).
  * Shows the recommended next lesson with a CTA button.
  */
 
-import Link from "next/link";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { ArrowRight } from "lucide-react";
-import type { DashboardLessonRef } from "../types";
-import { languageLabel } from "../stats";
+import Link from 'next/link';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { ArrowRight } from 'lucide-react';
+import type { DashboardLessonRef } from '../types';
+import { languageLabel } from '../stats';
 
 interface ContinueLearningCardProps {
   nextLesson: DashboardLessonRef | null;
@@ -45,7 +45,7 @@ export function ContinueLearningCard({ nextLesson }: ContinueLearningCardProps) 
             <Badge variant="outline">{nextLesson.levelName}</Badge>
           </div>
           <p className="text-sm text-muted-foreground">
-            Lesson {String(nextLesson.sortOrder).padStart(2, "0")}
+            Lesson {String(nextLesson.sortOrder).padStart(2, '0')}
           </p>
           <h3 className="text-xl font-semibold">{nextLesson.title}</h3>
         </div>

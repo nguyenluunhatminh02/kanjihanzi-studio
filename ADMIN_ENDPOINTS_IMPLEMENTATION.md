@@ -52,6 +52,7 @@ Added the following methods:
 - `updateUser(adminUserId, userId, dto)` - Update user role/status with audit logging
 
 All list methods implement:
+
 - Keyset cursor pagination for stable ordering
 - Configurable page size (default 20, max 100)
 - Flexible filtering with AND logic
@@ -64,17 +65,21 @@ All list methods implement:
 Added the following endpoints (all protected by `AdminGuard`):
 
 #### Characters
+
 - `GET /admin/characters` - List characters with filters
 - `GET /admin/characters/:id` - Get character detail
 
 #### Lessons
+
 - `GET /admin/lessons` - List lessons with filters
 - `GET /admin/lessons/:id` - Get lesson detail
 
 #### Stroke Data
+
 - `GET /admin/stroke-data` - List stroke datasets with pipeline status filter
 
 #### Users
+
 - `GET /admin/users` - List user accounts with filters
 - `PATCH /admin/users/:id` - Update user role/status (with audit logging)
 
@@ -109,17 +114,18 @@ All list endpoints use keyset cursor pagination with base64url-encoded JSON curs
 
 The stroke-data pipeline status mapping:
 
-| Pipeline Status | Quality Status |
-|----------------|----------------|
-| DRAFT/IMPORTED/VALIDATING | UNVERIFIED |
-| REVIEWED | REVIEWED |
-| PUBLISHED | VERIFIED |
-| REJECTED | REJECTED |
-| SUPERSEDED | REVIEWED |
+| Pipeline Status           | Quality Status |
+| ------------------------- | -------------- |
+| DRAFT/IMPORTED/VALIDATING | UNVERIFIED     |
+| REVIEWED                  | REVIEWED       |
+| PUBLISHED                 | VERIFIED       |
+| REJECTED                  | REJECTED       |
+| SUPERSEDED                | REVIEWED       |
 
 ### Audit Logging
 
 The `PATCH /admin/users/:id` endpoint records audit logs with:
+
 - Action: `USER_UPDATE`
 - Entity ID: User UUID
 - Payload: Changed fields
@@ -129,6 +135,7 @@ All mutations are wrapped in database transactions to ensure atomicity.
 ## Testing
 
 The implementation:
+
 - ✅ Passes TypeScript type checking
 - ✅ Builds successfully
 - ✅ Database migration applied
@@ -139,10 +146,12 @@ The implementation:
 ## API Contract Compliance
 
 All endpoints match the contracts defined in:
+
 - `packages/shared/src/api/admin.ts`
 - `apps/web/src/lib/api/hooks/useAdmin.ts`
 
 Response shapes include:
+
 - `ApiSuccess<T>` for single resources
 - `PaginatedApiSuccess<T>` for lists with `data` array and `page` metadata
 - ISO-8601 UTC timestamps
@@ -152,6 +161,7 @@ Response shapes include:
 ## Next Steps
 
 The admin CMS now has full CRUD capabilities:
+
 1. Character management (list, create, read, update)
 2. Lesson management (list, create, read, update)
 3. Stroke data pipeline (list, import, validate, publish)

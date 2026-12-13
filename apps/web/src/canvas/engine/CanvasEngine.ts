@@ -10,11 +10,11 @@ import type {
   CharacterStrokeData,
   FeedbackOverlay,
   LayerRenderer,
-} from "../types";
-import { GridRenderer } from "../renderers/GridRenderer";
-import { CharacterRenderer } from "../renderers/CharacterRenderer";
-import { UserStrokeRenderer } from "../renderers/UserStrokeRenderer";
-import { FeedbackRenderer } from "../renderers/FeedbackRenderer";
+} from '../types';
+import { GridRenderer } from '../renderers/GridRenderer';
+import { CharacterRenderer } from '../renderers/CharacterRenderer';
+import { UserStrokeRenderer } from '../renderers/UserStrokeRenderer';
+import { FeedbackRenderer } from '../renderers/FeedbackRenderer';
 
 /** Default canvas dimensions. */
 const DEFAULT_SIZE = 400;
@@ -29,7 +29,7 @@ export class CanvasEngine {
   private needsRender = true;
 
   private strokeData: CharacterStrokeData | null = null;
-  private mode: CanvasMode = "FREEHAND";
+  private mode: CanvasMode = 'FREEHAND';
   private showGuide = true;
   private feedbackOverlay: FeedbackOverlay | null = null;
 
@@ -61,9 +61,9 @@ export class CanvasEngine {
   /** Attach to a canvas element and start the render loop. */
   attach(canvas: HTMLCanvasElement): void {
     this.canvas = canvas;
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext('2d');
     if (!ctx) {
-      throw new Error("Failed to get 2d context from canvas");
+      throw new Error('Failed to get 2d context from canvas');
     }
     this.ctx = ctx;
 
@@ -84,11 +84,7 @@ export class CanvasEngine {
     }
 
     // Skip if unchanged
-    if (
-      this.state.width === width &&
-      this.state.height === height &&
-      this.state.dpr === dpr
-    ) {
+    if (this.state.width === width && this.state.height === height && this.state.dpr === dpr) {
       return;
     }
 
@@ -133,13 +129,13 @@ export class CanvasEngine {
   }
 
   /** Update completed strokes. */
-  setCompletedStrokes(strokes: CanvasState["completedStrokes"]): void {
+  setCompletedStrokes(strokes: CanvasState['completedStrokes']): void {
     this.state.completedStrokes = strokes;
     this.invalidate();
   }
 
   /** Update active stroke (being drawn). */
-  setActiveStroke(stroke: CanvasState["activeStroke"]): void {
+  setActiveStroke(stroke: CanvasState['activeStroke']): void {
     this.state.activeStroke = stroke;
     this.invalidate();
   }
@@ -174,7 +170,10 @@ export class CanvasEngine {
 
   /** Resume animation playback. */
   resumeAnimation(): void {
-    if (this.strokeData && this.state.animation.currentStrokeIndex < this.strokeData.strokes.length) {
+    if (
+      this.strokeData &&
+      this.state.animation.currentStrokeIndex < this.strokeData.strokes.length
+    ) {
       this.state.animation.isPlaying = true;
     }
   }

@@ -112,9 +112,7 @@ describe('admin stroke-data publish flow', () => {
     expect(['UNVERIFIED', 'REVIEWED']).toContain(draft!.qualityStatus);
 
     // 2) Validate runs the PRD 21.4 quality checks.
-    const validated = await adminAgent.post(
-      `${API}/admin/stroke-data/${strokeSetId}/validate`,
-    );
+    const validated = await adminAgent.post(`${API}/admin/stroke-data/${strokeSetId}/validate`);
     expect(validated.status).toBe(200);
     expect(validated.body.data.strokeSetId).toBe(strokeSetId);
     expect(typeof validated.body.data.valid).toBe('boolean');
@@ -129,9 +127,7 @@ describe('admin stroke-data publish flow', () => {
     expect(afterValidate!.qualityStatus).toBe('REVIEWED');
 
     // 3) Publish promotes the asset to VERIFIED (PRD 21.5).
-    const published = await adminAgent.post(
-      `${API}/admin/stroke-data/${strokeSetId}/publish`,
-    );
+    const published = await adminAgent.post(`${API}/admin/stroke-data/${strokeSetId}/publish`);
     expect(published.status).toBe(200);
     expect(published.body.data).toMatchObject({
       strokeSetId,
@@ -145,26 +141,16 @@ describe('admin stroke-data publish flow', () => {
     expect(afterPublish!.qualityStatus).toBe('VERIFIED');
 
     // 4) The public endpoint now serves the published version.
-    const publicRead = await agentFor(app).get(
-      `${API}/characters/${characterId}/stroke-data`,
-    );
+    const publicRead = await agentFor(app).get(`${API}/characters/${characterId}/stroke-data`);
     expect(publicRead.status).toBe(200);
     expect(publicRead.body.data.datasetVersion).toBe(datasetVersion);
 
     // 5) Every mutating step left an audit trail (PRD 29.3).
-    const audit = await adminAgent.get(
-      `${API}/admin/audit-logs?entityId=${strokeSetId}`,
-    );
+    const audit = await adminAgent.get(`${API}/admin/audit-logs?entityId=${strokeSetId}`);
     expect(audit.status).toBe(200);
-    const actions = audit.body.data.map(
-      (entry: { action: string }) => entry.action,
-    );
+    const actions = audit.body.data.map((entry: { action: string }) => entry.action);
     expect(actions).toEqual(
-      expect.arrayContaining([
-        'STROKE_DATA_IMPORT',
-        'STROKE_DATA_VALIDATE',
-        'STROKE_DATA_PUBLISH',
-      ]),
+      expect.arrayContaining(['STROKE_DATA_IMPORT', 'STROKE_DATA_VALIDATE', 'STROKE_DATA_PUBLISH']),
     );
   });
 
@@ -185,14 +171,10 @@ describe('admin stroke-data publish flow', () => {
 
   it('404s when validating or publishing an unknown stroke set', async () => {
     const missingId = randomUUID();
-    const validate = await adminAgent.post(
-      `${API}/admin/stroke-data/${missingId}/validate`,
-    );
+    const validate = await adminAgent.post(`${API}/admin/stroke-data/${missingId}/validate`);
     expect(validate.status).toBe(404);
 
-    const publish = await adminAgent.post(
-      `${API}/admin/stroke-data/${missingId}/publish`,
-    );
+    const publish = await adminAgent.post(`${API}/admin/stroke-data/${missingId}/publish`);
     expect(publish.status).toBe(404);
   });
 
@@ -217,9 +199,7 @@ describe('admin stroke-data publish flow', () => {
     expect([201, 409]).toContain(res.status);
 
     if (res.status === 201) {
-      const audit = await adminAgent.get(
-        `${API}/admin/audit-logs?action=CHARACTER_CREATE`,
-      );
+      const audit = await adminAgent.get(`${API}/admin/audit-logs?action=CHARACTER_CREATE`);
       expect(audit.status).toBe(200);
       expect(audit.body.data.length).toBeGreaterThan(0);
     }
@@ -233,9 +213,7 @@ describe('admin stroke-data publish flow', () => {
 
     if (first.body.page.nextCursor) {
       const second = await adminAgent.get(
-        `${API}/admin/audit-logs?limit=1&cursor=${encodeURIComponent(
-          first.body.page.nextCursor,
-        )}`,
+        `${API}/admin/audit-logs?limit=1&cursor=${encodeURIComponent(first.body.page.nextCursor)}`,
       );
       expect(second.status).toBe(200);
       expect(second.body.data).toHaveLength(1);
@@ -248,11 +226,7 @@ describe('admin stroke-data publish flow', () => {
 
   it('exposes the seeded admin account for login (seed sanity)', async () => {
     const agent = agentFor(app);
-    const user = await loginUser(
-      agent,
-      SEEDED_ADMIN.email,
-      SEEDED_ADMIN.password,
-    );
+    const user = await loginUser(agent, SEEDED_ADMIN.email, SEEDED_ADMIN.password);
     expect(user.id).toBeTruthy();
 
     // And a freshly registered user is never an admin.

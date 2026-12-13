@@ -33,9 +33,7 @@ export class PracticeMapper {
     };
   }
 
-  toAttemptDetail(
-    attempt: WritingAttempt & { strokes: WritingAttemptStroke[] },
-  ): AttemptDetail {
+  toAttemptDetail(attempt: WritingAttempt & { strokes: WritingAttemptStroke[] }): AttemptDetail {
     return {
       ...this.toAttemptRecord(attempt),
       strokeResults: attempt.strokes.map((stroke) => this.toStrokeResult(stroke)),
@@ -66,15 +64,9 @@ export class PracticeMapper {
     };
   }
 
-  toCharacterHistory(
-    characterId: string,
-    attempts: WritingAttempt[],
-  ): CharacterAttemptHistory {
+  toCharacterHistory(characterId: string, attempts: WritingAttempt[]): CharacterAttemptHistory {
     const records = attempts.map((attempt) => this.toAttemptRecord(attempt));
-    const bestScore = records.reduce(
-      (best, record) => Math.max(best, record.overallScore),
-      0,
-    );
+    const bestScore = records.reduce((best, record) => Math.max(best, record.overallScore), 0);
     return {
       characterId,
       attempts: records,

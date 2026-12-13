@@ -66,10 +66,7 @@ export function useCreateDatasetSource() {
 /**
  * List all versions of a stroke set for a character.
  */
-export function useStrokeSetVersions(
-  characterId: string,
-  scriptVariant: string
-) {
+export function useStrokeSetVersions(characterId: string, scriptVariant: string) {
   return useQuery({
     queryKey: adminKey('versions', characterId, scriptVariant),
     queryFn: async () => {

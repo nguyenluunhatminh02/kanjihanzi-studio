@@ -1,18 +1,14 @@
-"use client";
+'use client';
 
 /**
  * QueryClient scoped to the /characters routes so dictionary and detail pages
  * share one cache without mutating the global app layout (owned by Foundation).
  */
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useState } from "react";
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useState } from 'react';
 
-export function CharactersQueryProvider({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export function CharactersQueryProvider({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -26,7 +22,5 @@ export function CharactersQueryProvider({
       }),
   );
 
-  return (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  );
+  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
 }

@@ -10,10 +10,10 @@ import type {
   ReferenceStroke,
   StrokeEvaluation,
   UserStroke,
-} from "@kanjihanzi/shared";
+} from '@kanjihanzi/shared';
 
 /** Writing modes supported by the canvas engine (PRD section 16.7). */
-export type CanvasMode = "ANIMATION" | "TRACE" | "FREEHAND";
+export type CanvasMode = 'ANIMATION' | 'TRACE' | 'FREEHAND';
 
 /** Feedback overlay data for rendering evaluation results. */
 export interface FeedbackOverlay {
@@ -88,7 +88,7 @@ export interface LayerRenderer {
 
 /** Pointer input event data. */
 export interface PointerInputEvent {
-  type: "down" | "move" | "up" | "cancel";
+  type: 'down' | 'move' | 'up' | 'cancel';
   point: NormalizedPoint;
   sample: PointerSample;
   pointerId: number;

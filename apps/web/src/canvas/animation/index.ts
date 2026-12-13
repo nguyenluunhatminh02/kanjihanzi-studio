@@ -9,12 +9,9 @@
  * - useStrokeAnimation: React hook binding the controller to components
  */
 
-export * from "./types";
-export * from "./prepare";
-export * from "./renderer";
-export * from "./controller";
-export { useStrokeAnimation } from "./useStrokeAnimation";
-export type {
-  UseStrokeAnimationOptions,
-  UseStrokeAnimationResult,
-} from "./useStrokeAnimation";
+export * from './types';
+export * from './prepare';
+export * from './renderer';
+export * from './controller';
+export { useStrokeAnimation } from './useStrokeAnimation';
+export type { UseStrokeAnimationOptions, UseStrokeAnimationResult } from './useStrokeAnimation';

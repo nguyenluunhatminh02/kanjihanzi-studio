@@ -3,7 +3,7 @@
  * Contracts from @kanjihanzi/shared (PRD sections 20.4–20.5).
  */
 
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import type {
   ApiSuccess,
   CharacterDetail,
@@ -13,8 +13,8 @@ import type {
   ListCharactersQuery,
   PaginatedApiSuccess,
   ScriptVariant,
-} from "@kanjihanzi/shared";
-import { apiClient } from "@/lib/api/client";
+} from '@kanjihanzi/shared';
+import { apiClient } from '@/lib/api/client';
 
 /**
  * Dictionary list query.
@@ -29,24 +29,21 @@ export interface CharacterDictionaryQuery extends ListCharactersQuery {
 
 /** Stable query keys for cache invalidation and sharing. */
 export const characterKeys = {
-  all: ["characters"] as const,
-  list: (query: CharacterDictionaryQuery) =>
-    ["characters", "list", query] as const,
-  detail: (id: string) => ["characters", "detail", id] as const,
-  vocabulary: (id: string) => ["characters", "vocabulary", id] as const,
+  all: ['characters'] as const,
+  list: (query: CharacterDictionaryQuery) => ['characters', 'list', query] as const,
+  detail: (id: string) => ['characters', 'detail', id] as const,
+  vocabulary: (id: string) => ['characters', 'vocabulary', id] as const,
 };
 
 /** Serialize defined query fields into a URL search string. */
-export function buildQueryString(
-  query: Record<string, string | number | undefined>,
-): string {
+export function buildQueryString(query: Record<string, string | number | undefined>): string {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) {
-    if (value === undefined || value === "") continue;
+    if (value === undefined || value === '') continue;
     params.set(key, String(value));
   }
   const qs = params.toString();
-  return qs ? `?${qs}` : "";
+  return qs ? `?${qs}` : '';
 }
 
 /**
@@ -63,9 +60,7 @@ export async function fetchCharacters(
 }
 
 /** GET /characters/:id — full detail payload (PRD 20.4). */
-export async function fetchCharacterDetail(
-  id: string,
-): Promise<CharacterDetail> {
+export async function fetchCharacterDetail(id: string): Promise<CharacterDetail> {
   const res = await apiClient.get<ApiSuccess<CharacterDetail>>(
     `/characters/${encodeURIComponent(id)}`,
   );
@@ -73,9 +68,7 @@ export async function fetchCharacterDetail(
 }
 
 /** GET /characters/:id/vocabulary — example words for the character (PRD 20.4). */
-export async function fetchCharacterVocabulary(
-  id: string,
-): Promise<CharacterVocabularyItem[]> {
+export async function fetchCharacterVocabulary(id: string): Promise<CharacterVocabularyItem[]> {
   const res = await apiClient.get<ApiSuccess<CharacterVocabularyItem[]>>(
     `/characters/${encodeURIComponent(id)}/vocabulary`,
   );
@@ -89,8 +82,7 @@ export async function fetchCharacterVocabulary(
 export function useCharacterDictionary(query: CharacterDictionaryQuery) {
   return useInfiniteQuery({
     queryKey: characterKeys.list(query),
-    queryFn: ({ pageParam }) =>
-      fetchCharacters({ ...query, cursor: pageParam }),
+    queryFn: ({ pageParam }) => fetchCharacters({ ...query, cursor: pageParam }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.page.nextCursor ?? undefined,
   });
@@ -113,39 +105,37 @@ export function useCharacterVocabulary(id: string) {
 }
 
 /** Reading-type display labels used across detail and cards. */
-const READING_TYPE_ORDER: CharacterReading["type"][] = [
-  "ONYOMI",
-  "KUNYOMI",
-  "PINYIN",
-  "ZHUYIN",
-  "OTHER",
+const READING_TYPE_ORDER: CharacterReading['type'][] = [
+  'ONYOMI',
+  'KUNYOMI',
+  'PINYIN',
+  'ZHUYIN',
+  'OTHER',
 ];
 
-const READING_TYPE_LABELS: Record<CharacterReading["type"], string> = {
-  ONYOMI: "Onyomi",
-  KUNYOMI: "Kunyomi",
-  PINYIN: "Pinyin",
-  ZHUYIN: "Zhuyin",
-  OTHER: "Reading",
+const READING_TYPE_LABELS: Record<CharacterReading['type'], string> = {
+  ONYOMI: 'Onyomi',
+  KUNYOMI: 'Kunyomi',
+  PINYIN: 'Pinyin',
+  ZHUYIN: 'Zhuyin',
+  OTHER: 'Reading',
 };
 
 export interface ReadingGroup {
-  type: CharacterReading["type"];
+  type: CharacterReading['type'];
   label: string;
   values: string[];
 }
 
 /** Group flat reading rows by type, preserving PRD display order. */
 export function groupReadings(readings: CharacterReading[]): ReadingGroup[] {
-  const byType = new Map<CharacterReading["type"], string[]>();
+  const byType = new Map<CharacterReading['type'], string[]>();
   for (const reading of readings) {
     const bucket = byType.get(reading.type) ?? [];
     bucket.push(reading.value);
     byType.set(reading.type, bucket);
   }
-  return READING_TYPE_ORDER.filter(
-    (type) => (byType.get(type)?.length ?? 0) > 0,
-  ).map((type) => ({
+  return READING_TYPE_ORDER.filter((type) => (byType.get(type)?.length ?? 0) > 0).map((type) => ({
     type,
     label: READING_TYPE_LABELS[type],
     values: byType.get(type) ?? [],
@@ -156,16 +146,16 @@ export function groupReadings(readings: CharacterReading[]): ReadingGroup[] {
 export function formatReadingsPreview(summary: CharacterSummary): string {
   const parts: string[] = [];
   if (summary.readings.onyomi?.length) {
-    parts.push(summary.readings.onyomi.join("、"));
+    parts.push(summary.readings.onyomi.join('、'));
   }
   if (summary.readings.kunyomi?.length) {
-    parts.push(summary.readings.kunyomi.join("、"));
+    parts.push(summary.readings.kunyomi.join('、'));
   }
   if (summary.readings.pinyin?.length) {
-    parts.push(summary.readings.pinyin.join(", "));
+    parts.push(summary.readings.pinyin.join(', '));
   }
   if (summary.readings.zhuyin?.length) {
-    parts.push(summary.readings.zhuyin.join(", "));
+    parts.push(summary.readings.zhuyin.join(', '));
   }
-  return parts.join(" · ");
+  return parts.join(' · ');
 }

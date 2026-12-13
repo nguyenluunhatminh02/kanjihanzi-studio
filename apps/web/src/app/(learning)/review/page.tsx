@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
-import { ReviewQueue } from "@/features/review";
+import type { Metadata } from 'next';
+import { ReviewQueue } from '@/features/review';
 
 export const metadata: Metadata = {
-  title: "Review Queue",
+  title: 'Review Queue',
   description:
-    "Characters due for spaced-repetition review, with writing practice and self-assessed outcomes.",
+    'Characters due for spaced-repetition review, with writing practice and self-assessed outcomes.',
 };
 
 /**
@@ -17,8 +17,8 @@ export default function ReviewPage() {
       <header className="mb-6">
         <h1 className="text-3xl font-bold">Review Queue</h1>
         <p className="mt-2 text-muted-foreground">
-          Characters due for review, prioritized by overdue date, past failures
-          and mastery. Rate each one to reschedule it.
+          Characters due for review, prioritized by overdue date, past failures and mastery. Rate
+          each one to reschedule it.
         </p>
       </header>
 

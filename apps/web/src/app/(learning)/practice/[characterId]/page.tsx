@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /**
  * Writing Practice route (PRD sections 8.1, 10.5-10.6).
@@ -10,15 +10,15 @@
  * persistence (server for signed-in learners, IndexedDB for guests).
  */
 
-import { useMemo } from "react";
-import { useParams, useSearchParams } from "next/navigation";
-import { PracticeWorkspace } from "@/features/writing/PracticeWorkspace";
-import { usePracticeSession } from "@/features/writing/usePracticeSession";
+import { useMemo } from 'react';
+import { useParams, useSearchParams } from 'next/navigation';
+import { PracticeWorkspace } from '@/features/writing/PracticeWorkspace';
+import { usePracticeSession } from '@/features/writing/usePracticeSession';
 import {
   usePracticeCharacter,
   usePracticeLesson,
   usePracticeStrokeData,
-} from "@/features/writing/api";
+} from '@/features/writing/api';
 
 /** Meaning shown in the header: first English gloss, else summary. */
 function pickMeaning(
@@ -26,7 +26,7 @@ function pickMeaning(
   meaningSummary: string | undefined,
 ): string | null {
   if (meanings && meanings.length > 0) {
-    const english = meanings.find((m) => m.language === "en");
+    const english = meanings.find((m) => m.language === 'en');
     return (english ?? meanings[0]).meaning;
   }
   return meaningSummary ?? null;
@@ -36,7 +36,7 @@ export default function PracticeCharacterPage() {
   const params = useParams<{ characterId: string }>();
   const searchParams = useSearchParams();
   const characterId = params.characterId;
-  const lessonId = searchParams.get("lessonId");
+  const lessonId = searchParams.get('lessonId');
 
   const strokeQuery = usePracticeStrokeData(characterId);
   const characterQuery = usePracticeCharacter(characterId);
@@ -55,9 +55,7 @@ export default function PracticeCharacterPage() {
   // Character position within the lesson (PRD 10.5 "Character 1/5").
   const characterPosition = useMemo(() => {
     if (!lesson || !characterId) return null;
-    const index = lesson.characters.findIndex(
-      (c) => c.characterId === characterId,
-    );
+    const index = lesson.characters.findIndex((c) => c.characterId === characterId);
     if (index < 0) return null;
     return { current: index + 1, total: lesson.characters.length };
   }, [lesson, characterId]);
@@ -65,27 +63,22 @@ export default function PracticeCharacterPage() {
   // Next character inside the same lesson, if any (PRD 10.6).
   const nextCharacterHref = useMemo(() => {
     if (!lesson || !characterId) return null;
-    const index = lesson.characters.findIndex(
-      (c) => c.characterId === characterId,
-    );
+    const index = lesson.characters.findIndex((c) => c.characterId === characterId);
     if (index < 0 || index + 1 >= lesson.characters.length) return null;
     const next = lesson.characters[index + 1];
-    const query = lessonId
-      ? `?lessonId=${encodeURIComponent(lessonId)}`
-      : "";
+    const query = lessonId ? `?lessonId=${encodeURIComponent(lessonId)}` : '';
     return `/practice/${next.characterId}${query}`;
   }, [lesson, characterId, lessonId]);
 
-  const glyph = character?.glyph ?? "";
+  const glyph = character?.glyph ?? '';
   const meaning = pickMeaning(character?.meanings, character?.meaningSummary);
 
-  const isLoading =
-    strokeQuery.isLoading || (Boolean(lessonId) && lessonQuery.isLoading);
+  const isLoading = strokeQuery.isLoading || (Boolean(lessonId) && lessonQuery.isLoading);
 
   const errorMessage = strokeQuery.isError
     ? strokeQuery.error instanceof Error
       ? strokeQuery.error.message
-      : "Could not load stroke data for this character."
+      : 'Could not load stroke data for this character.'
     : null;
 
   const lessonTitle = lesson?.title ?? null;
@@ -118,12 +111,12 @@ export default function PracticeCharacterPage() {
         onShowHint={session.showHint}
         onReplay={session.replayAnimation}
         onUndo={() => {
-          const root = document.querySelector<HTMLElement>("[data-canvas-root]");
-          root?.dispatchEvent(new CustomEvent("canvas:undo"));
+          const root = document.querySelector<HTMLElement>('[data-canvas-root]');
+          root?.dispatchEvent(new CustomEvent('canvas:undo'));
         }}
         onClear={() => {
-          const root = document.querySelector<HTMLElement>("[data-canvas-root]");
-          root?.dispatchEvent(new CustomEvent("canvas:clear"));
+          const root = document.querySelector<HTMLElement>('[data-canvas-root]');
+          root?.dispatchEvent(new CustomEvent('canvas:clear'));
         }}
         onSubmit={() => void session.submit()}
         onRetry={session.retry}

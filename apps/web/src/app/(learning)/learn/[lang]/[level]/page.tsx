@@ -7,9 +7,9 @@
  * - [level]: level code, e.g. "n5", "beginner"
  */
 
-"use client";
+'use client';
 
-import { use, useMemo } from "react";
+import { use, useMemo } from 'react';
 import {
   parseLanguageParam,
   languageDisplayName,
@@ -17,14 +17,11 @@ import {
   useLevels,
   useLessons,
   findLevelByCode,
-} from "@/features/learning/api/queries";
-import { LessonListContainer } from "@/features/learning/components/LessonList";
-import { LearningBreadcrumb } from "@/features/learning/components/LearningBreadcrumb";
-import {
-  LearningPageError,
-  LearningPageLoading,
-} from "@/features/learning/components/StateViews";
-import { useLessonCompletions } from "@/lib/api/hooks/useProgress";
+} from '@/features/learning/api/queries';
+import { LessonListContainer } from '@/features/learning/components/LessonList';
+import { LearningBreadcrumb } from '@/features/learning/components/LearningBreadcrumb';
+import { LearningPageError, LearningPageLoading } from '@/features/learning/components/StateViews';
+import { useLessonCompletions } from '@/lib/api/hooks/useProgress';
 
 interface LevelPageProps {
   params: Promise<{ lang: string; level: string }>;
@@ -40,7 +37,7 @@ export default function LevelPage({ params }: LevelPageProps) {
     isLoading: trackLoading,
     isError: trackError,
     refetch: refetchTrack,
-  } = useTrackByLanguage(language ?? "ja");
+  } = useTrackByLanguage(language ?? 'ja');
 
   const { data: levels, isLoading: levelsLoading } = useLevels(track?.id);
 
@@ -49,8 +46,12 @@ export default function LevelPage({ params }: LevelPageProps) {
     return findLevelByCode(levels, levelCode);
   }, [levels, levelCode]);
 
-  const { data: lessons, isLoading: lessonsLoading, isError: lessonsError, refetch: refetchLessons } =
-    useLessons(resolvedLevel?.id ?? null);
+  const {
+    data: lessons,
+    isLoading: lessonsLoading,
+    isError: lessonsError,
+    refetch: refetchLessons,
+  } = useLessons(resolvedLevel?.id ?? null);
 
   const { data: completions } = useLessonCompletions();
   const completedIds = useMemo(() => {
@@ -82,23 +83,19 @@ export default function LevelPage({ params }: LevelPageProps) {
     <div className="container mx-auto px-4 py-8 md:py-12">
       <LearningBreadcrumb
         items={[
-          { label: "Learn", href: "/learn" },
+          { label: 'Learn', href: '/learn' },
           { label: langName, href: `/learn/${lang.toLowerCase()}` },
           { label: resolvedLevel?.name ?? levelCode.toUpperCase() },
         ]}
       />
 
       <header className="mb-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-          {langName}
-        </p>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">{langName}</p>
         <h1 className="mt-1 text-3xl font-bold tracking-tight md:text-4xl">
           {resolvedLevel?.name ?? levelCode.toUpperCase()}
         </h1>
         {resolvedLevel?.description && (
-          <p className="mt-2 max-w-2xl text-muted-foreground">
-            {resolvedLevel.description}
-          </p>
+          <p className="mt-2 max-w-2xl text-muted-foreground">{resolvedLevel.description}</p>
         )}
       </header>
 

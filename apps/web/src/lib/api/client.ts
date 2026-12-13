@@ -12,7 +12,7 @@ export class ApiClientError extends Error {
     public statusCode: number,
     public error: string,
     public message: string,
-    public details?: Record<string, unknown>
+    public details?: Record<string, unknown>,
   ) {
     super(message);
     this.name = 'ApiClientError';
@@ -28,14 +28,14 @@ async function handleResponse<T>(response: Response): Promise<T> {
       throw new ApiClientError(
         response.status,
         response.statusText,
-        'An unexpected error occurred'
+        'An unexpected error occurred',
       );
     }
     throw new ApiClientError(
       errorData.statusCode,
       errorData.error,
       errorData.message,
-      errorData.details
+      errorData.details,
     );
   }
 

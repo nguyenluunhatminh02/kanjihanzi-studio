@@ -5,24 +5,24 @@
  * packages/stroke-data seed — plus provenance fields, a client-side
  * PRD 21.4 validation report, and a canvas preview before submitting.
  */
-"use client";
+'use client';
 
-import { useMemo, useRef, useState, type ChangeEvent } from "react";
-import { useForm, useWatch } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import type { ImportStrokeDataRequest, ScriptVariant } from "@kanjihanzi/shared";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import type { ImportStrokeDataRequest, ScriptVariant } from '@kanjihanzi/shared';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from '@/components/ui/select';
 import {
   Dialog,
   DialogContent,
@@ -30,34 +30,30 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useImportStrokeData } from "@/lib/api/hooks/useAdmin";
-import { SeedPicker } from "./SeedPicker";
-import { ValidationReport } from "./ValidationReport";
-import { StrokePreviewCanvas } from "./StrokePreviewCanvas";
-import { validateImportDraft } from "../validation";
-import type { SeedAsset, SeedCatalogEntry } from "../seed";
+} from '@/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useImportStrokeData } from '@/lib/api/hooks/useAdmin';
+import { SeedPicker } from './SeedPicker';
+import { ValidationReport } from './ValidationReport';
+import { StrokePreviewCanvas } from './StrokePreviewCanvas';
+import { validateImportDraft } from '../validation';
+import type { SeedAsset, SeedCatalogEntry } from '../seed';
 
 const importSchema = z.object({
-  characterId: z.string().min(1, "Character ID is required"),
-  scriptVariant: z.enum([
-    "JAPANESE_KANJI",
-    "CHINESE_SIMPLIFIED",
-    "CHINESE_TRADITIONAL",
-  ]),
-  writingStandard: z.string().min(1, "Writing standard is required"),
-  datasetVersion: z.string().min(1, "Dataset version is required"),
+  characterId: z.string().min(1, 'Character ID is required'),
+  scriptVariant: z.enum(['JAPANESE_KANJI', 'CHINESE_SIMPLIFIED', 'CHINESE_TRADITIONAL']),
+  writingStandard: z.string().min(1, 'Writing standard is required'),
+  datasetVersion: z.string().min(1, 'Dataset version is required'),
   strokeCount: z.coerce.number().int().positive(),
-  sourceName: z.string().min(1, "Source name is required"),
-  sourceUrl: z.string().url("Must be a valid URL").or(z.literal("")),
-  sourceLicense: z.string().min(1, "License is required"),
+  sourceName: z.string().min(1, 'Source name is required'),
+  sourceUrl: z.string().url('Must be a valid URL').or(z.literal('')),
+  sourceLicense: z.string().min(1, 'License is required'),
   sourceNotes: z.string().optional(),
 });
 
 type ImportFormData = z.infer<typeof importSchema>;
 
-type ImportMethod = "paste" | "upload" | "seed";
+type ImportMethod = 'paste' | 'upload' | 'seed';
 
 interface StrokeImportFormProps {
   open: boolean;
@@ -72,25 +68,25 @@ interface RawStrokePayload {
   strokeCount?: unknown;
 }
 
-function parsePayload(json: string): ImportStrokeDataRequest["strokes"] {
+function parsePayload(json: string): ImportStrokeDataRequest['strokes'] {
   const parsed = JSON.parse(json) as RawStrokePayload;
   if (!Array.isArray(parsed.strokes)) {
-    throw new Error("Payload must contain a strokes array");
+    throw new Error('Payload must contain a strokes array');
   }
-  return parsed.strokes as ImportStrokeDataRequest["strokes"];
+  return parsed.strokes as ImportStrokeDataRequest['strokes'];
 }
 
 function readCoordinateSystem(
   json: string,
-  fallback: { width: number; height: number }
+  fallback: { width: number; height: number },
 ): { width: number; height: number } {
   try {
     const parsed = JSON.parse(json) as RawStrokePayload;
     const cs = parsed.coordinateSystem;
     if (
       cs &&
-      typeof cs.width === "number" &&
-      typeof cs.height === "number" &&
+      typeof cs.width === 'number' &&
+      typeof cs.height === 'number' &&
       cs.width > 0 &&
       cs.height > 0
     ) {
@@ -102,17 +98,11 @@ function readCoordinateSystem(
   return fallback;
 }
 
-export function StrokeImportForm({
-  open,
-  onOpenChange,
-  onSuccess,
-}: StrokeImportFormProps) {
-  const [importMethod, setImportMethod] = useState<ImportMethod>("paste");
-  const [jsonInput, setJsonInput] = useState("");
+export function StrokeImportForm({ open, onOpenChange, onSuccess }: StrokeImportFormProps) {
+  const [importMethod, setImportMethod] = useState<ImportMethod>('paste');
+  const [jsonInput, setJsonInput] = useState('');
   const [parseError, setParseError] = useState<string | null>(null);
-  const [draftStrokes, setDraftStrokes] = useState<
-    ImportStrokeDataRequest["strokes"] | null
-  >(null);
+  const [draftStrokes, setDraftStrokes] = useState<ImportStrokeDataRequest['strokes'] | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const {
@@ -125,15 +115,15 @@ export function StrokeImportForm({
   } = useForm<ImportFormData>({
     resolver: zodResolver(importSchema),
     defaultValues: {
-      characterId: "",
-      scriptVariant: "JAPANESE_KANJI",
-      writingStandard: "",
-      datasetVersion: "",
+      characterId: '',
+      scriptVariant: 'JAPANESE_KANJI',
+      writingStandard: '',
+      datasetVersion: '',
       strokeCount: 1,
-      sourceName: "",
-      sourceUrl: "",
-      sourceLicense: "",
-      sourceNotes: "",
+      sourceName: '',
+      sourceUrl: '',
+      sourceLicense: '',
+      sourceNotes: '',
     },
   });
 
@@ -144,17 +134,17 @@ export function StrokeImportForm({
   const draftRequest = useMemo<ImportStrokeDataRequest | null>(() => {
     if (!draftStrokes) return null;
     return {
-      characterId: values.characterId ?? "",
-      scriptVariant: (values.scriptVariant ?? "JAPANESE_KANJI") as ScriptVariant,
-      writingStandard: values.writingStandard ?? "",
-      datasetVersion: values.datasetVersion ?? "",
+      characterId: values.characterId ?? '',
+      scriptVariant: (values.scriptVariant ?? 'JAPANESE_KANJI') as ScriptVariant,
+      writingStandard: values.writingStandard ?? '',
+      datasetVersion: values.datasetVersion ?? '',
       coordinateSystem: { width: 1000, height: 1000 },
       strokeCount: draftStrokes.length,
       strokes: draftStrokes,
       source: {
-        name: values.sourceName ?? "",
+        name: values.sourceName ?? '',
         url: values.sourceUrl || undefined,
-        license: values.sourceLicense ?? "",
+        license: values.sourceLicense ?? '',
         notes: values.sourceNotes,
       },
     };
@@ -172,7 +162,7 @@ export function StrokeImportForm({
 
   const draftValidation = useMemo(
     () => (draftRequest ? validateImportDraft(draftRequest) : null),
-    [draftRequest]
+    [draftRequest],
   );
 
   const applyParsedJson = (json: string) => {
@@ -180,19 +170,17 @@ export function StrokeImportForm({
     try {
       const strokes = parsePayload(json);
       setDraftStrokes(strokes);
-      setValue("strokeCount", strokes.length, { shouldValidate: true });
+      setValue('strokeCount', strokes.length, { shouldValidate: true });
     } catch (error) {
       setDraftStrokes(null);
-      setParseError(
-        error instanceof Error ? error.message : "Invalid JSON payload"
-      );
+      setParseError(error instanceof Error ? error.message : 'Invalid JSON payload');
     }
   };
 
   const handlePasteChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
     const next = event.target.value;
     setJsonInput(next);
-    if (next.trim() === "") {
+    if (next.trim() === '') {
       setDraftStrokes(null);
       setParseError(null);
       return;
@@ -205,43 +193,43 @@ export function StrokeImportForm({
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (e) => {
-      const content = String(e.target?.result ?? "");
+      const content = String(e.target?.result ?? '');
       setJsonInput(content);
       applyParsedJson(content);
     };
-    reader.onerror = () => setParseError("Failed to read file");
+    reader.onerror = () => setParseError('Failed to read file');
     reader.readAsText(file);
   };
 
   const handleSeedSelect = (
     entry: SeedCatalogEntry,
     asset: SeedAsset,
-    request: ImportStrokeDataRequest
+    request: ImportStrokeDataRequest,
   ) => {
     setParseError(null);
     setDraftStrokes(request.strokes);
-    setValue("characterId", entry.characterId, { shouldValidate: true });
-    setValue("scriptVariant", entry.scriptVariant, { shouldValidate: true });
-    setValue("writingStandard", entry.writingStandard, {
+    setValue('characterId', entry.characterId, { shouldValidate: true });
+    setValue('scriptVariant', entry.scriptVariant, { shouldValidate: true });
+    setValue('writingStandard', entry.writingStandard, {
       shouldValidate: true,
     });
-    setValue("datasetVersion", entry.datasetVersion, { shouldValidate: true });
-    setValue("strokeCount", request.strokeCount, { shouldValidate: true });
-    setValue("sourceName", asset.source.name, { shouldValidate: true });
-    setValue("sourceLicense", asset.source.license ?? "UNVERIFIED-SEED", {
+    setValue('datasetVersion', entry.datasetVersion, { shouldValidate: true });
+    setValue('strokeCount', request.strokeCount, { shouldValidate: true });
+    setValue('sourceName', asset.source.name, { shouldValidate: true });
+    setValue('sourceLicense', asset.source.license ?? 'UNVERIFIED-SEED', {
       shouldValidate: true,
     });
-    setValue("sourceNotes", asset.source.notes ?? "", {
+    setValue('sourceNotes', asset.source.notes ?? '', {
       shouldValidate: true,
     });
   };
 
   const resetAll = () => {
     reset();
-    setJsonInput("");
+    setJsonInput('');
     setDraftStrokes(null);
     setParseError(null);
-    setImportMethod("paste");
+    setImportMethod('paste');
   };
 
   const close = () => {
@@ -251,7 +239,7 @@ export function StrokeImportForm({
 
   const onSubmit = async (data: ImportFormData) => {
     if (!draftStrokes || !draftRequest) {
-      setParseError("Load stroke geometry before importing");
+      setParseError('Load stroke geometry before importing');
       return;
     }
 
@@ -277,9 +265,7 @@ export function StrokeImportForm({
       close();
       onSuccess?.();
     } catch (error) {
-      setParseError(
-        error instanceof Error ? error.message : "Import request failed"
-      );
+      setParseError(error instanceof Error ? error.message : 'Import request failed');
     }
   };
 
@@ -295,8 +281,8 @@ export function StrokeImportForm({
         <DialogHeader>
           <DialogTitle>Import stroke data</DialogTitle>
           <DialogDescription>
-            Paste or upload internal-format JSON, or pick a bundled seed asset.
-            Geometry is validated against PRD 21.4 before import.
+            Paste or upload internal-format JSON, or pick a bundled seed asset. Geometry is
+            validated against PRD 21.4 before import.
           </DialogDescription>
         </DialogHeader>
 
@@ -334,8 +320,7 @@ export function StrokeImportForm({
               />
               {jsonInput && (
                 <p className="text-xs text-muted-foreground">
-                  Loaded {jsonInput.length} characters — switch to Paste JSON to
-                  edit.
+                  Loaded {jsonInput.length} characters — switch to Paste JSON to edit.
                 </p>
               )}
             </TabsContent>
@@ -354,11 +339,9 @@ export function StrokeImportForm({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="characterId">Character ID</Label>
-              <Input id="characterId" {...register("characterId")} />
+              <Input id="characterId" {...register('characterId')} />
               {errors.characterId && (
-                <p className="text-xs text-destructive">
-                  {errors.characterId.message}
-                </p>
+                <p className="text-xs text-destructive">{errors.characterId.message}</p>
               )}
             </div>
 
@@ -367,7 +350,7 @@ export function StrokeImportForm({
               <Select
                 value={values.scriptVariant}
                 onValueChange={(value) =>
-                  setValue("scriptVariant", value as ScriptVariant, {
+                  setValue('scriptVariant', value as ScriptVariant, {
                     shouldValidate: true,
                   })
                 }
@@ -377,18 +360,12 @@ export function StrokeImportForm({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="JAPANESE_KANJI">Japanese Kanji</SelectItem>
-                  <SelectItem value="CHINESE_SIMPLIFIED">
-                    Chinese Simplified
-                  </SelectItem>
-                  <SelectItem value="CHINESE_TRADITIONAL">
-                    Chinese Traditional
-                  </SelectItem>
+                  <SelectItem value="CHINESE_SIMPLIFIED">Chinese Simplified</SelectItem>
+                  <SelectItem value="CHINESE_TRADITIONAL">Chinese Traditional</SelectItem>
                 </SelectContent>
               </Select>
               {errors.scriptVariant && (
-                <p className="text-xs text-destructive">
-                  {errors.scriptVariant.message}
-                </p>
+                <p className="text-xs text-destructive">{errors.scriptVariant.message}</p>
               )}
             </div>
 
@@ -397,12 +374,10 @@ export function StrokeImportForm({
               <Input
                 id="writingStandard"
                 placeholder="JAPANESE_STANDARD"
-                {...register("writingStandard")}
+                {...register('writingStandard')}
               />
               {errors.writingStandard && (
-                <p className="text-xs text-destructive">
-                  {errors.writingStandard.message}
-                </p>
+                <p className="text-xs text-destructive">{errors.writingStandard.message}</p>
               )}
             </div>
 
@@ -411,28 +386,22 @@ export function StrokeImportForm({
               <Input
                 id="datasetVersion"
                 placeholder="seed-2026.01"
-                {...register("datasetVersion")}
+                {...register('datasetVersion')}
               />
               {errors.datasetVersion && (
-                <p className="text-xs text-destructive">
-                  {errors.datasetVersion.message}
-                </p>
+                <p className="text-xs text-destructive">{errors.datasetVersion.message}</p>
               )}
             </div>
           </div>
 
           <fieldset className="space-y-4 rounded-lg border p-4">
-            <legend className="px-1 text-sm font-semibold">
-              Source provenance (PRD 21.2)
-            </legend>
+            <legend className="px-1 text-sm font-semibold">Source provenance (PRD 21.2)</legend>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="sourceName">Source name</Label>
-                <Input id="sourceName" {...register("sourceName")} />
+                <Input id="sourceName" {...register('sourceName')} />
                 {errors.sourceName && (
-                  <p className="text-xs text-destructive">
-                    {errors.sourceName.message}
-                  </p>
+                  <p className="text-xs text-destructive">{errors.sourceName.message}</p>
                 )}
               </div>
               <div className="space-y-1.5">
@@ -440,12 +409,10 @@ export function StrokeImportForm({
                 <Input
                   id="sourceLicense"
                   placeholder="CC-BY-4.0 / UNVERIFIED-SEED"
-                  {...register("sourceLicense")}
+                  {...register('sourceLicense')}
                 />
                 {errors.sourceLicense && (
-                  <p className="text-xs text-destructive">
-                    {errors.sourceLicense.message}
-                  </p>
+                  <p className="text-xs text-destructive">{errors.sourceLicense.message}</p>
                 )}
               </div>
               <div className="space-y-1.5 sm:col-span-2">
@@ -454,40 +421,30 @@ export function StrokeImportForm({
                   id="sourceUrl"
                   type="url"
                   placeholder="https://…"
-                  {...register("sourceUrl")}
+                  {...register('sourceUrl')}
                 />
                 {errors.sourceUrl && (
-                  <p className="text-xs text-destructive">
-                    {errors.sourceUrl.message}
-                  </p>
+                  <p className="text-xs text-destructive">{errors.sourceUrl.message}</p>
                 )}
               </div>
               <div className="space-y-1.5 sm:col-span-2">
                 <Label htmlFor="sourceNotes">Attribution / notes</Label>
-                <Textarea
-                  id="sourceNotes"
-                  rows={2}
-                  {...register("sourceNotes")}
-                />
+                <Textarea id="sourceNotes" rows={2} {...register('sourceNotes')} />
               </div>
             </div>
           </fieldset>
 
           {draftValidation && (
-            <ValidationReport
-              issues={draftValidation.issues}
-              valid={draftValidation.valid}
-            />
+            <ValidationReport issues={draftValidation.issues} valid={draftValidation.valid} />
           )}
 
           {draftStrokes && draftStrokes.length > 0 && (
             <StrokePreviewCanvas
               strokeData={{
-                characterId: values.characterId ?? "draft",
-                scriptVariant: (values.scriptVariant ??
-                  "JAPANESE_KANJI") as ScriptVariant,
-                writingStandard: values.writingStandard ?? "",
-                datasetVersion: values.datasetVersion ?? "draft",
+                characterId: values.characterId ?? 'draft',
+                scriptVariant: (values.scriptVariant ?? 'JAPANESE_KANJI') as ScriptVariant,
+                writingStandard: values.writingStandard ?? '',
+                datasetVersion: values.datasetVersion ?? 'draft',
                 coordinateSystem: { width: 1000, height: 1000 },
                 strokeCount: draftStrokes.length,
                 strokes: draftStrokes,
@@ -500,7 +457,7 @@ export function StrokeImportForm({
               Cancel
             </Button>
             <Button type="submit" disabled={!canSubmit}>
-              {importMutation.isPending ? "Importing…" : "Import"}
+              {importMutation.isPending ? 'Importing…' : 'Import'}
             </Button>
           </DialogFooter>
         </form>

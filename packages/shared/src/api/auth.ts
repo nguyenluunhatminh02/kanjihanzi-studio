@@ -2,7 +2,7 @@
  * Auth and profile DTOs (PRD section 20.2).
  */
 
-import type { LanguageCode, ScriptVariant, UserRole } from "../domain/types";
+import type { LanguageCode, ScriptVariant, UserRole } from '../domain/types';
 
 /** Register request body (PRD section 20.2). */
 export interface RegisterRequest {

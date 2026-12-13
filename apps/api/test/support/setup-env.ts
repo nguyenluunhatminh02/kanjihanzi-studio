@@ -13,17 +13,13 @@
  */
 
 import 'reflect-metadata';
-const COMPOSE_OVERRIDE_DEFAULT =
-  'postgresql://app:local_dev_password@127.0.0.1:5438/kanjihanzi';
+const COMPOSE_OVERRIDE_DEFAULT = 'postgresql://app:local_dev_password@127.0.0.1:5438/kanjihanzi';
 
 process.env.NODE_ENV = process.env.NODE_ENV || 'test';
 process.env.DATABASE_URL =
-  process.env.TEST_DATABASE_URL ||
-  process.env.DATABASE_URL ||
-  COMPOSE_OVERRIDE_DEFAULT;
+  process.env.TEST_DATABASE_URL || process.env.DATABASE_URL || COMPOSE_OVERRIDE_DEFAULT;
 process.env.SESSION_SECRET =
-  process.env.SESSION_SECRET ||
-  'kanjihanzi-integration-test-secret-0123456789';
+  process.env.SESSION_SECRET || 'kanjihanzi-integration-test-secret-0123456789';
 process.env.COOKIE_NAME = process.env.COOKIE_NAME || 'kh_session';
 process.env.COOKIE_SECURE = process.env.COOKIE_SECURE || 'false';
 process.env.COOKIE_SAMESITE = process.env.COOKIE_SAMESITE || 'lax';

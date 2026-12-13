@@ -2,10 +2,10 @@
  * Local types for guest progress sync (PRD section 23).
  */
 
-import type { GuestProgressRecord } from "@kanjihanzi/shared";
+import type { GuestProgressRecord } from '@kanjihanzi/shared';
 
 /** Sync state for a guest progress record. */
-export type SyncState = "pending" | "syncing" | "synced" | "failed";
+export type SyncState = 'pending' | 'syncing' | 'synced' | 'failed';
 
 /** A guest progress record with sync metadata. */
 export interface GuestProgressRecordWithSync extends GuestProgressRecord {

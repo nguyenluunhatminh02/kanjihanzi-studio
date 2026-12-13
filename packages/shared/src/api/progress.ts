@@ -2,7 +2,7 @@
  * Progress DTOs including guest sync (PRD sections 20.7, 23.1–23.3).
  */
 
-import type { CharacterProgressStatus, LanguageCode } from "../domain/types";
+import type { CharacterProgressStatus, LanguageCode } from '../domain/types';
 
 /** Per-language dashboard counters (PRD section 20.7 example). */
 export interface LanguageProgressStats {

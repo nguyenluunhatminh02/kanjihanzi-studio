@@ -20,7 +20,16 @@
  *
  * Idempotent: re-running the seed will not create duplicates.
  */
-import { PrismaClient, Prisma, ScriptVariant, ReadingType, QualityStatus, ContentStatus, UserRole, UserStatus } from '@prisma/client';
+import {
+  PrismaClient,
+  Prisma,
+  ScriptVariant,
+  ReadingType,
+  QualityStatus,
+  ContentStatus,
+  UserRole,
+  UserStatus,
+} from '@prisma/client';
 import { hash } from '@node-rs/argon2';
 import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
@@ -43,20 +52,75 @@ const JA_CURRICULUM_VERSION = 'jlpt-oriented-2026';
 const ZH_CURRICULUM_VERSION = 'zh-general-2026';
 
 const JA_LEVELS = [
-  { code: 'N5', name: 'N5 Beginner', sortOrder: 0, description: 'Numbers, days, people, directions, basic concepts' },
-  { code: 'N4', name: 'N4 Elementary', sortOrder: 1, description: 'Daily activities, places, common verbs and adjectives' },
-  { code: 'N3', name: 'N3 Intermediate', sortOrder: 2, description: 'Common abstract vocabulary and social contexts' },
-  { code: 'N2', name: 'N2 Upper-Intermediate', sortOrder: 3, description: 'News, work, society and more abstract vocabulary' },
-  { code: 'N1', name: 'N1 Advanced', sortOrder: 4, description: 'Advanced written vocabulary and less common forms' },
+  {
+    code: 'N5',
+    name: 'N5 Beginner',
+    sortOrder: 0,
+    description: 'Numbers, days, people, directions, basic concepts',
+  },
+  {
+    code: 'N4',
+    name: 'N4 Elementary',
+    sortOrder: 1,
+    description: 'Daily activities, places, common verbs and adjectives',
+  },
+  {
+    code: 'N3',
+    name: 'N3 Intermediate',
+    sortOrder: 2,
+    description: 'Common abstract vocabulary and social contexts',
+  },
+  {
+    code: 'N2',
+    name: 'N2 Upper-Intermediate',
+    sortOrder: 3,
+    description: 'News, work, society and more abstract vocabulary',
+  },
+  {
+    code: 'N1',
+    name: 'N1 Advanced',
+    sortOrder: 4,
+    description: 'Advanced written vocabulary and less common forms',
+  },
 ] as const;
 
 const ZH_LEVELS = [
-  { code: 'BEGINNER', name: 'Beginner', sortOrder: 0, description: 'Basic strokes, radicals and common characters' },
-  { code: 'ELEMENTARY', name: 'Elementary', sortOrder: 1, description: 'Daily life, family, time and common activities' },
-  { code: 'PRE_INTERMEDIATE', name: 'Pre-Intermediate', sortOrder: 2, description: 'Frequently used words and everyday contexts' },
-  { code: 'INTERMEDIATE', name: 'Intermediate', sortOrder: 3, description: 'Work, education, society and compound vocabulary' },
-  { code: 'UPPER_INTERMEDIATE', name: 'Upper-Intermediate', sortOrder: 4, description: 'Complex characters and longer texts' },
-  { code: 'ADVANCED', name: 'Advanced', sortOrder: 5, description: 'Less common characters and academic vocabulary' },
+  {
+    code: 'BEGINNER',
+    name: 'Beginner',
+    sortOrder: 0,
+    description: 'Basic strokes, radicals and common characters',
+  },
+  {
+    code: 'ELEMENTARY',
+    name: 'Elementary',
+    sortOrder: 1,
+    description: 'Daily life, family, time and common activities',
+  },
+  {
+    code: 'PRE_INTERMEDIATE',
+    name: 'Pre-Intermediate',
+    sortOrder: 2,
+    description: 'Frequently used words and everyday contexts',
+  },
+  {
+    code: 'INTERMEDIATE',
+    name: 'Intermediate',
+    sortOrder: 3,
+    description: 'Work, education, society and compound vocabulary',
+  },
+  {
+    code: 'UPPER_INTERMEDIATE',
+    name: 'Upper-Intermediate',
+    sortOrder: 4,
+    description: 'Complex characters and longer texts',
+  },
+  {
+    code: 'ADVANCED',
+    name: 'Advanced',
+    sortOrder: 5,
+    description: 'Less common characters and academic vocabulary',
+  },
 ] as const;
 
 // ---------------------------------------------------------------------------
@@ -195,7 +259,11 @@ function buildJaCurriculum(): Map<string, SeedLessonUnit[]> {
     N5: [
       {
         title: 'Unit 01 - Numbers',
-        lessonTitles: ['Lesson 01 - Numbers 1-5', 'Lesson 02 - Numbers 6-10', 'Lesson 03 - Large Numbers'],
+        lessonTitles: [
+          'Lesson 01 - Numbers 1-5',
+          'Lesson 02 - Numbers 6-10',
+          'Lesson 03 - Large Numbers',
+        ],
         characters: levelGlyphs.N5,
       },
     ],
@@ -320,7 +388,8 @@ export async function seed(client: PrismaClient = prisma): Promise<void> {
     sourceUrl: 'https://github.com/kanjihanzi/studio-seed',
     licenseName: 'Synthetic seed - project-internal, CC0',
     licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
-    copyrightNotice: 'Synthetic seed data generated for KanjiHanzi Studio development. Released under CC0 1.0 Universal.',
+    copyrightNotice:
+      'Synthetic seed data generated for KanjiHanzi Studio development. Released under CC0 1.0 Universal.',
     version: SEED_DATASET_VERSION,
   });
   // ZH stroke sets are ingested from hanzi-writer-data (Arphic Public License).
@@ -347,7 +416,8 @@ export async function seed(client: PrismaClient = prisma): Promise<void> {
     code: 'ja-jlpt',
     name: 'Japanese Kanji (JLPT-oriented)',
     curriculumVersion: JA_CURRICULUM_VERSION,
-    description: 'JLPT-oriented Kanji learning track covering N5 through N1 levels. This is a curated learning pathway, not an official JLPT syllabus.',
+    description:
+      'JLPT-oriented Kanji learning track covering N5 through N1 levels. This is a curated learning pathway, not an official JLPT syllabus.',
     status: ContentStatus.PUBLISHED,
   });
 
@@ -397,7 +467,11 @@ export async function seed(client: PrismaClient = prisma): Promise<void> {
       meaningSummary: ch.meaningSummary,
       radical: ch.radical ?? null,
       strokeCount: ch.strokeCount,
-      readings: ch.readings.map((r) => ({ type: r.type as ReadingType, reading: r.reading, sortOrder: r.sortOrder })),
+      readings: ch.readings.map((r) => ({
+        type: r.type as ReadingType,
+        reading: r.reading,
+        sortOrder: r.sortOrder,
+      })),
       meanings: ch.meanings.map((m, i) => ({ meaning: m, language: 'en', sortOrder: i })),
       vocabulary: SEED_VOCABULARY[ch.glyph] ?? [],
     });
@@ -414,7 +488,11 @@ export async function seed(client: PrismaClient = prisma): Promise<void> {
       meaningSummary: ch.meaningSummary,
       radical: ch.radical ?? null,
       strokeCount: ch.strokeCount,
-      readings: ch.readings.map((r) => ({ type: r.type as ReadingType, reading: r.reading, sortOrder: r.sortOrder })),
+      readings: ch.readings.map((r) => ({
+        type: r.type as ReadingType,
+        reading: r.reading,
+        sortOrder: r.sortOrder,
+      })),
       meanings: ch.meanings.map((m, i) => ({ meaning: m, language: 'en', sortOrder: i })),
       vocabulary: SEED_VOCABULARY[ch.glyph] ?? [],
     });
@@ -449,7 +527,8 @@ export async function seed(client: PrismaClient = prisma): Promise<void> {
     if (!ch) continue;
     const assetPath = resolveSeedAssetPath('ja', glyph);
     const meta = assetPath ? inspectSeedAsset(assetPath) : null;
-    const ingested = meta !== null && meta.license === 'CC BY-SA 3.0' && meta.qualityStatus === 'REVIEWED';
+    const ingested =
+      meta !== null && meta.license === 'CC BY-SA 3.0' && meta.qualityStatus === 'REVIEWED';
     const checksum = assetPath
       ? contentChecksum(assetPath)
       : computeChecksum(glyph, ch.strokeCount, 'ja');
@@ -556,7 +635,9 @@ export async function seed(client: PrismaClient = prisma): Promise<void> {
     by: ['qualityStatus'],
     _count: { _all: true },
   });
-  const characterCounts = await client.$queryRaw<Array<{ quality_status: string; characters: bigint }>>`
+  const characterCounts = await client.$queryRaw<
+    Array<{ quality_status: string; characters: bigint }>
+  >`
     SELECT quality_status, COUNT(DISTINCT character_id) AS characters
     FROM character_stroke_sets
     GROUP BY quality_status
@@ -564,7 +645,8 @@ export async function seed(client: PrismaClient = prisma): Promise<void> {
   `;
   console.log('[seed] character counts by quality status:');
   for (const row of characterCounts) {
-    const sets = qualityCounts.find((q) => q.qualityStatus === row.quality_status)?._count._all ?? 0;
+    const sets =
+      qualityCounts.find((q) => q.qualityStatus === row.quality_status)?._count._all ?? 0;
     console.log(`  ${row.quality_status}: ${row.characters} characters (${sets} stroke sets)`);
   }
   console.log('[seed] done');
@@ -582,14 +664,17 @@ async function upsertLanguage(client: PrismaClient, code: string, name: string) 
   });
 }
 
-async function upsertDatasetSource(client: PrismaClient, data: {
-  name: string;
-  sourceUrl: string;
-  licenseName: string;
-  licenseUrl: string;
-  copyrightNotice: string;
-  version: string;
-}) {
+async function upsertDatasetSource(
+  client: PrismaClient,
+  data: {
+    name: string;
+    sourceUrl: string;
+    licenseName: string;
+    licenseUrl: string;
+    copyrightNotice: string;
+    version: string;
+  },
+) {
   const existing = await client.datasetSource.findFirst({
     where: { name: data.name, version: data.version },
   });
@@ -607,14 +692,17 @@ async function upsertDatasetSource(client: PrismaClient, data: {
   return client.datasetSource.create({ data });
 }
 
-async function upsertTrack(client: PrismaClient, data: {
-  languageId: string;
-  code: string;
-  name: string;
-  curriculumVersion: string;
-  description: string;
-  status: ContentStatus;
-}) {
+async function upsertTrack(
+  client: PrismaClient,
+  data: {
+    languageId: string;
+    code: string;
+    name: string;
+    curriculumVersion: string;
+    description: string;
+    status: ContentStatus;
+  },
+) {
   const existing = await client.learningTrack.findFirst({
     where: { languageId: data.languageId, code: data.code },
   });
@@ -632,13 +720,16 @@ async function upsertTrack(client: PrismaClient, data: {
   return client.learningTrack.create({ data });
 }
 
-async function upsertLevel(client: PrismaClient, data: {
-  trackId: string;
-  code: string;
-  name: string;
-  sortOrder: number;
-  description: string;
-}) {
+async function upsertLevel(
+  client: PrismaClient,
+  data: {
+    trackId: string;
+    code: string;
+    name: string;
+    sortOrder: number;
+    description: string;
+  },
+) {
   const existing = await client.learningLevel.findFirst({
     where: { trackId: data.trackId, code: data.code },
   });
@@ -655,18 +746,21 @@ async function upsertLevel(client: PrismaClient, data: {
   return client.learningLevel.create({ data });
 }
 
-async function upsertCharacter(client: PrismaClient, data: {
-  glyph: string;
-  unicodeSequence: string;
-  languageCode: string;
-  scriptVariant: ScriptVariant;
-  meaningSummary: string;
-  radical: string | null;
-  strokeCount: number;
-  readings: SeedReading[];
-  meanings: { meaning: string; language: string; sortOrder: number }[];
-  vocabulary?: SeedVocabularyEntry[];
-}) {
+async function upsertCharacter(
+  client: PrismaClient,
+  data: {
+    glyph: string;
+    unicodeSequence: string;
+    languageCode: string;
+    scriptVariant: ScriptVariant;
+    meaningSummary: string;
+    radical: string | null;
+    strokeCount: number;
+    readings: SeedReading[];
+    meanings: { meaning: string; language: string; sortOrder: number }[];
+    vocabulary?: SeedVocabularyEntry[];
+  },
+) {
   const existing = await client.character.findFirst({
     where: {
       languageCode: data.languageCode,
@@ -745,18 +839,21 @@ async function upsertCharacter(client: PrismaClient, data: {
   });
 }
 
-async function upsertStrokeSet(client: PrismaClient, data: {
-  characterId: string;
-  sourceId: string;
-  writingStandard: string;
-  datasetVersion: string;
-  strokeCount: number;
-  coordinateSystem: Record<string, number>;
-  assetKey: string;
-  checksum: string;
-  directionVerified: boolean;
-  qualityStatus: QualityStatus;
-}) {
+async function upsertStrokeSet(
+  client: PrismaClient,
+  data: {
+    characterId: string;
+    sourceId: string;
+    writingStandard: string;
+    datasetVersion: string;
+    strokeCount: number;
+    coordinateSystem: Record<string, number>;
+    assetKey: string;
+    checksum: string;
+    directionVerified: boolean;
+    qualityStatus: QualityStatus;
+  },
+) {
   // One primary stroke set per character per writing standard. Match on
   // characterId+writingStandard so datasetVersion/checksum/quality updates
   // rewrite in place (idempotent) instead of leaving stale rows behind.
@@ -785,13 +882,16 @@ async function upsertStrokeSet(client: PrismaClient, data: {
   return client.characterStrokeSet.create({ data });
 }
 
-async function upsertCurriculumMapping(client: PrismaClient, data: {
-  characterId: string;
-  trackId: string;
-  levelId: string;
-  curriculumVersion: string;
-  classification: string;
-}) {
+async function upsertCurriculumMapping(
+  client: PrismaClient,
+  data: {
+    characterId: string;
+    trackId: string;
+    levelId: string;
+    curriculumVersion: string;
+    classification: string;
+  },
+) {
   const existing = await client.curriculumCharacterMapping.findFirst({
     where: {
       characterId: data.characterId,
@@ -845,7 +945,10 @@ async function seedLessonsForLevel(
 
   for (const unit of units) {
     // Distribute characters across lessons within the unit
-    const charsPerLesson = Math.max(5, Math.min(8, Math.ceil(unit.characters.length / unit.lessonTitles.length)));
+    const charsPerLesson = Math.max(
+      5,
+      Math.min(8, Math.ceil(unit.characters.length / unit.lessonTitles.length)),
+    );
     const chunks = chunkArray(unit.characters, charsPerLesson);
 
     for (let i = 0; i < unit.lessonTitles.length && i < chunks.length; i++) {
@@ -881,13 +984,16 @@ async function seedLessonsForLevel(
   }
 }
 
-async function upsertLesson(client: PrismaClient, data: {
-  levelId: string;
-  title: string;
-  description: string;
-  sortOrder: number;
-  estimatedMinutes: number;
-}) {
+async function upsertLesson(
+  client: PrismaClient,
+  data: {
+    levelId: string;
+    title: string;
+    description: string;
+    sortOrder: number;
+    estimatedMinutes: number;
+  },
+) {
   const existing = await client.lesson.findFirst({
     where: { levelId: data.levelId, title: data.title },
   });
@@ -914,12 +1020,15 @@ async function upsertLesson(client: PrismaClient, data: {
   });
 }
 
-async function upsertLessonCharacter(client: PrismaClient, data: {
-  lessonId: string;
-  characterId: string;
-  sortOrder: number;
-  isRequired: boolean;
-}) {
+async function upsertLessonCharacter(
+  client: PrismaClient,
+  data: {
+    lessonId: string;
+    characterId: string;
+    sortOrder: number;
+    isRequired: boolean;
+  },
+) {
   const existing = await client.lessonCharacter.findFirst({
     where: { lessonId: data.lessonId, characterId: data.characterId },
   });
@@ -951,11 +1060,7 @@ function contentChecksum(filePath: string): string {
 function resolveSeedAssetPath(lang: 'ja' | 'zh', glyph: string): string | null {
   const repoRoot = resolve(__dirname, '..', '..', '..');
   const seedDir = join(repoRoot, 'packages', 'stroke-data', 'seed', lang);
-  const unicodeHex = glyph
-    .codePointAt(0)
-    ?.toString(16)
-    .padStart(4, '0')
-    .toUpperCase();
+  const unicodeHex = glyph.codePointAt(0)?.toString(16).padStart(4, '0').toUpperCase();
   if (!unicodeHex) return null;
   const candidates =
     lang === 'ja'
@@ -1008,11 +1113,7 @@ function copySeedAsset(lang: 'ja' | 'zh', glyph: string, assetKey: string): void
   const repoRoot = resolve(__dirname, '..', '..', '..');
   const seedDir = join(repoRoot, 'packages', 'stroke-data', 'seed', lang);
   // Seed layout: ja uses kanji/<hex>.json, zh uses simplified|traditional/U+<hex>.json.
-  const unicodeHex = glyph
-    .codePointAt(0)
-    ?.toString(16)
-    .padStart(4, '0')
-    .toUpperCase();
+  const unicodeHex = glyph.codePointAt(0)?.toString(16).padStart(4, '0').toUpperCase();
   if (!unicodeHex) return;
   const candidates =
     lang === 'ja'
@@ -1024,14 +1125,16 @@ function copySeedAsset(lang: 'ja' | 'zh', glyph: string, assetKey: string): void
   const source = candidates.find((p) => existsSync(p));
   if (!source) return;
   const assetsRoot =
-    process.env.STROKE_ASSETS_DIR ||
-    join(repoRoot, 'apps', 'api', 'public', 'strokes');
+    process.env.STROKE_ASSETS_DIR || join(repoRoot, 'apps', 'api', 'public', 'strokes');
   const dest = join(assetsRoot, assetKey);
   mkdirSync(dirname(dest), { recursive: true });
   copyFileSync(source, dest);
 }
 
-function findLevelForGlyph(glyph: string, curriculum: Map<string, SeedLessonUnit[]>): string | null {
+function findLevelForGlyph(
+  glyph: string,
+  curriculum: Map<string, SeedLessonUnit[]>,
+): string | null {
   for (const [levelCode, units] of curriculum) {
     for (const unit of units) {
       if (unit.characters.includes(glyph)) {

@@ -14,10 +14,7 @@ export interface RateLimitConfig {
  * Declare a simple fixed-window rate limit for analytics routes (PRD section 20.1).
  * Enforced by AnalyticsRateLimitGuard with an in-memory counter keyed by route + IP.
  */
-export function RateLimit(
-  limit: number,
-  windowMs: number,
-): MethodDecorator & ClassDecorator {
+export function RateLimit(limit: number, windowMs: number): MethodDecorator & ClassDecorator {
   return applyDecorators(
     SetMetadata(RATE_LIMIT_KEY, { limit, windowMs } satisfies RateLimitConfig),
   );

@@ -8,42 +8,42 @@
  * Run: npx tsx packages/stroke-data/scripts/import-kanjivg.ts
  */
 
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-import { KanjiVGAdapter } from "../src/import/adapters/kanjivg.adapter";
-import { normalizeRecord } from "../src/import";
-import { validateSourceRecord, validateNormalizedRecord } from "../src/import/validate";
-import type { SeedIndex, SeedIndexEntry, SeedStrokeAsset } from "../src/types";
-import type { ReferenceStroke, StrokeQualityStatus } from "@kanjihanzi/shared";
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { KanjiVGAdapter } from '../src/import/adapters/kanjivg.adapter';
+import { normalizeRecord } from '../src/import';
+import { validateSourceRecord, validateNormalizedRecord } from '../src/import/validate';
+import type { SeedIndex, SeedIndexEntry, SeedStrokeAsset } from '../src/types';
+import type { ReferenceStroke, StrokeQualityStatus } from '@kanjihanzi/shared';
 
-const HERE = resolve(fileURLToPath(import.meta.url), "..");
-const PKG_ROOT = resolve(HERE, "..");
-const SEED_DIR = join(PKG_ROOT, "seed", "ja");
-const KANJIVG_DIR = join(PKG_ROOT, "sources", "kanjivg", "kanji");
-const INDEX_PATH = join(SEED_DIR, "index.json");
+const HERE = resolve(fileURLToPath(import.meta.url), '..');
+const PKG_ROOT = resolve(HERE, '..');
+const SEED_DIR = join(PKG_ROOT, 'seed', 'ja');
+const KANJIVG_DIR = join(PKG_ROOT, 'sources', 'kanjivg', 'kanji');
+const INDEX_PATH = join(SEED_DIR, 'index.json');
 
-const DATASET_VERSION = "seed-2026.01";
-const WRITING_STANDARD = "JAPANESE_STANDARD";
-const SCRIPT_VARIANT = "JAPANESE_KANJI" as const;
+const DATASET_VERSION = 'seed-2026.01';
+const WRITING_STANDARD = 'JAPANESE_STANDARD';
+const SCRIPT_VARIANT = 'JAPANESE_KANJI' as const;
 
 const KANJIVG_SOURCE = {
-  name: "KanjiVG",
+  name: 'KanjiVG',
   notes:
-    "Stroke paths from KanjiVG by Ulrich Apel (https://kanjivg.tagaini.net/), " +
-    "converted via @kanjihanzi/stroke-data KanjiVG adapter. " +
-    "Licensed CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0/. " +
-    "Copyright (C) 2009/2010/2011 Ulrich Apel.",
-  license: "CC BY-SA 3.0",
+    'Stroke paths from KanjiVG by Ulrich Apel (https://kanjivg.tagaini.net/), ' +
+    'converted via @kanjihanzi/stroke-data KanjiVG adapter. ' +
+    'Licensed CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0/. ' +
+    'Copyright (C) 2009/2010/2011 Ulrich Apel.',
+  license: 'CC BY-SA 3.0',
 } as const;
 
 const SYNTHETIC_SOURCE = {
-  name: "kanjihanzi-studio-synthetic-ja",
+  name: 'kanjihanzi-studio-synthetic-ja',
   notes:
-    "SYNTHETIC PLACEHOLDER (not in KanjiVG): deterministic centerlines for " +
-    "pipeline testing. Not a licensed handwriting corpus. " +
-    "license=UNVERIFIED-SEED",
-  license: "UNVERIFIED-SEED",
+    'SYNTHETIC PLACEHOLDER (not in KanjiVG): deterministic centerlines for ' +
+    'pipeline testing. Not a licensed handwriting corpus. ' +
+    'license=UNVERIFIED-SEED',
+  license: 'UNVERIFIED-SEED',
 } as const;
 
 function round4(n: number): number {
@@ -55,26 +55,26 @@ function clamp01(n: number): number {
 }
 
 function toHexFilename(unicodeSequence: string): string {
-  const hex = unicodeSequence.replace(/^U\+/i, "").toLowerCase();
-  return `${hex.padStart(5, "0")}.svg`;
+  const hex = unicodeSequence.replace(/^U\+/i, '').toLowerCase();
+  return `${hex.padStart(5, '0')}.svg`;
 }
 
 interface ExistingAsset extends SeedStrokeAsset {
   characterId: string;
   glyph: string;
   unicodeSequence: string;
-  languageCode: "ja";
+  languageCode: 'ja';
   strokeCount: number;
   strokes: ReferenceStroke[];
   source: { name: string; notes: string; license: string };
 }
 
 function loadIndex(): SeedIndex {
-  return JSON.parse(readFileSync(INDEX_PATH, "utf8")) as SeedIndex;
+  return JSON.parse(readFileSync(INDEX_PATH, 'utf8')) as SeedIndex;
 }
 
 function loadAsset(relPath: string): ExistingAsset {
-  return JSON.parse(readFileSync(join(SEED_DIR, relPath), "utf8")) as ExistingAsset;
+  return JSON.parse(readFileSync(join(SEED_DIR, relPath), 'utf8')) as ExistingAsset;
 }
 
 /**
@@ -86,7 +86,7 @@ function convertKanjiVg(
   entry: SeedIndexEntry,
   existing: ExistingAsset,
 ): SeedStrokeAsset | null {
-  const xml = readFileSync(svgPath, "utf8");
+  const xml = readFileSync(svgPath, 'utf8');
   const adapter = new KanjiVGAdapter();
   const parsed = adapter.parse(xml);
   const record = parsed.records[0];
@@ -95,7 +95,7 @@ function convertKanjiVg(
   const sourceIssues = validateSourceRecord(record);
   if (sourceIssues.length > 0) {
     console.warn(
-      `  ! ${entry.glyph}: source validation failed: ${sourceIssues.map((i) => i.code).join(", ")}`,
+      `  ! ${entry.glyph}: source validation failed: ${sourceIssues.map((i) => i.code).join(', ')}`,
     );
     return null;
   }
@@ -108,7 +108,7 @@ function convertKanjiVg(
   const normIssues = validateNormalizedRecord(normalized);
   if (normIssues.length > 0) {
     console.warn(
-      `  ! ${entry.glyph}: normalized validation failed: ${normIssues.map((i) => i.code).join(", ")}`,
+      `  ! ${entry.glyph}: normalized validation failed: ${normIssues.map((i) => i.code).join(', ')}`,
     );
     return null;
   }
@@ -140,7 +140,7 @@ function convertKanjiVg(
       outlinePath: s.outlinePath,
       // KanjiVG path direction is the writing direction.
       directionVerified: true,
-      qualityStatus: "REVIEWED" as StrokeQualityStatus,
+      qualityStatus: 'REVIEWED' as StrokeQualityStatus,
     };
   });
 
@@ -148,7 +148,7 @@ function convertKanjiVg(
     characterId: existing.characterId,
     glyph: entry.glyph,
     unicodeSequence: entry.unicodeSequence,
-    languageCode: "ja",
+    languageCode: 'ja',
     scriptVariant: SCRIPT_VARIANT,
     writingStandard: WRITING_STANDARD,
     datasetVersion: DATASET_VERSION,
@@ -166,7 +166,7 @@ function markSynthetic(existing: ExistingAsset, entry: SeedIndexEntry): SeedStro
     characterId: existing.characterId,
     glyph: entry.glyph,
     unicodeSequence: entry.unicodeSequence,
-    languageCode: "ja",
+    languageCode: 'ja',
     scriptVariant: SCRIPT_VARIANT,
     writingStandard: WRITING_STANDARD,
     datasetVersion: DATASET_VERSION,
@@ -174,7 +174,7 @@ function markSynthetic(existing: ExistingAsset, entry: SeedIndexEntry): SeedStro
     strokes: existing.strokes.map((s) => ({
       ...s,
       directionVerified: false,
-      qualityStatus: "UNVERIFIED" as StrokeQualityStatus,
+      qualityStatus: 'UNVERIFIED' as StrokeQualityStatus,
     })),
   };
 }
@@ -196,25 +196,21 @@ function main(): void {
       const converted = convertKanjiVg(svgPath, entry, existing);
       if (converted) {
         asset = converted;
-        qualityStatus = "REVIEWED";
+        qualityStatus = 'REVIEWED';
         kanjivgCount += 1;
       } else {
         asset = markSynthetic(existing, entry);
-        qualityStatus = "UNVERIFIED";
+        qualityStatus = 'UNVERIFIED';
         syntheticCount += 1;
       }
     } else {
       asset = markSynthetic(existing, entry);
-      qualityStatus = "UNVERIFIED";
+      qualityStatus = 'UNVERIFIED';
       syntheticCount += 1;
       console.warn(`  ! ${entry.glyph} ${entry.unicodeSequence}: no KanjiVG SVG (${svgName})`);
     }
 
-    writeFileSync(
-      join(SEED_DIR, entry.path),
-      `${JSON.stringify(asset, null, 2)}\n`,
-      "utf8",
-    );
+    writeFileSync(join(SEED_DIR, entry.path), `${JSON.stringify(asset, null, 2)}\n`, 'utf8');
 
     return {
       ...entry,
@@ -225,11 +221,10 @@ function main(): void {
 
   const nextIndex: SeedIndex = {
     ...index,
-    generator:
-      "@kanjihanzi/stroke-data seed/ja generator (KanjiVG r20260714 import)",
+    generator: '@kanjihanzi/stroke-data seed/ja generator (KanjiVG r20260714 import)',
     characters,
   };
-  writeFileSync(INDEX_PATH, `${JSON.stringify(nextIndex, null, 2)}\n`, "utf8");
+  writeFileSync(INDEX_PATH, `${JSON.stringify(nextIndex, null, 2)}\n`, 'utf8');
 
   console.log(
     `[import-kanjivg] done: ${kanjivgCount} KanjiVG, ${syntheticCount} synthetic fallback`,

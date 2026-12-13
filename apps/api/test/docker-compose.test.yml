@@ -15,4 +15,4 @@
 services:
   postgres:
     ports: !override
-      - "127.0.0.1:5438:5432"
+      - '127.0.0.1:5438:5432'

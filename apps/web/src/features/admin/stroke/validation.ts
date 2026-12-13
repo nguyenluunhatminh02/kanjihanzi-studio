@@ -6,10 +6,7 @@
  * suite on /admin/stroke-data/:id/validate; both feed ValidationReport.
  */
 
-import type {
-  ImportStrokeDataRequest,
-  StrokeDataValidationIssue,
-} from "@kanjihanzi/shared";
+import type { ImportStrokeDataRequest, StrokeDataValidationIssue } from '@kanjihanzi/shared';
 
 /** Result of validating an import draft. */
 export interface DraftValidationResult {
@@ -17,11 +14,7 @@ export interface DraftValidationResult {
   issues: StrokeDataValidationIssue[];
 }
 
-const SCRIPT_VARIANTS = [
-  "JAPANESE_KANJI",
-  "CHINESE_SIMPLIFIED",
-  "CHINESE_TRADITIONAL",
-];
+const SCRIPT_VARIANTS = ['JAPANESE_KANJI', 'CHINESE_SIMPLIFIED', 'CHINESE_TRADITIONAL'];
 
 /**
  * Validate an import draft against the PRD 21.4 checks that apply to the
@@ -30,31 +23,29 @@ const SCRIPT_VARIANTS = [
  * Checks intentionally mirror apps/api StrokeDataValidator so pre-import
  * feedback matches the server report.
  */
-export function validateImportDraft(
-  request: ImportStrokeDataRequest
-): DraftValidationResult {
+export function validateImportDraft(request: ImportStrokeDataRequest): DraftValidationResult {
   const issues: StrokeDataValidationIssue[] = [];
 
   // Unicode sequence / identity is checked server-side against the character
   // record; here we require the glyph-facing fields to be present at all.
-  if (!request.characterId || request.characterId.trim() === "") {
+  if (!request.characterId || request.characterId.trim() === '') {
     issues.push({
-      code: "MISSING_CHARACTER_ID",
-      message: "Character id is required",
+      code: 'MISSING_CHARACTER_ID',
+      message: 'Character id is required',
     });
   }
 
   // Language and script variant presence (PRD 21.4).
   if (!SCRIPT_VARIANTS.includes(request.scriptVariant)) {
     issues.push({
-      code: "MISSING_LANGUAGE_OR_SCRIPT",
+      code: 'MISSING_LANGUAGE_OR_SCRIPT',
       message: `Script variant "${request.scriptVariant}" is missing or not supported`,
     });
   }
-  if (!request.writingStandard || request.writingStandard.trim() === "") {
+  if (!request.writingStandard || request.writingStandard.trim() === '') {
     issues.push({
-      code: "MISSING_WRITING_STANDARD",
-      message: "Writing standard is required",
+      code: 'MISSING_WRITING_STANDARD',
+      message: 'Writing standard is required',
     });
   }
 
@@ -65,7 +56,7 @@ export function validateImportDraft(
     request.strokeCount !== request.strokes.length
   ) {
     issues.push({
-      code: "STROKE_COUNT_MISMATCH",
+      code: 'STROKE_COUNT_MISMATCH',
       message: `Asset declares strokeCount=${request.strokeCount} but has ${request.strokes.length} stroke(s)`,
     });
   }
@@ -80,8 +71,8 @@ export function validateImportDraft(
     cs.height <= 0
   ) {
     issues.push({
-      code: "INVALID_COORDINATE_SYSTEM",
-      message: "Coordinate system dimensions must be positive finite numbers",
+      code: 'INVALID_COORDINATE_SYSTEM',
+      message: 'Coordinate system dimensions must be positive finite numbers',
     });
   }
 
@@ -89,7 +80,7 @@ export function validateImportDraft(
     // Index ordering (position must match declared index).
     if (stroke.index !== index) {
       issues.push({
-        code: "STROKE_INDEX_MISMATCH",
+        code: 'STROKE_INDEX_MISMATCH',
         message: `Stroke index ${stroke.index} does not match position ${index}`,
         strokeIndex: index,
       });
@@ -98,14 +89,14 @@ export function validateImportDraft(
     // Geometry: non-empty centerline with at least two points.
     if (!stroke.centerline || stroke.centerline.length === 0) {
       issues.push({
-        code: "EMPTY_CENTERLINE",
-        message: "Stroke centerline is empty",
+        code: 'EMPTY_CENTERLINE',
+        message: 'Stroke centerline is empty',
         strokeIndex: index,
       });
     } else if (stroke.centerline.length < 2) {
       issues.push({
-        code: "INVALID_STROKE_GEOMETRY",
-        message: "Stroke centerline needs at least two points to render",
+        code: 'INVALID_STROKE_GEOMETRY',
+        message: 'Stroke centerline needs at least two points to render',
         strokeIndex: index,
       });
     }
@@ -113,8 +104,8 @@ export function validateImportDraft(
     // Anchors required for direction evaluation.
     if (!stroke.startAnchor || !stroke.endAnchor) {
       issues.push({
-        code: "MISSING_ANCHORS",
-        message: "Stroke missing start or end anchor",
+        code: 'MISSING_ANCHORS',
+        message: 'Stroke missing start or end anchor',
         strokeIndex: index,
       });
     }
@@ -127,46 +118,46 @@ export function validateImportDraft(
         point.x < 0 ||
         point.x > 1 ||
         point.y < 0 ||
-        point.y > 1
+        point.y > 1,
     );
     if (outOfBounds) {
       issues.push({
-        code: "COORDINATES_OUT_OF_BOUNDS",
-        message: "Stroke coordinates outside [0,1] range",
+        code: 'COORDINATES_OUT_OF_BOUNDS',
+        message: 'Stroke coordinates outside [0,1] range',
         strokeIndex: index,
       });
     }
 
     // Empty / malformed outline path when one is present.
-    if (stroke.outlinePath !== undefined && stroke.outlinePath.trim() === "") {
+    if (stroke.outlinePath !== undefined && stroke.outlinePath.trim() === '') {
       issues.push({
-        code: "MALFORMED_OUTLINE",
-        message: "Stroke has empty outline path",
+        code: 'MALFORMED_OUTLINE',
+        message: 'Stroke has empty outline path',
         strokeIndex: index,
       });
     }
 
     // Direction metadata must carry an explicit verification flag.
-    if (typeof stroke.directionVerified !== "boolean") {
+    if (typeof stroke.directionVerified !== 'boolean') {
       issues.push({
-        code: "INVALID_DIRECTION_STATUS",
-        message: "Direction verification status must be boolean",
+        code: 'INVALID_DIRECTION_STATUS',
+        message: 'Direction verification status must be boolean',
         strokeIndex: index,
       });
     }
   });
 
   // Source and license metadata complete (PRD 21.2 / 21.4).
-  if (!request.source?.name || request.source.name.trim() === "") {
+  if (!request.source?.name || request.source.name.trim() === '') {
     issues.push({
-      code: "MISSING_SOURCE_METADATA",
-      message: "Source name is required",
+      code: 'MISSING_SOURCE_METADATA',
+      message: 'Source name is required',
     });
   }
-  if (!request.source?.license || request.source.license.trim() === "") {
+  if (!request.source?.license || request.source.license.trim() === '') {
     issues.push({
-      code: "MISSING_SOURCE_METADATA",
-      message: "Source license is required",
+      code: 'MISSING_SOURCE_METADATA',
+      message: 'Source license is required',
     });
   }
 

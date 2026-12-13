@@ -15,5 +15,7 @@ export interface RateLimitConfig {
  * Enforced by RateLimitGuard with an in-memory counter keyed by route + IP.
  */
 export function RateLimit(limit: number, windowMs: number): MethodDecorator & ClassDecorator {
-  return applyDecorators(SetMetadata(RATE_LIMIT_KEY, { limit, windowMs } satisfies RateLimitConfig));
+  return applyDecorators(
+    SetMetadata(RATE_LIMIT_KEY, { limit, windowMs } satisfies RateLimitConfig),
+  );
 }

@@ -1,9 +1,5 @@
 import Link from 'next/link';
-import {
-  CharacterWatermark,
-  InkBrushStroke,
-  InkSeal,
-} from './decorations';
+import { CharacterWatermark, InkBrushStroke, InkSeal } from './decorations';
 
 /**
  * Guest-first conversion band — start practicing without an account,
@@ -35,9 +31,8 @@ export function GuestCta() {
         </h2>
         <InkBrushStroke className="mt-4 h-5 w-40 text-[#c23a2b]" />
         <p className="mt-6 max-w-xl text-base leading-relaxed text-[#faf8f3]/70 sm:text-lg">
-          No signup wall. Pick a language, open a lesson, and draw. Guest
-          progress stays on your device — create an account later to sync across
-          devices.
+          No signup wall. Pick a language, open a lesson, and draw. Guest progress stays on your
+          device — create an account later to sync across devices.
         </p>
 
         <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:gap-4">

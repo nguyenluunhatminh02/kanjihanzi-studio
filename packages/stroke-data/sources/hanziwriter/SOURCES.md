@@ -1,16 +1,16 @@
 # hanzi-writer-data — stroke data source
 
-| Field | Value |
-| --- | --- |
-| **Name** | hanzi-writer-data |
-| **URL (package)** | https://github.com/chanind/hanzi-writer-data |
-| **URL (npm)** | https://www.npmjs.com/package/hanzi-writer-data |
-| **URL (upstream extraction)** | https://github.com/skishore/makemeahanzi (Make Me A Hanzi) |
-| **License** | Arphic Public License (ARPHICPL) — see `ARPHICPL.TXT` in this directory |
-| **License URL** | https://github.com/chanind/hanzi-writer-data/blob/master/ARPHICPL.TXT |
-| **Copyright** | Arphic Technology Co., Ltd. (original fonts, 1999); stroke data extracted by Make Me A Hanzi (skishore) |
-| **Version** | 2.0.1 (npm dist-tag `latest` at ingest time) |
-| **Date ingested** | 2026-12-13 |
+| Field                         | Value                                                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------- |
+| **Name**                      | hanzi-writer-data                                                                                       |
+| **URL (package)**             | https://github.com/chanind/hanzi-writer-data                                                            |
+| **URL (npm)**                 | https://www.npmjs.com/package/hanzi-writer-data                                                         |
+| **URL (upstream extraction)** | https://github.com/skishore/makemeahanzi (Make Me A Hanzi)                                              |
+| **License**                   | Arphic Public License (ARPHICPL) — see `ARPHICPL.TXT` in this directory                                 |
+| **License URL**               | https://github.com/chanind/hanzi-writer-data/blob/master/ARPHICPL.TXT                                   |
+| **Copyright**                 | Arphic Technology Co., Ltd. (original fonts, 1999); stroke data extracted by Make Me A Hanzi (skishore) |
+| **Version**                   | 2.0.1 (npm dist-tag `latest` at ingest time)                                                            |
+| **Date ingested**             | 2026-12-13                                                                                              |
 
 ## Scope
 
@@ -40,7 +40,7 @@ as MIT-licensed. That repository does not exist (HTTP 404). The maintained
 data package is **chanind/hanzi-writer-data**, and its license is the
 **Arphic Public License**, not MIT: the stroke data was extracted from
 Arphic Technology fonts by the Make Me A Hanzi project. The Hanzi Writer
-*library* is MIT; the *data* is licensed separately under ARPHICPL.
+_library_ is MIT; the _data_ is licensed separately under ARPHICPL.
 
 `ARPHICPL.TXT` is retained unaltered here as required by that license.
 Do not re-label this data as MIT.

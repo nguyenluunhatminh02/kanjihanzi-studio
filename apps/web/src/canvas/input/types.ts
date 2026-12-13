@@ -2,7 +2,7 @@
  * Input controller types and configuration (PRD sections 16.4-16.6).
  */
 
-import type { NormalizedPoint, PointerSample, UserStroke } from "@kanjihanzi/shared";
+import type { NormalizedPoint, PointerSample, UserStroke } from '@kanjihanzi/shared';
 
 /** Configuration for the InputController. */
 export interface InputControllerOptions {

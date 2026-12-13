@@ -6,11 +6,7 @@ import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import {
-  loginRequestSchema,
-  type LoginRequestInput,
-  type ApiError,
-} from '@kanjihanzi/shared';
+import { loginRequestSchema, type LoginRequestInput, type ApiError } from '@kanjihanzi/shared';
 import { loginUser } from '@/features/auth/api';
 import { SESSION_QUERY_KEY } from '@/features/auth/useSession';
 import { Button, Input, Label, Card, CardContent } from '@/components/ui';
@@ -82,13 +78,11 @@ function LoginForm() {
           const details = apiError.details as Record<string, unknown>;
           if (Array.isArray(details.details)) {
             const fieldErrs: Record<string, string> = {};
-            (details.details as Array<{ field?: string; message: string }>).forEach(
-              (err) => {
-                if (err.field) {
-                  fieldErrs[err.field] = err.message;
-                }
-              },
-            );
+            (details.details as Array<{ field?: string; message: string }>).forEach((err) => {
+              if (err.field) {
+                fieldErrs[err.field] = err.message;
+              }
+            });
             setFieldErrors(fieldErrs);
           }
         }
@@ -158,7 +152,11 @@ function LoginForm() {
                 autoComplete="current-password"
                 aria-invalid={!!errors.password || !!fieldErrors.password}
                 aria-describedby={
-                  errors.password ? 'password-error' : fieldErrors.password ? 'password-api-error' : undefined
+                  errors.password
+                    ? 'password-error'
+                    : fieldErrors.password
+                      ? 'password-api-error'
+                      : undefined
                 }
                 {...register('password')}
               />

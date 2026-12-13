@@ -11,10 +11,6 @@ export {
   formatAttemptFeedback,
   formatStrokeFeedback,
   primaryError,
-} from "./messages";
+} from './messages';
 
-export type {
-  AttemptFeedbackInput,
-  StrokeFeedback,
-  StrokeFeedbackContext,
-} from "./types";
+export type { AttemptFeedbackInput, StrokeFeedback, StrokeFeedbackContext } from './types';

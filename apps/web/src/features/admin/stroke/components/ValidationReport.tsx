@@ -57,12 +57,8 @@ export function ValidationReport({ issues, valid }: ValidationReportProps) {
     );
   }
 
-  const errorCount = issues.filter(
-    (i) => ISSUE_SEVERITY[i.code] === 'error'
-  ).length;
-  const warningCount = issues.filter(
-    (i) => ISSUE_SEVERITY[i.code] === 'warning'
-  ).length;
+  const errorCount = issues.filter((i) => ISSUE_SEVERITY[i.code] === 'error').length;
+  const warningCount = issues.filter((i) => ISSUE_SEVERITY[i.code] === 'warning').length;
 
   return (
     <Card className="border-destructive/50">
@@ -85,12 +81,8 @@ export function ValidationReport({ issues, valid }: ValidationReportProps) {
             Validation Failed
           </span>
           <div className="flex gap-2">
-            {errorCount > 0 && (
-              <Badge variant="destructive">{errorCount} errors</Badge>
-            )}
-            {warningCount > 0 && (
-              <Badge variant="warning">{warningCount} warnings</Badge>
-            )}
+            {errorCount > 0 && <Badge variant="destructive">{errorCount} errors</Badge>}
+            {warningCount > 0 && <Badge variant="warning">{warningCount} warnings</Badge>}
           </div>
         </CardTitle>
       </CardHeader>
@@ -102,14 +94,11 @@ export function ValidationReport({ issues, valid }: ValidationReportProps) {
               severity === 'error'
                 ? 'destructive'
                 : severity === 'warning'
-                ? 'warning'
-                : 'secondary';
+                  ? 'warning'
+                  : 'secondary';
 
             return (
-              <li
-                key={index}
-                className="rounded-lg border border-border bg-muted/30 p-3"
-              >
+              <li key={index} className="rounded-lg border border-border bg-muted/30 p-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1">
                     <div className="flex items-center gap-2">

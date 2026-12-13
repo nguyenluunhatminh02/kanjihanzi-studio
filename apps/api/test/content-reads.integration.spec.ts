@@ -83,9 +83,7 @@ describe('curriculum reads (tracks / lessons / characters)', () => {
     });
 
     it('404s for an unknown track and 400s for a malformed id', async () => {
-      const missing = await agent.get(
-        `${API}/tracks/00000000-0000-4000-8000-000000000000`,
-      );
+      const missing = await agent.get(`${API}/tracks/00000000-0000-4000-8000-000000000000`);
       expect(missing.status).toBe(404);
 
       const malformed = await agent.get(`${API}/tracks/not-a-uuid`);
@@ -139,8 +137,7 @@ describe('curriculum reads (tracks / lessons / characters)', () => {
       const draft = await getDb().lesson.findFirst({
         where: { status: 'DRAFT' },
       });
-      const target =
-        draft?.id ?? '00000000-0000-4000-8000-000000000000';
+      const target = draft?.id ?? '00000000-0000-4000-8000-000000000000';
       const res = await agent.get(`${API}/lessons/${target}`);
       expect(res.status).toBe(404);
     });
@@ -149,9 +146,7 @@ describe('curriculum reads (tracks / lessons / characters)', () => {
   describe('GET /characters/:id/stroke-data and /vocabulary', () => {
     it('serves published stroke data for a seeded character', async () => {
       const character = await findSeededCharacter('ja');
-      const res = await agent.get(
-        `${API}/characters/${character.id}/stroke-data`,
-      );
+      const res = await agent.get(`${API}/characters/${character.id}/stroke-data`);
 
       expect(res.status).toBe(200);
       expect(res.body.data).toMatchObject({
@@ -177,9 +172,7 @@ describe('curriculum reads (tracks / lessons / characters)', () => {
 
     it('serves vocabulary examples for a seeded character', async () => {
       const character = await findSeededCharacter('ja');
-      const res = await agent.get(
-        `${API}/characters/${character.id}/vocabulary`,
-      );
+      const res = await agent.get(`${API}/characters/${character.id}/vocabulary`);
 
       expect(res.status).toBe(200);
       expect(Array.isArray(res.body.data)).toBe(true);

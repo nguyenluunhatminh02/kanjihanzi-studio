@@ -11,10 +11,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import type { LanguageCode, ScriptVariant } from '@kanjihanzi/shared';
-import {
-  CharacterMeaningDto,
-  CharacterReadingDto,
-} from './create-character.dto';
+import { CharacterMeaningDto, CharacterReadingDto } from './create-character.dto';
 
 /**
  * PATCH /admin/characters/:id body (PRD sections 20.9, 29.1).
@@ -78,8 +75,7 @@ export class UpdateCharacterDto {
   writingStandard?: string;
 
   @ApiPropertyOptional({
-    description:
-      'Full replacement set of readings; empty array clears all readings',
+    description: 'Full replacement set of readings; empty array clears all readings',
     type: [CharacterReadingDto],
   })
   @IsOptional()
@@ -88,8 +84,7 @@ export class UpdateCharacterDto {
   readings?: CharacterReadingDto[];
 
   @ApiPropertyOptional({
-    description:
-      'Full replacement set of meanings; empty array clears all meanings',
+    description: 'Full replacement set of meanings; empty array clears all meanings',
     type: [CharacterMeaningDto],
   })
   @IsOptional()

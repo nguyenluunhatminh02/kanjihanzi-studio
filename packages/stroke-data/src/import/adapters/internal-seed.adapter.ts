@@ -92,8 +92,7 @@ function parseStroke(raw: unknown, fallbackIndex: number): SourceStroke | undefi
       : undefined;
   const directionVerified =
     typeof raw['directionVerified'] === 'boolean' ? raw['directionVerified'] : undefined;
-  const qualityStatus =
-    typeof raw['qualityStatus'] === 'string' ? raw['qualityStatus'] : undefined;
+  const qualityStatus = typeof raw['qualityStatus'] === 'string' ? raw['qualityStatus'] : undefined;
 
   return {
     index,
@@ -119,15 +118,11 @@ function parseRecord(raw: unknown, _position: number): SourceRecord | undefined 
       : typeof raw['languageCode'] === 'string'
         ? raw['languageCode']
         : '';
-  const scriptVariant =
-    typeof raw['scriptVariant'] === 'string' ? raw['scriptVariant'] : '';
+  const scriptVariant = typeof raw['scriptVariant'] === 'string' ? raw['scriptVariant'] : '';
   const id = typeof raw['id'] === 'string' ? raw['id'] : '';
-  const strokeCount =
-    typeof raw['strokeCount'] === 'number' ? raw['strokeCount'] : 0;
-  const writingStandard =
-    typeof raw['writingStandard'] === 'string' ? raw['writingStandard'] : '';
-  const datasetVersion =
-    typeof raw['datasetVersion'] === 'string' ? raw['datasetVersion'] : '';
+  const strokeCount = typeof raw['strokeCount'] === 'number' ? raw['strokeCount'] : 0;
+  const writingStandard = typeof raw['writingStandard'] === 'string' ? raw['writingStandard'] : '';
+  const datasetVersion = typeof raw['datasetVersion'] === 'string' ? raw['datasetVersion'] : '';
   const coordinateSystem = asCoordinateSystem(raw['coordinateSystem']);
 
   const strokesRaw = Array.isArray(raw['strokes']) ? raw['strokes'] : [];
@@ -182,10 +177,7 @@ export class InternalSeedAdapter implements StrokeSourceAdapter {
         );
         return;
       }
-      if (
-        record.coordinateSystem.width === 0 ||
-        record.coordinateSystem.height === 0
-      ) {
+      if (record.coordinateSystem.width === 0 || record.coordinateSystem.height === 0) {
         warnings.push(
           `${this.name}: record at index ${index} has zero dimensions in coordinateSystem`,
         );

@@ -3,16 +3,12 @@
  * Shows completion checkmarks, estimated time, and character count.
  */
 
-import Link from "next/link";
-import type { LessonSummary } from "@kanjihanzi/shared";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import {
-  groupLessonsByUnit,
-  parseLessonTitle,
-  type LessonUnitGroup,
-} from "../api/queries";
+import Link from 'next/link';
+import type { LessonSummary } from '@kanjihanzi/shared';
+import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { groupLessonsByUnit, parseLessonTitle, type LessonUnitGroup } from '../api/queries';
 
 interface LessonListProps {
   lessons: LessonSummary[];
@@ -59,7 +55,7 @@ export function LessonListContainer({
       >
         <p className="font-medium text-destructive">Could not load lessons.</p>
         <p className="mt-1 text-sm text-muted-foreground">
-          {errorMessage ?? "Check your connection and try again."}
+          {errorMessage ?? 'Check your connection and try again.'}
         </p>
         {onRetry && (
           <Button variant="outline" className="mt-4" onClick={onRetry}>
@@ -142,19 +138,19 @@ function LessonRow({ lesson, isCompleted }: LessonRowProps) {
     <Link
       href={`/learn/lesson/${lesson.id}`}
       className={cn(
-        "group flex items-center gap-4 rounded-lg border border-border bg-card px-4 py-3",
-        "transition-all duration-150",
-        "hover:border-primary/30 hover:bg-accent/50",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        'group flex items-center gap-4 rounded-lg border border-border bg-card px-4 py-3',
+        'transition-all duration-150',
+        'hover:border-primary/30 hover:bg-accent/50',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
       )}
     >
       {/* Completion indicator */}
       <div
         className={cn(
-          "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-colors",
+          'flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-colors',
           isCompleted
-            ? "border-emerald-500 bg-emerald-500 text-white"
-            : "border-muted-foreground/30 text-transparent group-hover:border-primary/50",
+            ? 'border-emerald-500 bg-emerald-500 text-white'
+            : 'border-muted-foreground/30 text-transparent group-hover:border-primary/50',
         )}
         aria-hidden="true"
       >
@@ -178,13 +174,9 @@ function LessonRow({ lesson, isCompleted }: LessonRowProps) {
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium tracking-tight">{displayTitle}</p>
         <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-          {lesson.estimatedMinutes ? (
-            <span>{lesson.estimatedMinutes} min</span>
-          ) : null}
+          {lesson.estimatedMinutes ? <span>{lesson.estimatedMinutes} min</span> : null}
           {characterHint ? (
-            <span className="font-medium text-foreground/70">
-              {characterHint}
-            </span>
+            <span className="font-medium text-foreground/70">{characterHint}</span>
           ) : null}
         </div>
       </div>
@@ -219,11 +211,14 @@ function extractCharacterHint(title: string): string | null {
   // If the suffix contains CJK characters, show them as a preview
   const cjk = suffix.match(/[一-鿿぀-ゟ゠-ヿ]/g);
   if (cjk && cjk.length > 0) {
-    return cjk.join(" ");
+    return cjk.join(' ');
   }
   return null;
 }
 
 function slugify(text: string): string {
-  return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
 }

@@ -43,10 +43,7 @@ export class AdminAuditService {
   constructor(private readonly prisma: PrismaService) {}
 
   /** Persist one audit entry. Called inside the caller's transaction when possible. */
-  async record(
-    tx: Prisma.TransactionClient,
-    input: RecordAuditInput,
-  ): Promise<void> {
+  async record(tx: Prisma.TransactionClient, input: RecordAuditInput): Promise<void> {
     await tx.adminAuditLog.create({
       data: {
         adminUserId: input.adminUserId,
@@ -66,9 +63,7 @@ export class AdminAuditService {
    * Cursor-paginated audit log listing (PRD section 20.10).
    * Keyset on (createdAt DESC, id DESC).
    */
-  async list(
-    query: ListAuditQuery,
-  ): Promise<{ data: AdminAuditLogItem[]; page: PageMeta }> {
+  async list(query: ListAuditQuery): Promise<{ data: AdminAuditLogItem[]; page: PageMeta }> {
     const limit = Math.min(Math.max(query.limit ?? DEFAULT_LIMIT, 1), MAX_LIMIT);
     const cursor = query.cursor ? this.decodeCursor(query.cursor) : undefined;
 
@@ -127,9 +122,7 @@ export class AdminAuditService {
   /** Decode an opaque audit cursor; rejects malformed values. */
   private decodeCursor(encoded: string): AuditCursor {
     try {
-      const parsed: unknown = JSON.parse(
-        Buffer.from(encoded, 'base64url').toString('utf-8'),
-      );
+      const parsed: unknown = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf-8'));
       if (
         typeof parsed !== 'object' ||
         parsed === null ||

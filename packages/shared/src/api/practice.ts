@@ -2,12 +2,8 @@
  * Practice attempt DTOs (PRD section 20.6).
  */
 
-import type {
-  PracticeAttemptSummary,
-  PracticeMode,
-  PracticeResult,
-} from "../domain/types";
-import type { AttemptStrokeResult } from "../domain/stroke";
+import type { PracticeAttemptSummary, PracticeMode, PracticeResult } from '../domain/types';
+import type { AttemptStrokeResult } from '../domain/stroke';
 
 /**
  * POST /practice/attempts request body (PRD section 20.6 example).

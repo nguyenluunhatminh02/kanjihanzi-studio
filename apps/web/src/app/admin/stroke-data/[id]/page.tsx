@@ -13,23 +13,11 @@ import { useParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import type {
-  StrokeDataValidationIssue,
-  ValidateStrokeDataResponse,
-} from '@kanjihanzi/shared';
+import type { StrokeDataValidationIssue, ValidateStrokeDataResponse } from '@kanjihanzi/shared';
 import { apiClient } from '@/lib/api/client';
-import {
-  usePublishStrokeData,
-  useValidateStrokeData,
-} from '@/lib/api/hooks/useAdmin';
+import { usePublishStrokeData, useValidateStrokeData } from '@/lib/api/hooks/useAdmin';
 import { useAdminStrokeData } from '@/lib/api/hooks/useAdmin';
 import { StrokePreviewCanvas } from '@/features/admin/stroke/components/StrokePreviewCanvas';
 import { ValidationReport } from '@/features/admin/stroke/components/ValidationReport';
@@ -44,17 +32,19 @@ export default function StrokeSetDetailPage() {
   const { data: datasets, isLoading: listLoading, refetch } = useAdminStrokeData();
   const summary = useMemo(
     () => datasets?.find((item) => item.strokeSetId === strokeSetId),
-    [datasets, strokeSetId]
+    [datasets, strokeSetId],
   );
 
-  const { data: geometry, isLoading: geometryLoading, error: geometryError } =
-    useStrokeGeometry(strokeSetId);
+  const {
+    data: geometry,
+    isLoading: geometryLoading,
+    error: geometryError,
+  } = useStrokeGeometry(strokeSetId);
 
   const validateMutation = useValidateStrokeData(strokeSetId);
   const publishMutation = usePublishStrokeData(strokeSetId);
 
-  const [serverReport, setServerReport] =
-    useState<ValidateStrokeDataResponse | null>(null);
+  const [serverReport, setServerReport] = useState<ValidateStrokeDataResponse | null>(null);
 
   const characterStrokeData = useMemo(() => {
     if (!geometry) return null;
@@ -80,7 +70,8 @@ export default function StrokeSetDetailPage() {
     try {
       const result = await validateMutation.mutateAsync();
       // Accept both envelope ({ data }) and bare payloads from the API.
-      const payload = (result as { data?: ValidateStrokeDataResponse }).data ??
+      const payload =
+        (result as { data?: ValidateStrokeDataResponse }).data ??
         (result as unknown as ValidateStrokeDataResponse);
       setServerReport(payload);
       void refetch();
@@ -91,10 +82,7 @@ export default function StrokeSetDetailPage() {
         issues: [
           {
             code: 'VALIDATION_REQUEST_FAILED',
-            message:
-              error instanceof Error
-                ? error.message
-                : 'Validation request failed',
+            message: error instanceof Error ? error.message : 'Validation request failed',
           } satisfies StrokeDataValidationIssue,
         ],
       });
@@ -175,8 +163,7 @@ export default function StrokeSetDetailPage() {
             <CardHeader>
               <CardTitle className="text-base">Asset preview</CardTitle>
               <CardDescription>
-                Centerlines with stroke numbers (FR-017) and stroke-order
-                animation (FR-016–FR-021).
+                Centerlines with stroke numbers (FR-017) and stroke-order animation (FR-016–FR-021).
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -190,19 +177,13 @@ export default function StrokeSetDetailPage() {
                 <div className="space-y-2">
                   <p className="text-sm text-destructive">
                     Failed to load stroke geometry:{' '}
-                    {geometryError instanceof Error
-                      ? geometryError.message
-                      : 'unknown error'}
-                    . The GET /admin/stroke-data/:id/geometry endpoint may not be
-                    implemented yet.
+                    {geometryError instanceof Error ? geometryError.message : 'unknown error'}. The
+                    GET /admin/stroke-data/:id/geometry endpoint may not be implemented yet.
                   </p>
                 </div>
               )}
               {!geometryLoading && !geometryError && characterStrokeData && (
-                <StrokePreviewCanvas
-                  strokeData={characterStrokeData}
-                  glyph={summary?.glyph}
-                />
+                <StrokePreviewCanvas strokeData={characterStrokeData} glyph={summary?.glyph} />
               )}
               {!geometryLoading && !geometryError && !characterStrokeData && (
                 <p className="text-sm text-muted-foreground">
@@ -216,24 +197,15 @@ export default function StrokeSetDetailPage() {
             <CardHeader>
               <CardTitle className="text-base">Validation</CardTitle>
               <CardDescription>
-                Data quality checks per PRD 21.4. The server re-runs the full
-                suite before review.
+                Data quality checks per PRD 21.4. The server re-runs the full suite before review.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <Button
-                onClick={handleValidate}
-                disabled={validateMutation.isPending}
-              >
-                {validateMutation.isPending
-                  ? 'Validating…'
-                  : 'Run validation'}
+              <Button onClick={handleValidate} disabled={validateMutation.isPending}>
+                {validateMutation.isPending ? 'Validating…' : 'Run validation'}
               </Button>
               {serverReport && (
-                <ValidationReport
-                  issues={serverReport.issues}
-                  valid={serverReport.valid}
-                />
+                <ValidationReport issues={serverReport.issues} valid={serverReport.valid} />
               )}
               {!serverReport && (
                 <p className="text-sm text-muted-foreground">
@@ -257,9 +229,7 @@ export default function StrokeSetDetailPage() {
                 </div>
                 <div>
                   <dt className="text-muted-foreground">Character ID</dt>
-                  <dd className="font-mono text-xs break-all">
-                    {summary?.characterId ?? '—'}
-                  </dd>
+                  <dd className="font-mono text-xs break-all">{summary?.characterId ?? '—'}</dd>
                 </div>
                 <div>
                   <dt className="text-muted-foreground">Script variant</dt>
@@ -279,18 +249,12 @@ export default function StrokeSetDetailPage() {
                 </div>
                 <div>
                   <dt className="text-muted-foreground">Created</dt>
-                  <dd>
-                    {summary
-                      ? new Date(summary.createdAt).toLocaleString()
-                      : '—'}
-                  </dd>
+                  <dd>{summary ? new Date(summary.createdAt).toLocaleString() : '—'}</dd>
                 </div>
                 <div>
                   <dt className="text-muted-foreground">Published</dt>
                   <dd>
-                    {summary?.publishedAt
-                      ? new Date(summary.publishedAt).toLocaleString()
-                      : '—'}
+                    {summary?.publishedAt ? new Date(summary.publishedAt).toLocaleString() : '—'}
                   </dd>
                 </div>
               </dl>

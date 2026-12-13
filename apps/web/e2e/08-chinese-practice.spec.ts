@@ -4,31 +4,31 @@ test.describe('PRD 28.4 Scenario 8: User opens Chinese and practices Simplified 
   test('user navigates to Chinese track and practices character', async ({ page }) => {
     await page.goto('/learn/chinese');
     await waitForPageLoad(page);
-    
+
     await expect(page.locator('h1')).toContainText('Chinese Hanzi');
     await expect(page.locator('text=Beginner')).toBeVisible();
-    
+
     await page.click('text=Beginner');
     await waitForPageLoad(page);
-    
+
     await page.click('text=Lesson 01');
     await waitForPageLoad(page);
-    
+
     await page.click('[data-testid="character-tile"]:first-child');
     await waitForPageLoad(page);
-    
+
     await page.click('text=Practice Writing');
     await page.waitForURL('**/practice/**');
     await waitForPageLoad(page);
-    
+
     await expect(page.locator('canvas[aria-label="Character writing canvas"]')).toBeVisible();
-    
+
     await drawStroke(page, 0.2, 0.5, 0.8, 0.5);
     await page.waitForTimeout(500);
-    
+
     await page.click('button:has-text("Submit")');
     await waitForPageLoad(page);
-    
+
     await expect(page.locator('text=Practice Result')).toBeVisible();
   });
 });

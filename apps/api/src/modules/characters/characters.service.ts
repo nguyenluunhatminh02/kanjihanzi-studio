@@ -41,21 +41,14 @@ export class CharactersService {
    * Ordering is (languageCode, unicodeSequence, id) so the keyset cursor is
    * stable across pages and matches the dictionary's grouped display order.
    */
-  async findAll(
-    query: ListCharactersQueryDto,
-  ): Promise<PaginatedApiSuccess<CharacterSummary>> {
-    const limit = Math.min(
-      Math.max(query.limit ?? DEFAULT_LIMIT, 1),
-      MAX_LIMIT,
-    );
+  async findAll(query: ListCharactersQueryDto): Promise<PaginatedApiSuccess<CharacterSummary>> {
+    const limit = Math.min(Math.max(query.limit ?? DEFAULT_LIMIT, 1), MAX_LIMIT);
     const cursor = query.cursor ? this.decodeCursor(query.cursor) : undefined;
 
     const where = {
       ...(query.language ? { languageCode: query.language } : {}),
       ...(query.scriptVariant ? { scriptVariant: query.scriptVariant } : {}),
-      ...(query.level
-        ? { curriculumMappings: { some: { level: { code: query.level } } } }
-        : {}),
+      ...(query.level ? { curriculumMappings: { some: { level: { code: query.level } } } } : {}),
       ...(query.q
         ? {
             OR: [
@@ -97,11 +90,7 @@ export class CharactersService {
 
     const rows = await this.prisma.character.findMany({
       where,
-      orderBy: [
-        { languageCode: 'asc' },
-        { unicodeSequence: 'asc' },
-        { id: 'asc' },
-      ],
+      orderBy: [{ languageCode: 'asc' }, { unicodeSequence: 'asc' }, { id: 'asc' }],
       take: limit + 1,
       select: {
         id: true,
@@ -203,29 +192,23 @@ export class CharactersService {
       scriptVariant: character.scriptVariant as ScriptVariant,
       strokeCount: character.strokeCount,
       ...(character.radical ? { radical: character.radical } : {}),
-      ...(character.meaningSummary
-        ? { meaningSummary: character.meaningSummary }
-        : {}),
+      ...(character.meaningSummary ? { meaningSummary: character.meaningSummary } : {}),
       ...(writingStandard ? { writingStandard } : {}),
-      meanings: character.meanings.map(
-        (m): CharacterMeaning => ({
-          id: m.id,
-          characterId: m.characterId,
-          meaning: m.meaning,
-          language: m.language,
-          sortOrder: m.sortOrder,
-        }),
-      ),
-      readings: character.readings.map(
-        (r): CharacterReading => ({
-          id: r.id,
-          characterId: r.characterId,
-          type: r.readingType as CharacterReading['type'],
-          value: r.reading,
-          sortOrder: r.sortOrder,
-          ...(r.notes ? { notes: r.notes } : {}),
-        }),
-      ),
+      meanings: character.meanings.map((m): CharacterMeaning => ({
+        id: m.id,
+        characterId: m.characterId,
+        meaning: m.meaning,
+        language: m.language,
+        sortOrder: m.sortOrder,
+      })),
+      readings: character.readings.map((r): CharacterReading => ({
+        id: r.id,
+        characterId: r.characterId,
+        type: r.readingType as CharacterReading['type'],
+        value: r.reading,
+        sortOrder: r.sortOrder,
+        ...(r.notes ? { notes: r.notes } : {}),
+      })),
     };
   }
 
@@ -293,9 +276,7 @@ export class CharactersService {
         id: { not: characterId }, // Exclude self
         OR: [
           // Same radical (if character has a radical)
-          ...(character.radical
-            ? [{ radical: character.radical }]
-            : []),
+          ...(character.radical ? [{ radical: character.radical }] : []),
           // Shared curriculum level
           ...(levelIds.length > 0
             ? [
@@ -339,9 +320,7 @@ export class CharactersService {
       let relation = 'CURRICULUM_LEVEL';
       if (character.radical && related.radical === character.radical) {
         relation = 'SAME_RADICAL';
-      } else if (
-        related.curriculumMappings.some((m) => levelIds.includes(m.levelId))
-      ) {
+      } else if (related.curriculumMappings.some((m) => levelIds.includes(m.levelId))) {
         relation = 'CURRICULUM_LEVEL';
       }
 
@@ -365,15 +344,15 @@ export class CharactersService {
   }
 
   /** Decode the keyset cursor; malformed cursors are treated as page one. */
-  private decodeCursor(raw: string): {
-    languageCode: string;
-    unicodeSequence: string;
-    id: string;
-  } | undefined {
+  private decodeCursor(raw: string):
+    | {
+        languageCode: string;
+        unicodeSequence: string;
+        id: string;
+      }
+    | undefined {
     try {
-      const parsed = JSON.parse(
-        Buffer.from(raw, 'base64url').toString('utf8'),
-      ) as {
+      const parsed = JSON.parse(Buffer.from(raw, 'base64url').toString('utf8')) as {
         languageCode?: unknown;
         unicodeSequence?: unknown;
         id?: unknown;

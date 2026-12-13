@@ -69,7 +69,7 @@ export function UsersView() {
       status: (status || undefined) as ListAdminUsersQuery['status'],
       limit: PAGE_SIZE,
     }),
-    [q, role, status]
+    [q, role, status],
   );
   // Remount the table when filters change so cursor pagination restarts.
   const filterKey = `${q}|${role}|${status}`;
@@ -94,10 +94,7 @@ export function UsersView() {
         }}
       >
         <div className="min-w-48 flex-1 space-y-1.5">
-          <label
-            htmlFor="admin-users-search"
-            className="text-sm font-medium leading-none"
-          >
+          <label htmlFor="admin-users-search" className="text-sm font-medium leading-none">
             Search
           </label>
           <Input
@@ -110,10 +107,7 @@ export function UsersView() {
         </div>
 
         <div className="space-y-1.5">
-          <label
-            htmlFor="admin-users-role"
-            className="text-sm font-medium leading-none"
-          >
+          <label htmlFor="admin-users-role" className="text-sm font-medium leading-none">
             Role
           </label>
           <Select
@@ -132,17 +126,12 @@ export function UsersView() {
         </div>
 
         <div className="space-y-1.5">
-          <label
-            htmlFor="admin-users-status"
-            className="text-sm font-medium leading-none"
-          >
+          <label htmlFor="admin-users-status" className="text-sm font-medium leading-none">
             Status
           </label>
           <Select
             value={status || 'all'}
-            onValueChange={(value) =>
-              setStatus(value === 'all' ? '' : (value as StatusFilter))
-            }
+            onValueChange={(value) => setStatus(value === 'all' ? '' : (value as StatusFilter))}
           >
             <SelectTrigger id="admin-users-status" className="w-36">
               <SelectValue placeholder="All statuses" />
@@ -186,10 +175,7 @@ function UsersTable({ filters }: { filters: ListAdminUsersQuery }) {
       kind === 'role'
         ? { role: user.role === 'USER' ? 'ADMIN' : 'USER' }
         : { status: user.status === 'ACTIVE' ? 'DISABLED' : 'ACTIVE' };
-    update.mutate(
-      { userId: user.id, data },
-      { onSuccess: () => setPending(null) }
-    );
+    update.mutate({ userId: user.id, data }, { onSuccess: () => setPending(null) });
   };
 
   if (isInitialLoading) {
@@ -214,8 +200,7 @@ function UsersTable({ filters }: { filters: ListAdminUsersQuery }) {
         <CardHeader>
           <CardTitle className="text-base">Accounts</CardTitle>
           <CardDescription>
-            Failed to load users:{' '}
-            {error instanceof Error ? error.message : 'Unknown error'} — the
+            Failed to load users: {error instanceof Error ? error.message : 'Unknown error'} — the
             GET /admin/users endpoint may not be implemented yet.
           </CardDescription>
         </CardHeader>
@@ -235,9 +220,7 @@ function UsersTable({ filters }: { filters: ListAdminUsersQuery }) {
         </CardHeader>
         <CardContent>
           {items.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No accounts match the current filters.
-            </p>
+            <p className="text-sm text-muted-foreground">No accounts match the current filters.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
@@ -255,33 +238,18 @@ function UsersTable({ filters }: { filters: ListAdminUsersQuery }) {
                   {items.map((account) => {
                     const isSelf = sessionUser?.id === account.id;
                     return (
-                      <tr
-                        key={account.id}
-                        className="border-b align-middle last:border-0"
-                      >
-                        <td className="max-w-56 truncate py-3 pr-4 font-medium">
-                          {account.email}
-                        </td>
+                      <tr key={account.id} className="border-b align-middle last:border-0">
+                        <td className="max-w-56 truncate py-3 pr-4 font-medium">{account.email}</td>
                         <td className="max-w-40 truncate py-3 pr-4 text-muted-foreground">
                           {account.displayName}
                         </td>
                         <td className="py-3 pr-4">
-                          <Badge
-                            variant={
-                              account.role === 'ADMIN' ? 'default' : 'secondary'
-                            }
-                          >
+                          <Badge variant={account.role === 'ADMIN' ? 'default' : 'secondary'}>
                             {account.role}
                           </Badge>
                         </td>
                         <td className="py-3 pr-4">
-                          <Badge
-                            variant={
-                              account.status === 'ACTIVE'
-                                ? 'success'
-                                : 'destructive'
-                            }
-                          >
+                          <Badge variant={account.status === 'ACTIVE' ? 'success' : 'destructive'}>
                             {account.status}
                           </Badge>
                         </td>
@@ -297,40 +265,22 @@ function UsersTable({ filters }: { filters: ListAdminUsersQuery }) {
                               size="sm"
                               variant="outline"
                               disabled={isSelf || update.isPending}
-                              title={
-                                isSelf
-                                  ? 'You cannot change your own role here.'
-                                  : undefined
-                              }
-                              onClick={() =>
-                                setPending({ kind: 'role', user: account })
-                              }
+                              title={isSelf ? 'You cannot change your own role here.' : undefined}
+                              onClick={() => setPending({ kind: 'role', user: account })}
                             >
-                              {account.role === 'USER'
-                                ? 'Make admin'
-                                : 'Make user'}
+                              {account.role === 'USER' ? 'Make admin' : 'Make user'}
                             </Button>
                             <Button
                               type="button"
                               size="sm"
-                              variant={
-                                account.status === 'ACTIVE'
-                                  ? 'destructive'
-                                  : 'outline'
-                              }
+                              variant={account.status === 'ACTIVE' ? 'destructive' : 'outline'}
                               disabled={isSelf || update.isPending}
                               title={
-                                isSelf
-                                  ? 'You cannot disable your own account here.'
-                                  : undefined
+                                isSelf ? 'You cannot disable your own account here.' : undefined
                               }
-                              onClick={() =>
-                                setPending({ kind: 'status', user: account })
-                              }
+                              onClick={() => setPending({ kind: 'status', user: account })}
                             >
-                              {account.status === 'ACTIVE'
-                                ? 'Disable'
-                                : 'Enable'}
+                              {account.status === 'ACTIVE' ? 'Disable' : 'Enable'}
                             </Button>
                           </div>
                         </td>
@@ -389,12 +339,7 @@ function ConfirmDialog({
   onClose: () => void;
 }) {
   const roleAction = pending?.kind === 'role';
-  const nextRole =
-    pending && roleAction
-      ? pending.user.role === 'USER'
-        ? 'ADMIN'
-        : 'USER'
-      : '';
+  const nextRole = pending && roleAction ? (pending.user.role === 'USER' ? 'ADMIN' : 'USER') : '';
   const disabling = pending?.kind === 'status' && pending.user.status === 'ACTIVE';
 
   const title = !pending
@@ -435,9 +380,7 @@ function ConfirmDialog({
           </Button>
           <Button
             type="button"
-            variant={
-              pending?.kind === 'status' && disabling ? 'destructive' : 'default'
-            }
+            variant={pending?.kind === 'status' && disabling ? 'destructive' : 'default'}
             onClick={onConfirm}
             disabled={isPending}
           >

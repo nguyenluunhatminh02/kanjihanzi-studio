@@ -146,9 +146,7 @@ export function CharacterForm({ detail }: CharacterFormProps) {
   );
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | undefined>(undefined);
-  const [successMessage, setSuccessMessage] = useState<string | undefined>(
-    undefined,
-  );
+  const [successMessage, setSuccessMessage] = useState<string | undefined>(undefined);
 
   const createMutation = useCreateCharacter();
   const updateMutation = useUpdateCharacter(detail?.id ?? '');
@@ -171,10 +169,7 @@ export function CharacterForm({ detail }: CharacterFormProps) {
     [values.languageCode],
   );
 
-  function patch<K extends keyof CharacterFormState>(
-    key: K,
-    value: CharacterFormState[K],
-  ) {
+  function patch<K extends keyof CharacterFormState>(key: K, value: CharacterFormState[K]) {
     setValues((prev) => ({ ...prev, [key]: value }));
     setFieldErrors((prev) => {
       if (!(key in prev)) return prev;
@@ -218,9 +213,7 @@ export function CharacterForm({ detail }: CharacterFormProps) {
   function updateReading(index: number, patchRow: Partial<CharacterReadingInput>) {
     setValues((prev) => ({
       ...prev,
-      readings: prev.readings.map((r, i) =>
-        i === index ? { ...r, ...patchRow } : r,
-      ),
+      readings: prev.readings.map((r, i) => (i === index ? { ...r, ...patchRow } : r)),
     }));
     patchNestedError(`readings.${index}.value`);
     patchNestedError(`readings.${index}.type`);
@@ -251,9 +244,7 @@ export function CharacterForm({ detail }: CharacterFormProps) {
   function updateMeaning(index: number, patchRow: Partial<CharacterMeaningInput>) {
     setValues((prev) => ({
       ...prev,
-      meanings: prev.meanings.map((m, i) =>
-        i === index ? { ...m, ...patchRow } : m,
-      ),
+      meanings: prev.meanings.map((m, i) => (i === index ? { ...m, ...patchRow } : m)),
     }));
     patchNestedError(`meanings.${index}.meaning`);
     patchNestedError(`meanings.${index}.language`);
@@ -275,10 +266,7 @@ export function CharacterForm({ detail }: CharacterFormProps) {
     setFieldErrors({});
   }
 
-  function updateMapping(
-    index: number,
-    patchRow: Partial<CurriculumMappingInput>,
-  ) {
+  function updateMapping(index: number, patchRow: Partial<CurriculumMappingInput>) {
     setValues((prev) => ({
       ...prev,
       curriculumMappings: prev.curriculumMappings.map((c, i) =>
@@ -392,8 +380,8 @@ export function CharacterForm({ detail }: CharacterFormProps) {
         <CardHeader>
           <CardTitle className="text-base">Identity</CardTitle>
           <CardDescription>
-            Glyph, Unicode sequence, language and script variant define the
-            character record (FR-008–FR-013).
+            Glyph, Unicode sequence, language and script variant define the character record
+            (FR-008–FR-013).
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2">
@@ -428,9 +416,7 @@ export function CharacterForm({ detail }: CharacterFormProps) {
                 value={values.unicodeSequence}
                 onChange={(e) => patch('unicodeSequence', e.target.value)}
                 aria-invalid={!!fieldErrors.unicodeSequence}
-                aria-describedby={
-                  fieldErrors.unicodeSequence ? 'unicodeSequence-error' : undefined
-                }
+                aria-describedby={fieldErrors.unicodeSequence ? 'unicodeSequence-error' : undefined}
                 maxLength={255}
                 autoComplete="off"
                 className="flex-1"
@@ -440,9 +426,7 @@ export function CharacterForm({ detail }: CharacterFormProps) {
                 variant="outline"
                 size="sm"
                 className="shrink-0"
-                onClick={() =>
-                  patch('unicodeSequence', glyphToUnicodeSequence(values.glyph))
-                }
+                onClick={() => patch('unicodeSequence', glyphToUnicodeSequence(values.glyph))}
                 disabled={!values.glyph}
               >
                 From glyph
@@ -484,16 +468,11 @@ export function CharacterForm({ detail }: CharacterFormProps) {
               value={values.scriptVariant}
               onValueChange={(v) => patch('scriptVariant', v as ScriptVariant)}
             >
-              <SelectTrigger
-                id="scriptVariant"
-                aria-invalid={!!fieldErrors.scriptVariant}
-              >
+              <SelectTrigger id="scriptVariant" aria-invalid={!!fieldErrors.scriptVariant}>
                 <SelectValue placeholder="Select script" />
               </SelectTrigger>
               <SelectContent>
-                {(
-                  Object.keys(SCRIPT_VARIANT_LABELS) as ScriptVariant[]
-                ).map((variant) => (
+                {(Object.keys(SCRIPT_VARIANT_LABELS) as ScriptVariant[]).map((variant) => (
                   <SelectItem key={variant} value={variant}>
                     {SCRIPT_VARIANT_LABELS[variant]}
                   </SelectItem>
@@ -517,9 +496,7 @@ export function CharacterForm({ detail }: CharacterFormProps) {
               value={values.strokeCount}
               onChange={(e) => patch('strokeCount', e.target.value)}
               aria-invalid={!!fieldErrors.strokeCount}
-              aria-describedby={
-                fieldErrors.strokeCount ? 'strokeCount-error' : undefined
-              }
+              aria-describedby={fieldErrors.strokeCount ? 'strokeCount-error' : undefined}
             />
           </FormField>
 
@@ -629,9 +606,7 @@ export function CharacterForm({ detail }: CharacterFormProps) {
               >
                 <Select
                   value={reading.type}
-                  onValueChange={(v) =>
-                    updateReading(index, { type: v as ReadingType })
-                  }
+                  onValueChange={(v) => updateReading(index, { type: v as ReadingType })}
                 >
                   <SelectTrigger id={`reading-type-${index}`}>
                     <SelectValue />
@@ -699,8 +674,7 @@ export function CharacterForm({ detail }: CharacterFormProps) {
             <div>
               <CardTitle className="text-base">Meanings</CardTitle>
               <CardDescription>
-                Repeatable gloss rows (FR-011). Language is the gloss language
-                (e.g. en, vi).
+                Repeatable gloss rows (FR-011). Language is the gloss language (e.g. en, vi).
               </CardDescription>
             </div>
             <Button type="button" variant="outline" size="sm" onClick={addMeaning}>
@@ -775,16 +749,11 @@ export function CharacterForm({ detail }: CharacterFormProps) {
             <div>
               <CardTitle className="text-base">Curriculum mappings</CardTitle>
               <CardDescription>
-                Optional track/level assignments (FR-015). A character may map
-                to multiple standards.
+                Optional track/level assignments (FR-015). A character may map to multiple
+                standards.
               </CardDescription>
             </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={addMapping}
-            >
+            <Button type="button" variant="outline" size="sm" onClick={addMapping}>
               Add mapping
             </Button>
           </div>
@@ -792,8 +761,8 @@ export function CharacterForm({ detail }: CharacterFormProps) {
         <CardContent className="space-y-3">
           {values.curriculumMappings.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              No curriculum mappings yet. Characters without mappings are still
-              editable and can be assigned later.
+              No curriculum mappings yet. Characters without mappings are still editable and can be
+              assigned later.
             </p>
           ) : null}
           {values.curriculumMappings.map((mapping, index) => (
@@ -860,9 +829,7 @@ function CurriculumMappingRow({
         >
           <Select
             value={mapping.trackId}
-            onValueChange={(trackId) =>
-              onChange({ trackId, levelId: '' })
-            }
+            onValueChange={(trackId) => onChange({ trackId, levelId: '' })}
           >
             <SelectTrigger
               id={`mapping-track-${index}`}
@@ -925,9 +892,7 @@ function CurriculumMappingRow({
             id={`mapping-version-${index}`}
             value={mapping.curriculumVersion}
             onChange={(e) => onChange({ curriculumVersion: e.target.value })}
-            aria-invalid={
-              !!fieldErrors[`curriculumMappings.${index}.curriculumVersion`]
-            }
+            aria-invalid={!!fieldErrors[`curriculumMappings.${index}.curriculumVersion`]}
             maxLength={50}
             autoComplete="off"
           />
@@ -944,9 +909,7 @@ function CurriculumMappingRow({
             id={`mapping-class-${index}`}
             value={mapping.classification}
             onChange={(e) => onChange({ classification: e.target.value })}
-            aria-invalid={
-              !!fieldErrors[`curriculumMappings.${index}.classification`]
-            }
+            aria-invalid={!!fieldErrors[`curriculumMappings.${index}.classification`]}
             maxLength={50}
             autoComplete="off"
           />

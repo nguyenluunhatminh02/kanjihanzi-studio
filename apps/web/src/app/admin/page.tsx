@@ -60,10 +60,7 @@ export default function AdminOverviewPage() {
               <CardDescription>{section.description}</CardDescription>
             </CardHeader>
             <CardContent>
-              <a
-                href={section.href}
-                className="text-sm font-medium text-primary hover:underline"
-              >
+              <a href={section.href} className="text-sm font-medium text-primary hover:underline">
                 Open {section.title} →
               </a>
             </CardContent>

@@ -102,9 +102,7 @@ export function normalizeIdentity(input: IdentityInput): NormalizedIdentity {
     throw new Error('normalizeIdentity: scriptVariant is required');
   }
   if (!VALID_SCRIPT_VARIANTS.includes(scriptRaw)) {
-    throw new Error(
-      `normalizeIdentity: unsupported scriptVariant "${scriptRaw}"`,
-    );
+    throw new Error(`normalizeIdentity: unsupported scriptVariant "${scriptRaw}"`);
   }
 
   const unicodeRaw = (input.unicode ?? '').trim();
@@ -113,9 +111,7 @@ export function normalizeIdentity(input: IdentityInput): NormalizedIdentity {
   }
   const unicode = normalizeUnicodeToken(unicodeRaw);
   if (unicode === '') {
-    throw new Error(
-      `normalizeIdentity: cannot normalize unicode "${unicodeRaw}"`,
-    );
+    throw new Error(`normalizeIdentity: cannot normalize unicode "${unicodeRaw}"`);
   }
 
   const glyph = (input.glyph ?? '').trim();
@@ -126,9 +122,7 @@ export function normalizeIdentity(input: IdentityInput): NormalizedIdentity {
   const languageCode = languageRaw as LanguageCode;
   const scriptVariant = scriptRaw as ScriptVariant;
   const characterId =
-    input.characterId && input.characterId.trim() !== ''
-      ? input.characterId.trim()
-      : glyph;
+    input.characterId && input.characterId.trim() !== '' ? input.characterId.trim() : glyph;
   const writingStandard =
     input.writingStandard && input.writingStandard.trim() !== ''
       ? input.writingStandard.trim()

@@ -3,35 +3,35 @@
  * (PRD sections 17.5-17.6 evaluation helpers).
  */
 
-import { describe, expect, it } from "vitest";
-import { boundingBox, distance, pathLength } from "./metrics";
+import { describe, expect, it } from 'vitest';
+import { boundingBox, distance, pathLength } from './metrics';
 
-describe("distance", () => {
-  it("computes Euclidean distance", () => {
+describe('distance', () => {
+  it('computes Euclidean distance', () => {
     expect(distance({ x: 0, y: 0 }, { x: 3, y: 4 })).toBe(5);
   });
 
-  it("is zero for identical points", () => {
+  it('is zero for identical points', () => {
     expect(distance({ x: 0.3, y: 0.7 }, { x: 0.3, y: 0.7 })).toBe(0);
   });
 
-  it("is symmetric", () => {
+  it('is symmetric', () => {
     const a = { x: 0.1, y: 0.2 };
     const b = { x: 0.5, y: 0.9 };
     expect(distance(a, b)).toBe(distance(b, a));
   });
 });
 
-describe("pathLength", () => {
-  it("returns 0 for an empty polyline", () => {
+describe('pathLength', () => {
+  it('returns 0 for an empty polyline', () => {
     expect(pathLength([])).toBe(0);
   });
 
-  it("returns 0 for a single point", () => {
+  it('returns 0 for a single point', () => {
     expect(pathLength([{ x: 0.5, y: 0.5 }])).toBe(0);
   });
 
-  it("sums consecutive segment lengths", () => {
+  it('sums consecutive segment lengths', () => {
     const points = [
       { x: 0, y: 0 },
       { x: 3, y: 0 },
@@ -40,7 +40,7 @@ describe("pathLength", () => {
     expect(pathLength(points)).toBe(7);
   });
 
-  it("measures a closed square as its perimeter", () => {
+  it('measures a closed square as its perimeter', () => {
     const square = [
       { x: 0, y: 0 },
       { x: 1, y: 0 },
@@ -51,18 +51,18 @@ describe("pathLength", () => {
     expect(pathLength(square)).toBe(4);
   });
 
-  it("returns 0 when all points coincide", () => {
+  it('returns 0 when all points coincide', () => {
     const points = Array.from({ length: 5 }, () => ({ x: 0.5, y: 0.5 }));
     expect(pathLength(points)).toBe(0);
   });
 });
 
-describe("boundingBox", () => {
-  it("returns null for an empty input", () => {
+describe('boundingBox', () => {
+  it('returns null for an empty input', () => {
     expect(boundingBox([])).toBeNull();
   });
 
-  it("returns a zero-size box for a single point", () => {
+  it('returns a zero-size box for a single point', () => {
     expect(boundingBox([{ x: 0.3, y: 0.7 }])).toEqual({
       minX: 0.3,
       minY: 0.7,
@@ -73,7 +73,7 @@ describe("boundingBox", () => {
     });
   });
 
-  it("computes extents over a point set", () => {
+  it('computes extents over a point set', () => {
     const box = boundingBox([
       { x: 0.2, y: 0.8 },
       { x: 0.6, y: 0.1 },
@@ -88,7 +88,7 @@ describe("boundingBox", () => {
     expect(box!.height).toBeCloseTo(0.7, 10);
   });
 
-  it("handles negative coordinates", () => {
+  it('handles negative coordinates', () => {
     const box = boundingBox([
       { x: -1, y: -2 },
       { x: 1, y: 2 },
@@ -103,7 +103,7 @@ describe("boundingBox", () => {
     });
   });
 
-  it("does not mutate the input", () => {
+  it('does not mutate the input', () => {
     const points = [
       { x: 0.5, y: 0.5 },
       { x: 0.1, y: 0.9 },

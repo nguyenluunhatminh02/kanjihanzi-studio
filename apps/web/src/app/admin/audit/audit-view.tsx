@@ -89,10 +89,7 @@ export function AuditView() {
         }}
       >
         <div className="min-w-44 flex-1 space-y-1.5">
-          <label
-            htmlFor="admin-audit-action"
-            className="text-sm font-medium leading-none"
-          >
+          <label htmlFor="admin-audit-action" className="text-sm font-medium leading-none">
             Action
           </label>
           <Input
@@ -105,10 +102,7 @@ export function AuditView() {
         </div>
 
         <div className="min-w-44 flex-1 space-y-1.5">
-          <label
-            htmlFor="admin-audit-entity"
-            className="text-sm font-medium leading-none"
-          >
+          <label htmlFor="admin-audit-entity" className="text-sm font-medium leading-none">
             Entity type
           </label>
           <Input
@@ -121,10 +115,7 @@ export function AuditView() {
         </div>
 
         <div className="min-w-56 flex-1 space-y-1.5">
-          <label
-            htmlFor="admin-audit-admin"
-            className="text-sm font-medium leading-none"
-          >
+          <label htmlFor="admin-audit-admin" className="text-sm font-medium leading-none">
             Admin user ID
           </label>
           <Input
@@ -187,9 +178,8 @@ function AuditTable({ filters }: { filters: AppliedFilters }) {
         <CardHeader>
           <CardTitle className="text-base">Recent actions</CardTitle>
           <CardDescription>
-            Failed to load audit log:{' '}
-            {error instanceof Error ? error.message : 'Unknown error'} — the
-            GET /admin/audit endpoint may not be implemented yet.
+            Failed to load audit log: {error instanceof Error ? error.message : 'Unknown error'} —
+            the GET /admin/audit endpoint may not be implemented yet.
           </CardDescription>
         </CardHeader>
       </Card>
@@ -224,10 +214,7 @@ function AuditTable({ filters }: { filters: AppliedFilters }) {
               </thead>
               <tbody>
                 {items.map((entry) => (
-                  <tr
-                    key={entry.id}
-                    className="border-b align-top last:border-0"
-                  >
+                  <tr key={entry.id} className="border-b align-top last:border-0">
                     <td className="py-3 pr-4">
                       <Badge variant="outline" className="font-mono text-xs">
                         {entry.action}
@@ -235,10 +222,7 @@ function AuditTable({ filters }: { filters: AppliedFilters }) {
                     </td>
                     <td className="py-3 pr-4">
                       <p className="font-medium">{entry.entityType}</p>
-                      <p
-                        className="font-mono text-xs text-muted-foreground"
-                        title={entry.entityId}
-                      >
+                      <p className="font-mono text-xs text-muted-foreground" title={entry.entityId}>
                         {formatEntityId(entry.entityId)}
                       </p>
                     </td>
@@ -249,13 +233,9 @@ function AuditTable({ filters }: { filters: AppliedFilters }) {
                       {entry.adminUserId}
                     </td>
                     <td className="whitespace-nowrap py-3 pr-4 text-muted-foreground">
-                      <time dateTime={entry.createdAt}>
-                        {formatDateTime(entry.createdAt)}
-                      </time>
+                      <time dateTime={entry.createdAt}>{formatDateTime(entry.createdAt)}</time>
                     </td>
-                    <td className="py-3 text-muted-foreground">
-                      {entry.reason ?? '—'}
-                    </td>
+                    <td className="py-3 text-muted-foreground">{entry.reason ?? '—'}</td>
                   </tr>
                 ))}
               </tbody>

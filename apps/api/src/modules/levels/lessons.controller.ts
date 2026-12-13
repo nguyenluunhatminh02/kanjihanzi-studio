@@ -24,9 +24,7 @@ export class LessonsController {
   @ApiParam({ name: 'id', description: 'Lesson UUID', format: 'uuid' })
   @ApiResponse({ status: 200, description: 'Lesson retrieved' })
   @ApiResponse({ status: 404, description: 'Lesson not found' })
-  async findById(
-    @Param('id', ParseUUIDPipe) id: string,
-  ): Promise<{ data: LessonDetail }> {
+  async findById(@Param('id', ParseUUIDPipe) id: string): Promise<{ data: LessonDetail }> {
     return { data: await this.levelsService.findLessonDetail(id) };
   }
 }

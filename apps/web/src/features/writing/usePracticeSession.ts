@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /**
  * Practice session state machine for /practice/[characterId] (PRD 9.3,
@@ -12,22 +12,19 @@
  * - Emits PRD 4.4 analytics events without blocking the flow.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   AttemptStrokeResult,
   CharacterStrokeData,
   CreateAttemptRequest,
   PracticeResult,
   UserStroke,
-} from "@kanjihanzi/shared";
-import { evaluateAttempt } from "@/canvas/evaluators";
-import type { AttemptEvaluation } from "@/canvas/evaluators";
-import { useSession } from "@/features/auth/useSession";
-import {
-  generateIdempotencyKey,
-  submitPracticeAttempt,
-} from "./api";
-import { saveGuestAttempt } from "./guestAttempts";
+} from '@kanjihanzi/shared';
+import { evaluateAttempt } from '@/canvas/evaluators';
+import type { AttemptEvaluation } from '@/canvas/evaluators';
+import { useSession } from '@/features/auth/useSession';
+import { generateIdempotencyKey, submitPracticeAttempt } from './api';
+import { saveGuestAttempt } from './guestAttempts';
 import {
   trackAttemptFailed,
   trackAttemptPassed,
@@ -37,21 +34,16 @@ import {
   trackHintRequested,
   trackStrokeAnimationPlayed,
   trackTraceStarted,
-} from "./analytics";
+} from './analytics';
 
 /** Practice modes exposed by the workspace toggle (PRD 10.5, 16.7). */
-export type WorkspaceMode = "TRACE" | "FREEHAND";
+export type WorkspaceMode = 'TRACE' | 'FREEHAND';
 
 /** Lifecycle of the workspace view. */
-export type WorkspacePhase = "drawing" | "result";
+export type WorkspacePhase = 'drawing' | 'result';
 
 /** Save status for the current attempt. */
-export type SaveStatus =
-  | "idle"
-  | "saving"
-  | "saved"
-  | "saved-local"
-  | "error";
+export type SaveStatus = 'idle' | 'saving' | 'saved' | 'saved-local' | 'error';
 
 export interface PracticeSessionState {
   mode: WorkspaceMode;
@@ -86,9 +78,7 @@ export interface UsePracticeSessionResult extends PracticeSessionState {
   retry: () => void;
 }
 
-function buildStrokeResults(
-  evaluation: AttemptEvaluation,
-): AttemptStrokeResult[] {
+function buildStrokeResults(evaluation: AttemptEvaluation): AttemptStrokeResult[] {
   return evaluation.strokes.map((stroke) => ({
     strokeIndex: stroke.strokeIndex,
     score: stroke.score,
@@ -124,19 +114,17 @@ function buildAttemptPayload(input: {
   };
 }
 
-export function usePracticeSession(
-  options: UsePracticeSessionOptions,
-): UsePracticeSessionResult {
+export function usePracticeSession(options: UsePracticeSessionOptions): UsePracticeSessionResult {
   const { characterId, lessonId, strokeData } = options;
 
   const { isAuthenticated, isLoading: isSessionLoading } = useSession();
 
-  const [mode, setModeState] = useState<WorkspaceMode>("TRACE");
+  const [mode, setModeState] = useState<WorkspaceMode>('TRACE');
   const [showGuide, setShowGuide] = useState(true);
-  const [phase, setPhase] = useState<WorkspacePhase>("drawing");
+  const [phase, setPhase] = useState<WorkspacePhase>('drawing');
   const [strokes, setStrokes] = useState<UserStroke[]>([]);
   const [evaluation, setEvaluation] = useState<AttemptEvaluation | null>(null);
-  const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
   const [saveError, setSaveError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -145,12 +133,12 @@ export function usePracticeSession(
 
   // Reset the session when the learner navigates to another character.
   useEffect(() => {
-    setModeState("TRACE");
+    setModeState('TRACE');
     setShowGuide(true);
-    setPhase("drawing");
+    setPhase('drawing');
     setStrokes([]);
     setEvaluation(null);
-    setSaveStatus("idle");
+    setSaveStatus('idle');
     setSaveError(null);
     setIsSubmitting(false);
     attemptStartedAtRef.current = Date.now();
@@ -166,7 +154,7 @@ export function usePracticeSession(
   const setMode = useCallback((next: WorkspaceMode) => {
     setModeState((current) => {
       if (current === next) return current;
-      if (next === "TRACE") {
+      if (next === 'TRACE') {
         trackTraceStarted();
         setShowGuide(true);
       } else {
@@ -198,8 +186,8 @@ export function usePracticeSession(
 
   const replayAnimation = useCallback(() => {
     trackStrokeAnimationPlayed({ characterId });
-    const root = document.querySelector<HTMLElement>("[data-canvas-root]");
-    root?.dispatchEvent(new CustomEvent("canvas:replay"));
+    const root = document.querySelector<HTMLElement>('[data-canvas-root]');
+    root?.dispatchEvent(new CustomEvent('canvas:replay'));
   }, [characterId]);
 
   const onStrokesChange = useCallback((next: UserStroke[]) => {
@@ -220,23 +208,20 @@ export function usePracticeSession(
   );
 
   const canSubmit =
-    !isSubmitting &&
-    phase === "drawing" &&
-    strokes.length > 0 &&
-    strokeData !== null;
+    !isSubmitting && phase === 'drawing' && strokes.length > 0 && strokeData !== null;
 
   const submit = useCallback(async () => {
     if (!strokeData || strokes.length === 0 || isSubmitting) return;
 
     setIsSubmitting(true);
     setSaveError(null);
-    setSaveStatus("saving");
+    setSaveStatus('saving');
 
     try {
       // Step: client-side evaluation (PRD 17.12).
       const result = evaluateAttempt(strokes, strokeData);
       setEvaluation(result);
-      setPhase("result");
+      setPhase('result');
 
       const durationMs = Date.now() - attemptStartedAtRef.current;
       const analyticsProps = {
@@ -247,15 +232,15 @@ export function usePracticeSession(
       };
 
       trackAttemptSubmitted(analyticsProps);
-      if (result.result === "PASSED") {
+      if (result.result === 'PASSED') {
         trackAttemptPassed(analyticsProps);
       } else {
         trackAttemptFailed(analyticsProps);
       }
 
       // Skip saving incomplete attempts with nothing meaningful to record.
-      if (result.result === "INCOMPLETE") {
-        setSaveStatus("idle");
+      if (result.result === 'INCOMPLETE') {
+        setSaveStatus('idle');
         return;
       }
 
@@ -276,7 +261,7 @@ export function usePracticeSession(
         });
 
         await submitPracticeAttempt(payload);
-        setSaveStatus("saved");
+        setSaveStatus('saved');
       } else {
         await saveGuestAttempt({
           characterId,
@@ -284,12 +269,11 @@ export function usePracticeSession(
           overallScore: result.overallScore,
           result: result.result,
         });
-        setSaveStatus("saved-local");
+        setSaveStatus('saved-local');
       }
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Failed to save attempt";
-      setSaveStatus("error");
+      const message = error instanceof Error ? error.message : 'Failed to save attempt';
+      setSaveStatus('error');
       setSaveError(message);
       // Keep the result view visible so the learner still gets feedback;
       // the error banner offers a retry path via Retry -> Submit again.
@@ -308,15 +292,15 @@ export function usePracticeSession(
   ]);
 
   const retry = useCallback(() => {
-    setPhase("drawing");
+    setPhase('drawing');
     setEvaluation(null);
-    setSaveStatus("idle");
+    setSaveStatus('idle');
     setSaveError(null);
     setStrokes([]);
     attemptStartedAtRef.current = Date.now();
     // Clear the canvas through the engine's imperative event bus.
-    const root = document.querySelector<HTMLElement>("[data-canvas-root]");
-    root?.dispatchEvent(new CustomEvent("canvas:clear"));
+    const root = document.querySelector<HTMLElement>('[data-canvas-root]');
+    root?.dispatchEvent(new CustomEvent('canvas:clear'));
   }, []);
 
   return {

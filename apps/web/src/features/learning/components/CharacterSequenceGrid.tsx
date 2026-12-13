@@ -3,11 +3,11 @@
  * Displays the ordered characters in a lesson as a clickable grid.
  */
 
-import Link from "next/link";
-import type { LessonCharacterRef } from "@kanjihanzi/shared";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import Link from 'next/link';
+import type { LessonCharacterRef } from '@kanjihanzi/shared';
+import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface CharacterSequenceGridProps {
   characters: LessonCharacterRef[];
@@ -50,7 +50,7 @@ export function CharacterSequenceGridContainer({
       >
         <p className="font-medium text-destructive">Could not load characters.</p>
         <p className="mt-1 text-sm text-muted-foreground">
-          {errorMessage ?? "Check your connection and try again."}
+          {errorMessage ?? 'Check your connection and try again.'}
         </p>
         {onRetry && (
           <Button variant="outline" className="mt-4" onClick={onRetry}>
@@ -81,7 +81,7 @@ function CharacterSequenceGrid({ characters }: CharacterSequenceGridProps) {
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        {sorted.length} character{sorted.length === 1 ? "" : "s"} in this lesson
+        {sorted.length} character{sorted.length === 1 ? '' : 's'} in this lesson
       </p>
       <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
         {sorted.map((char, index) => (
@@ -108,11 +108,11 @@ function CharacterTile({ characterId, glyph, index }: CharacterTileProps) {
     <Link
       href={`/characters?highlight=${characterId}`}
       className={cn(
-        "group relative flex aspect-square flex-col items-center justify-center gap-1",
-        "rounded-xl border border-border bg-card",
-        "shadow-sm transition-all duration-150",
-        "hover:border-primary/40 hover:shadow-md hover:-translate-y-0.5",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        'group relative flex aspect-square flex-col items-center justify-center gap-1',
+        'rounded-xl border border-border bg-card',
+        'shadow-sm transition-all duration-150',
+        'hover:border-primary/40 hover:shadow-md hover:-translate-y-0.5',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
       )}
     >
       <span

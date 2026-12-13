@@ -7,19 +7,19 @@
  * satisfy, plus the StrokeEvaluation shape the canvas produces.
  */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from 'vitest';
 import type {
   AttemptStrokeResult,
   StrokeEvaluation,
   StrokeEvaluationMetrics,
-} from "@kanjihanzi/shared";
+} from '@kanjihanzi/shared';
 import {
   createAttemptRequestSchema,
   practiceResultSchema,
   strokeErrorCodeSchema,
-} from "@kanjihanzi/shared";
+} from '@kanjihanzi/shared';
 
-const UUID = "3f6f4f5e-6f2f-4f5e-8f5e-6f4f5e6f4f5e";
+const UUID = '3f6f4f5e-6f2f-4f5e-8f5e-6f4f5e6f4f5e';
 
 /** Format a StrokeEvaluation into the submitted AttemptStrokeResult. */
 function formatStrokeResult(evaluation: StrokeEvaluation): AttemptStrokeResult {
@@ -33,19 +33,22 @@ function formatStrokeResult(evaluation: StrokeEvaluation): AttemptStrokeResult {
 }
 
 /** Build a valid attempt request around formatted stroke results. */
-function buildAttempt(strokeResults: AttemptStrokeResult[], overrides: Record<string, unknown> = {}) {
+function buildAttempt(
+  strokeResults: AttemptStrokeResult[],
+  overrides: Record<string, unknown> = {},
+) {
   return {
     idempotencyKey: UUID,
     characterId: UUID,
-    mode: "TRACE",
-    datasetVersion: "v1",
-    algorithmVersion: "stroke-eval-1.0.0",
+    mode: 'TRACE',
+    datasetVersion: 'v1',
+    algorithmVersion: 'stroke-eval-1.0.0',
     totalStrokes: strokeResults.length,
     passedStrokes: strokeResults.filter((s) => s.passed).length,
     mistakeCount: strokeResults.filter((s) => !s.passed).length,
     overallScore: 85,
     durationMs: 12_000,
-    result: "PASSED",
+    result: 'PASSED',
     strokeResults,
     ...overrides,
   };
@@ -70,21 +73,21 @@ const failingStroke: AttemptStrokeResult = {
   strokeIndex: 1,
   score: 58,
   passed: false,
-  errors: ["END_POINT_MISMATCH", "SHAPE_MISMATCH"],
+  errors: ['END_POINT_MISMATCH', 'SHAPE_MISMATCH'],
   metrics: { endDistance: 0.22, coverage: 0.5 },
 };
 
-describe("stroke error codes (PRD 17.10)", () => {
-  it("accepts all eight documented codes", () => {
+describe('stroke error codes (PRD 17.10)', () => {
+  it('accepts all eight documented codes', () => {
     const codes = [
-      "WRONG_ORDER",
-      "WRONG_DIRECTION",
-      "START_POINT_MISMATCH",
-      "END_POINT_MISMATCH",
-      "SHAPE_MISMATCH",
-      "STROKE_TOO_SHORT",
-      "STROKE_TOO_LONG",
-      "INSUFFICIENT_COVERAGE",
+      'WRONG_ORDER',
+      'WRONG_DIRECTION',
+      'START_POINT_MISMATCH',
+      'END_POINT_MISMATCH',
+      'SHAPE_MISMATCH',
+      'STROKE_TOO_SHORT',
+      'STROKE_TOO_LONG',
+      'INSUFFICIENT_COVERAGE',
     ];
 
     for (const code of codes) {
@@ -92,30 +95,30 @@ describe("stroke error codes (PRD 17.10)", () => {
     }
   });
 
-  it("rejects an unknown code", () => {
-    expect(strokeErrorCodeSchema.safeParse("TOTAL_FAIL").success).toBe(false);
+  it('rejects an unknown code', () => {
+    expect(strokeErrorCodeSchema.safeParse('TOTAL_FAIL').success).toBe(false);
   });
 });
 
-describe("practice result values (PRD 17.11)", () => {
-  it("accepts PASSED, NEEDS_IMPROVEMENT and INCOMPLETE", () => {
-    for (const value of ["PASSED", "NEEDS_IMPROVEMENT", "INCOMPLETE"]) {
+describe('practice result values (PRD 17.11)', () => {
+  it('accepts PASSED, NEEDS_IMPROVEMENT and INCOMPLETE', () => {
+    for (const value of ['PASSED', 'NEEDS_IMPROVEMENT', 'INCOMPLETE']) {
       expect(practiceResultSchema.safeParse(value).success, value).toBe(true);
     }
   });
 
-  it("rejects other labels", () => {
-    expect(practiceResultSchema.safeParse("FAILED").success).toBe(false);
+  it('rejects other labels', () => {
+    expect(practiceResultSchema.safeParse('FAILED').success).toBe(false);
   });
 });
 
-describe("formatStrokeResult", () => {
-  it("carries strokeIndex, score, passed, errors and metrics through", () => {
+describe('formatStrokeResult', () => {
+  it('carries strokeIndex, score, passed, errors and metrics through', () => {
     const evaluation: StrokeEvaluation = {
       strokeIndex: 1,
       passed: false,
       score: 58,
-      errors: ["END_POINT_MISMATCH", "SHAPE_MISMATCH"],
+      errors: ['END_POINT_MISMATCH', 'SHAPE_MISMATCH'],
       metrics: { endDistance: 0.22, coverage: 0.5 },
     };
 
@@ -124,21 +127,18 @@ describe("formatStrokeResult", () => {
     expect(formatted.strokeIndex).toBe(1);
     expect(formatted.score).toBe(58);
     expect(formatted.passed).toBe(false);
-    expect(formatted.errors).toEqual([
-      "END_POINT_MISMATCH",
-      "SHAPE_MISMATCH",
-    ]);
+    expect(formatted.errors).toEqual(['END_POINT_MISMATCH', 'SHAPE_MISMATCH']);
     expect(formatted.metrics).toEqual({ endDistance: 0.22, coverage: 0.5 });
   });
 
-  it("produces a payload the shared attempt schema accepts", () => {
+  it('produces a payload the shared attempt schema accepts', () => {
     const request = buildAttempt([passingStroke, failingStroke]);
     const parsed = createAttemptRequestSchema.safeParse(request);
 
     expect(parsed.success, JSON.stringify(parsed)).toBe(true);
   });
 
-  it("emits integer scores within 0..100", () => {
+  it('emits integer scores within 0..100', () => {
     const evaluation: StrokeEvaluation = {
       strokeIndex: 0,
       passed: true,
@@ -154,36 +154,36 @@ describe("formatStrokeResult", () => {
   });
 });
 
-describe("attempt request contract (PRD 20.6)", () => {
-  it("accepts a well-formed attempt", () => {
+describe('attempt request contract (PRD 20.6)', () => {
+  it('accepts a well-formed attempt', () => {
     const result = createAttemptRequestSchema.safeParse(
       buildAttempt([passingStroke, failingStroke]),
     );
     expect(result.success).toBe(true);
   });
 
-  it("rejects an overall score outside 0..100", () => {
+  it('rejects an overall score outside 0..100', () => {
     const result = createAttemptRequestSchema.safeParse(
       buildAttempt([passingStroke], { overallScore: 120 }),
     );
     expect(result.success).toBe(false);
   });
 
-  it("rejects passedStrokes greater than totalStrokes", () => {
+  it('rejects passedStrokes greater than totalStrokes', () => {
     const result = createAttemptRequestSchema.safeParse(
       buildAttempt([passingStroke], { passedStrokes: 5, totalStrokes: 1 }),
     );
     expect(result.success).toBe(false);
   });
 
-  it("rejects duplicate strokeIndex values", () => {
+  it('rejects duplicate strokeIndex values', () => {
     const result = createAttemptRequestSchema.safeParse(
       buildAttempt([passingStroke, { ...passingStroke }]),
     );
     expect(result.success).toBe(false);
   });
 
-  it("rejects a strokeIndex beyond totalStrokes", () => {
+  it('rejects a strokeIndex beyond totalStrokes', () => {
     const result = createAttemptRequestSchema.safeParse(
       buildAttempt([{ ...passingStroke, strokeIndex: 7 }], {
         totalStrokes: 2,
@@ -194,21 +194,21 @@ describe("attempt request contract (PRD 20.6)", () => {
     expect(result.success).toBe(false);
   });
 
-  it("rejects a negative duration", () => {
+  it('rejects a negative duration', () => {
     const result = createAttemptRequestSchema.safeParse(
       buildAttempt([passingStroke], { durationMs: -1 }),
     );
     expect(result.success).toBe(false);
   });
 
-  it("rejects unknown top-level fields (strict schema)", () => {
+  it('rejects unknown top-level fields (strict schema)', () => {
     const result = createAttemptRequestSchema.safeParse(
       buildAttempt([passingStroke], { hacker: true }),
     );
     expect(result.success).toBe(false);
   });
 
-  it("round-trips PRD 17.10 example metrics", () => {
+  it('round-trips PRD 17.10 example metrics', () => {
     const metrics: StrokeEvaluationMetrics = {
       startDistance: 0.01,
       endDistance: 0.22,
@@ -222,7 +222,7 @@ describe("attempt request contract (PRD 20.6)", () => {
       strokeIndex: 2,
       passed: false,
       score: 58,
-      errors: ["END_POINT_MISMATCH", "SHAPE_MISMATCH"],
+      errors: ['END_POINT_MISMATCH', 'SHAPE_MISMATCH'],
       metrics,
     });
 
@@ -232,7 +232,7 @@ describe("attempt request contract (PRD 20.6)", () => {
         passedStrokes: 3,
         mistakeCount: 1,
         overallScore: 74,
-        result: "NEEDS_IMPROVEMENT",
+        result: 'NEEDS_IMPROVEMENT',
       }),
     );
 

@@ -6,11 +6,7 @@
  * direction trust. Prepared once so the animation loop only interpolates.
  */
 
-import type {
-  CharacterStrokeData,
-  NormalizedPoint,
-  ReferenceStroke,
-} from "@kanjihanzi/shared";
+import type { CharacterStrokeData, NormalizedPoint, ReferenceStroke } from '@kanjihanzi/shared';
 import type {
   DirectionTrust,
   PrepareAnimationResult,
@@ -18,7 +14,7 @@ import type {
   PreparedStroke,
   StrokeDataSource,
   StrokeDataAvailability,
-} from "./types";
+} from './types';
 
 /** Default milliseconds allotted to one point-to-point segment at 1x. */
 export const DEFAULT_MS_PER_SEGMENT = 90;
@@ -48,9 +44,7 @@ export function distance(a: NormalizedPoint, b: NormalizedPoint): number {
  * Computes the cumulative arc length of a centerline.
  * Result has the same length as points; entry 0 is always 0.
  */
-export function computeCumulativeLengths(
-  points: readonly NormalizedPoint[],
-): number[] {
+export function computeCumulativeLengths(points: readonly NormalizedPoint[]): number[] {
   const lengths: number[] = new Array(points.length);
   lengths[0] = 0;
   for (let i = 1; i < points.length; i += 1) {
@@ -90,8 +84,7 @@ export function locateProgress(
     const current = cumulativeLengths[i] ?? 0;
     if (target <= current || i === cumulativeLengths.length - 1) {
       const span = current - previous;
-      const segmentFraction =
-        span <= 0 ? 1 : Math.min(1, Math.max(0, (target - previous) / span));
+      const segmentFraction = span <= 0 ? 1 : Math.min(1, Math.max(0, (target - previous) / span));
       return { segmentIndex: i, segmentFraction };
     }
   }
@@ -107,10 +100,10 @@ export function locateProgress(
  * An unverified approximation is never presented as authoritative.
  */
 export function resolveDirectionTrust(stroke: ReferenceStroke): DirectionTrust {
-  if (stroke.directionVerified && stroke.qualityStatus === "VERIFIED") {
-    return "verified";
+  if (stroke.directionVerified && stroke.qualityStatus === 'VERIFIED') {
+    return 'verified';
   }
-  return "approximate";
+  return 'approximate';
 }
 
 /**
@@ -174,13 +167,13 @@ export function prepareStrokeAnimation(
     const model: PreparedAnimationModel = {
       strokes: [],
       strokeCount: 0,
-      dataAvailability: "missing",
+      dataAvailability: 'missing',
       hasUnverifiedDirection: false,
-      directionTrust: "none",
+      directionTrust: 'none',
     };
     return {
       model,
-      unavailableReason: "Stroke data is missing or contains no strokes.",
+      unavailableReason: 'Stroke data is missing or contains no strokes.',
     };
   }
 
@@ -198,14 +191,13 @@ export function prepareStrokeAnimation(
     const model: PreparedAnimationModel = {
       strokes: [],
       strokeCount: rawStrokes.length,
-      dataAvailability: "missing",
+      dataAvailability: 'missing',
       hasUnverifiedDirection: false,
-      directionTrust: "none",
+      directionTrust: 'none',
     };
     return {
       model,
-      unavailableReason:
-        "Stroke centerlines are missing or invalid for every stroke.",
+      unavailableReason: 'Stroke centerlines are missing or invalid for every stroke.',
     };
   }
 
@@ -228,15 +220,11 @@ export function prepareStrokeAnimation(
     };
   });
 
-  const hasUnverifiedDirection = strokes.some(
-    (stroke) => stroke.directionTrust !== "verified",
-  );
-  const directionTrust: DirectionTrust = hasUnverifiedDirection
-    ? "approximate"
-    : "verified";
+  const hasUnverifiedDirection = strokes.some((stroke) => stroke.directionTrust !== 'verified');
+  const directionTrust: DirectionTrust = hasUnverifiedDirection ? 'approximate' : 'verified';
 
   const dataAvailability: StrokeDataAvailability =
-    drawable.length === rawStrokes.length ? "ready" : "partial";
+    drawable.length === rawStrokes.length ? 'ready' : 'partial';
 
   const model: PreparedAnimationModel = {
     strokes,
@@ -247,7 +235,7 @@ export function prepareStrokeAnimation(
   };
 
   const unavailableReason =
-    dataAvailability === "partial"
+    dataAvailability === 'partial'
       ? `Stroke data is incomplete: ${skipped.length} of ${rawStrokes.length} strokes could not be drawn.`
       : undefined;
 
@@ -263,5 +251,5 @@ export function prepareFromCharacterStrokeData(
   options?: PrepareStrokeAnimationOptions,
 ): PreparedAnimationModel | null {
   const result = prepareStrokeAnimation(source, options);
-  return result.model.dataAvailability === "missing" ? null : result.model;
+  return result.model.dataAvailability === 'missing' ? null : result.model;
 }

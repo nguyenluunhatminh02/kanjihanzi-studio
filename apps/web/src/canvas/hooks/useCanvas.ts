@@ -1,15 +1,15 @@
-"use client";
+'use client';
 
 /**
  * React hooks for canvas engine lifecycle.
  * PRD sections 16.2-16.4: engine attach, ResizeObserver, DPR, input wiring.
  */
 
-import React, { useCallback, useEffect, useRef } from "react";
-import { CanvasEngine } from "../engine/CanvasEngine";
-import { InputController } from "../input/InputController";
-import type { InputControllerOptions } from "../input/types";
-import type { UserStroke } from "../types";
+import React, { useCallback, useEffect, useRef } from 'react';
+import { CanvasEngine } from '../engine/CanvasEngine';
+import { InputController } from '../input/InputController';
+import type { InputControllerOptions } from '../input/types';
+import type { UserStroke } from '../types';
 
 /** Hook result for canvas setup. */
 export interface UseCanvasResult {
@@ -109,8 +109,8 @@ export function useCanvas(options: UseCanvasOptions): UseCanvasResult {
       engine.setActiveStroke(null);
       engine.setDrawing(false);
     };
-    canvas.addEventListener("pointerup", clearActive);
-    canvas.addEventListener("pointercancel", clearActive);
+    canvas.addEventListener('pointerup', clearActive);
+    canvas.addEventListener('pointercancel', clearActive);
 
     // ResizeObserver for dimension changes + DPR
     const observer = new ResizeObserver((entries) => {
@@ -130,8 +130,8 @@ export function useCanvas(options: UseCanvasOptions): UseCanvasResult {
     setEngineVersion((v) => v + 1);
 
     return () => {
-      canvas.removeEventListener("pointerup", clearActive);
-      canvas.removeEventListener("pointercancel", clearActive);
+      canvas.removeEventListener('pointerup', clearActive);
+      canvas.removeEventListener('pointercancel', clearActive);
       observer.disconnect();
       input.destroy();
       engine.detach();

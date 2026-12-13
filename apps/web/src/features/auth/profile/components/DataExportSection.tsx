@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /**
  * Data export section (PRD section 22.5 Privacy).
@@ -6,17 +6,11 @@
  * Client-side export; no dedicated server export endpoint yet.
  */
 
-import * as React from "react";
-import { Download } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { useExportProfileData } from "../hooks";
+import * as React from 'react';
+import { Download } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useExportProfileData } from '../hooks';
 
 export function DataExportSection() {
   const { exportData, isExporting, error } = useExportProfileData();
@@ -26,9 +20,8 @@ export function DataExportSection() {
       <CardHeader>
         <CardTitle>Export your data</CardTitle>
         <CardDescription>
-          Download a JSON file containing your profile and learning progress
-          (summary, character states and lesson completions). Keep it as a
-          backup or move it elsewhere.
+          Download a JSON file containing your profile and learning progress (summary, character
+          states and lesson completions). Keep it as a backup or move it elsewhere.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -50,8 +43,8 @@ export function DataExportSection() {
           </p>
         ) : null}
         <p className="text-xs text-muted-foreground">
-          Export includes only data owned by your account. Raw handwriting
-          samples are not stored or exported.
+          Export includes only data owned by your account. Raw handwriting samples are not stored or
+          exported.
         </p>
       </CardContent>
     </Card>

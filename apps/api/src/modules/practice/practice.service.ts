@@ -1,9 +1,4 @@
-import {
-  Injectable,
-  Logger,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, BadRequestException } from '@nestjs/common';
 import type {
   CreateAttemptResponse,
   AttemptDetail,
@@ -44,22 +39,14 @@ export class PracticeService {
    * - Persists attempt + strokes + progress update atomically
    * - Computes mastery status per PRD 24.2
    */
-  async createAttempt(
-    userId: string,
-    dto: CreateAttemptDto,
-  ): Promise<CreateAttemptResponse> {
+  async createAttempt(userId: string, dto: CreateAttemptDto): Promise<CreateAttemptResponse> {
     // 1. Validate stroke-level consistency (PRD 20.6 server validation)
     this.validator.validate(dto);
 
     // 2. Idempotency: if key already used by this user, return existing
-    const existing = await this.repository.findByIdempotencyKey(
-      userId,
-      dto.idempotencyKey,
-    );
+    const existing = await this.repository.findByIdempotencyKey(userId, dto.idempotencyKey);
     if (existing) {
-      this.logger.debug(
-        `Idempotency replay for user ${userId} key ${dto.idempotencyKey}`,
-      );
+      this.logger.debug(`Idempotency replay for user ${userId} key ${dto.idempotencyKey}`);
       return this.mapper.toCreateResponse(
         existing.id,
         existing.result,
@@ -84,14 +71,8 @@ export class PracticeService {
     }
 
     // 5. Compute mastery status from recent window (PRD 24.2)
-    const priorProgress = await this.repository.findUserProgress(
-      userId,
-      dto.characterId,
-    );
-    const masterySnapshots = await this.loadMasterySnapshots(
-      userId,
-      dto.characterId,
-    );
+    const priorProgress = await this.repository.findUserProgress(userId, dto.characterId);
+    const masterySnapshots = await this.loadMasterySnapshots(userId, dto.characterId);
 
     // Include the current attempt in the snapshot window
     const currentSnapshot = {
@@ -105,11 +86,7 @@ export class PracticeService {
 
     let outcome = this.mastery.compute(snapshotsWithCurrent);
     if (priorProgress) {
-      outcome = this.mastery.preserveMastered(
-        outcome,
-        priorProgress.status,
-        currentSnapshot,
-      );
+      outcome = this.mastery.preserveMastered(outcome, priorProgress.status, currentSnapshot);
     }
 
     // 6. Persist attempt + strokes + progress in one transaction
@@ -187,10 +164,7 @@ export class PracticeService {
   }
 
   /** Character attempt history for a user (PRD section 20.6). */
-  async getCharacterHistory(
-    userId: string,
-    characterId: string,
-  ): Promise<CharacterAttemptHistory> {
+  async getCharacterHistory(userId: string, characterId: string): Promise<CharacterAttemptHistory> {
     await this.repository.validateReferences(characterId);
 
     const attempts = await this.repository.listCharacterAttempts(userId, characterId);

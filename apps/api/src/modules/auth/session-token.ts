@@ -29,10 +29,7 @@ export function verifySessionToken(token: string, secret: string): string | null
   const expected = mac(sessionId, secret);
   const providedBuf = Buffer.from(provided);
   const expectedBuf = Buffer.from(expected);
-  if (
-    providedBuf.length !== expectedBuf.length ||
-    !timingSafeEqual(providedBuf, expectedBuf)
-  ) {
+  if (providedBuf.length !== expectedBuf.length || !timingSafeEqual(providedBuf, expectedBuf)) {
     return null;
   }
   return sessionId;

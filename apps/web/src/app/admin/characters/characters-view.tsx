@@ -52,9 +52,8 @@ function AdminCharactersList() {
         <CardHeader>
           <CardTitle className="text-base">All characters</CardTitle>
           <CardDescription>
-            Failed to load characters:{' '}
-            {error instanceof Error ? error.message : 'Unknown error'}. The
-            GET /admin/characters endpoint may not be implemented yet.
+            Failed to load characters: {error instanceof Error ? error.message : 'Unknown error'}.
+            The GET /admin/characters endpoint may not be implemented yet.
           </CardDescription>
         </CardHeader>
       </Card>
@@ -68,8 +67,8 @@ function AdminCharactersList() {
       <CardHeader>
         <CardTitle className="text-base">All characters</CardTitle>
         <CardDescription>
-          {characters.length} record{characters.length === 1 ? '' : 's'} ·
-          metadata editing forms are provided by the characters admin module.
+          {characters.length} record{characters.length === 1 ? '' : 's'} · metadata editing forms
+          are provided by the characters admin module.
         </CardDescription>
       </CardHeader>
       <CardContent>

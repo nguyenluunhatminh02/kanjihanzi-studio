@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /**
  * Guest-to-register conversion banner (PRD sections 9.1, 9.4).
@@ -6,15 +6,15 @@
  * create an account and synchronize local progress across devices.
  */
 
-import * as React from "react";
-import Link from "next/link";
-import { X } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import * as React from 'react';
+import Link from 'next/link';
+import { X } from 'lucide-react';
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 /** Mirrors Button size classes so Link CTAs match Button visually. */
 const buttonSizes = {
-  sm: "h-9 rounded-md px-3 text-sm",
+  sm: 'h-9 rounded-md px-3 text-sm',
 } as const;
 
 export interface GuestRegisterBannerProps {
@@ -23,10 +23,7 @@ export interface GuestRegisterBannerProps {
   onDismiss?: () => void;
 }
 
-export function GuestRegisterBanner({
-  className,
-  onDismiss,
-}: GuestRegisterBannerProps) {
+export function GuestRegisterBanner({ className, onDismiss }: GuestRegisterBannerProps) {
   const [dismissed, setDismissed] = React.useState(false);
 
   const handleDismiss = () => {
@@ -43,8 +40,8 @@ export function GuestRegisterBanner({
       role="region"
       aria-label="Create an account to sync progress"
       className={cn(
-        "relative rounded-xl border border-primary/30 bg-primary/5 p-4 sm:p-6",
-        className
+        'relative rounded-xl border border-primary/30 bg-primary/5 p-4 sm:p-6',
+        className,
       )}
     >
       <button
@@ -57,25 +54,16 @@ export function GuestRegisterBanner({
       </button>
 
       <div className="pr-8">
-        <h2 className="text-base font-semibold sm:text-lg">
-          Save your progress across devices
-        </h2>
+        <h2 className="text-base font-semibold sm:text-lg">Save your progress across devices</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          You are learning as a guest. Create a free account to synchronize
-          lessons, character mastery and review schedules — your local progress
-          can be merged after sign-up.
+          You are learning as a guest. Create a free account to synchronize lessons, character
+          mastery and review schedules — your local progress can be merged after sign-up.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
-          <Link
-            href="/register"
-            className={cn(buttonVariants.default, buttonSizes.sm)}
-          >
+          <Link href="/register" className={cn(buttonVariants.default, buttonSizes.sm)}>
             Create account
           </Link>
-          <Link
-            href="/login"
-            className={cn(buttonVariants.outline, buttonSizes.sm)}
-          >
+          <Link href="/login" className={cn(buttonVariants.outline, buttonSizes.sm)}>
             Sign in
           </Link>
         </div>

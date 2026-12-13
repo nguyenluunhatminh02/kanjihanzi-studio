@@ -3,11 +3,7 @@
  * Operates on normalized SourceRecord / NormalizedRecord shapes.
  */
 
-import type {
-  NormalizedRecord,
-  SourceRecord,
-  ValidationIssue,
-} from './types';
+import type { NormalizedRecord, SourceRecord, ValidationIssue } from './types';
 
 /**
  * Validate a source record before normalization.
@@ -165,11 +161,7 @@ function validateStrokesGeneric(
         });
       } else {
         const oob = stroke.centerline.some(
-          (p) =>
-            p.x < 0 ||
-            p.x > bounds.width ||
-            p.y < 0 ||
-            p.y > bounds.height,
+          (p) => p.x < 0 || p.x > bounds.width || p.y < 0 || p.y > bounds.height,
         );
         if (oob) {
           issues.push({

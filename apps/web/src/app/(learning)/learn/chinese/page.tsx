@@ -3,15 +3,12 @@
  * Resolves the Chinese track, fetches its levels, and renders level cards.
  */
 
-"use client";
+'use client';
 
-import { useTrackByLanguage, useLevels } from "@/features/learning/api/queries";
-import { LevelCard } from "@/features/learning/components/LevelCard";
-import { LearningBreadcrumb } from "@/features/learning/components/LearningBreadcrumb";
-import {
-  LearningPageError,
-  LearningPageLoading,
-} from "@/features/learning/components/StateViews";
+import { useTrackByLanguage, useLevels } from '@/features/learning/api/queries';
+import { LevelCard } from '@/features/learning/components/LevelCard';
+import { LearningBreadcrumb } from '@/features/learning/components/LearningBreadcrumb';
+import { LearningPageError, LearningPageLoading } from '@/features/learning/components/StateViews';
 
 export default function ChineseTrackPage() {
   const {
@@ -19,7 +16,7 @@ export default function ChineseTrackPage() {
     isLoading: trackLoading,
     isError: trackError,
     refetch: refetchTrack,
-  } = useTrackByLanguage("zh");
+  } = useTrackByLanguage('zh');
 
   const { data: levels, isLoading: levelsLoading } = useLevels(track?.id);
 
@@ -28,23 +25,16 @@ export default function ChineseTrackPage() {
 
   return (
     <div className="container mx-auto px-4 py-8 md:py-12">
-      <LearningBreadcrumb
-        items={[
-          { label: "Learn", href: "/learn" },
-          { label: "Chinese" },
-        ]}
-      />
+      <LearningBreadcrumb items={[{ label: 'Learn', href: '/learn' }, { label: 'Chinese' }]} />
 
       <header className="mb-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-          Chinese
-        </p>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Chinese</p>
         <h1 className="mt-1 text-3xl font-bold tracking-tight md:text-4xl">
           Chinese Hanzi — General
         </h1>
         <p className="mt-2 max-w-2xl text-muted-foreground">
-          Simplified and Traditional Hanzi from Beginner to Advanced. Select a
-          level to see its lessons and characters.
+          Simplified and Traditional Hanzi from Beginner to Advanced. Select a level to see its
+          lessons and characters.
         </p>
       </header>
 
@@ -68,12 +58,7 @@ export default function ChineseTrackPage() {
       {levels && levels.length > 0 && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {levels.map((level, index) => (
-            <LevelCard
-              key={level.id}
-              level={level}
-              language="zh"
-              index={index}
-            />
+            <LevelCard key={level.id} level={level} language="zh" index={index} />
           ))}
         </div>
       )}

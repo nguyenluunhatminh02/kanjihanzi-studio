@@ -98,8 +98,7 @@ describe('progress summary', () => {
     const res = await agent.get(`${API}/progress/summary`);
     expect(res.status).toBe(200);
     expect(
-      res.body.data.japanese.charactersLearning +
-        res.body.data.japanese.charactersMastered,
+      res.body.data.japanese.charactersLearning + res.body.data.japanese.charactersMastered,
     ).toBeGreaterThanOrEqual(1);
     expect(res.body.data.japanese.charactersMastered).toBeGreaterThanOrEqual(0);
   });

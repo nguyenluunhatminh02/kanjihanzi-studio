@@ -3,8 +3,8 @@
  * Shows the hierarchy: Learn > Language > Level > Lesson.
  */
 
-import Link from "next/link";
-import { cn } from "@/lib/utils";
+import Link from 'next/link';
+import { cn } from '@/lib/utils';
 
 export interface BreadcrumbItem {
   label: string;
@@ -18,7 +18,7 @@ interface LearningBreadcrumbProps {
 
 export function LearningBreadcrumb({ items, className }: LearningBreadcrumbProps) {
   return (
-    <nav aria-label="Breadcrumb" className={cn("mb-6", className)}>
+    <nav aria-label="Breadcrumb" className={cn('mb-6', className)}>
       <ol className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
         {items.map((item, index) => {
           const isLast = index === items.length - 1;
@@ -30,19 +30,16 @@ export function LearningBreadcrumb({ items, className }: LearningBreadcrumbProps
                 </span>
               )}
               {item.href && !isLast ? (
-                <Link
-                  href={item.href}
-                  className="transition-colors hover:text-foreground"
-                >
+                <Link href={item.href} className="transition-colors hover:text-foreground">
                   {item.label}
                 </Link>
               ) : (
                 <span
                   className={cn(
-                    "font-medium",
-                    isLast ? "text-foreground" : "text-muted-foreground",
+                    'font-medium',
+                    isLast ? 'text-foreground' : 'text-muted-foreground',
                   )}
-                  aria-current={isLast ? "page" : undefined}
+                  aria-current={isLast ? 'page' : undefined}
                 >
                   {item.label}
                 </span>

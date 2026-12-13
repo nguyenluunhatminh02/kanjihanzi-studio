@@ -53,8 +53,7 @@ export function normalizeRecord(
   const strokes: NormalizedStroke[] = record.strokes.map((stroke) => {
     const centerline = normalizeCoordinates(stroke.centerline, cs);
     const startRaw = stroke.startAnchor ?? centerline[0] ?? { x: 0, y: 0 };
-    const endRaw =
-      stroke.endAnchor ?? centerline[centerline.length - 1] ?? { x: 0, y: 0 };
+    const endRaw = stroke.endAnchor ?? centerline[centerline.length - 1] ?? { x: 0, y: 0 };
     const startAnchor = normalizeCoordinates([startRaw], cs)[0] ?? { x: 0, y: 0 };
     const endAnchor = normalizeCoordinates([endRaw], cs)[0] ?? { x: 0, y: 0 };
 
@@ -70,9 +69,7 @@ export function normalizeRecord(
   });
 
   const datasetVersion =
-    record.datasetVersion && record.datasetVersion !== ''
-      ? record.datasetVersion
-      : defaultVersion;
+    record.datasetVersion && record.datasetVersion !== '' ? record.datasetVersion : defaultVersion;
 
   return {
     identity,
@@ -152,11 +149,7 @@ export async function runImportPipeline(
 
     // Step G/H: generate preview asset and write versioned path.
     try {
-      const writeResult = await writePreviewAsset(
-        normalized,
-        outputRoot,
-        provenance,
-      );
+      const writeResult = await writePreviewAsset(normalized, outputRoot, provenance);
       imported.push({
         characterId: normalized.identity.characterId,
         glyph: normalized.identity.glyph,

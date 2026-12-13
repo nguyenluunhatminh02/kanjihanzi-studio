@@ -149,9 +149,7 @@ export const jaSeedCharacters: JaSeedCharacter[] = [
     radical: '一',
     meaningSummary: 'one',
     meanings: ['one'],
-    readings: [
-      { type: 'ONYOMI', reading: 'イチ', sortOrder: 0 },
-    ],
+    readings: [{ type: 'ONYOMI', reading: 'イチ', sortOrder: 0 }],
   },
   {
     glyph: '二',
@@ -160,9 +158,7 @@ export const jaSeedCharacters: JaSeedCharacter[] = [
     radical: '二',
     meaningSummary: 'two',
     meanings: ['two'],
-    readings: [
-      { type: 'ONYOMI', reading: 'ニ', sortOrder: 0 },
-    ],
+    readings: [{ type: 'ONYOMI', reading: 'ニ', sortOrder: 0 }],
   },
   {
     glyph: '三',
@@ -171,9 +167,7 @@ export const jaSeedCharacters: JaSeedCharacter[] = [
     radical: '一',
     meaningSummary: 'three',
     meanings: ['three'],
-    readings: [
-      { type: 'ONYOMI', reading: 'サン', sortOrder: 0 },
-    ],
+    readings: [{ type: 'ONYOMI', reading: 'サン', sortOrder: 0 }],
   },
   {
     glyph: '四',
@@ -182,9 +176,7 @@ export const jaSeedCharacters: JaSeedCharacter[] = [
     radical: '囗',
     meaningSummary: 'four',
     meanings: ['four'],
-    readings: [
-      { type: 'ONYOMI', reading: 'シ', sortOrder: 0 },
-    ],
+    readings: [{ type: 'ONYOMI', reading: 'シ', sortOrder: 0 }],
   },
   {
     glyph: '五',
@@ -193,9 +185,7 @@ export const jaSeedCharacters: JaSeedCharacter[] = [
     radical: '二',
     meaningSummary: 'five',
     meanings: ['five'],
-    readings: [
-      { type: 'ONYOMI', reading: 'ゴ', sortOrder: 0 },
-    ],
+    readings: [{ type: 'ONYOMI', reading: 'ゴ', sortOrder: 0 }],
   },
   {
     glyph: '六',
@@ -204,9 +194,7 @@ export const jaSeedCharacters: JaSeedCharacter[] = [
     radical: '八',
     meaningSummary: 'six',
     meanings: ['six'],
-    readings: [
-      { type: 'ONYOMI', reading: 'ロク', sortOrder: 0 },
-    ],
+    readings: [{ type: 'ONYOMI', reading: 'ロク', sortOrder: 0 }],
   },
   {
     glyph: '七',
@@ -215,9 +203,7 @@ export const jaSeedCharacters: JaSeedCharacter[] = [
     radical: '一',
     meaningSummary: 'seven',
     meanings: ['seven'],
-    readings: [
-      { type: 'ONYOMI', reading: 'シチ', sortOrder: 0 },
-    ],
+    readings: [{ type: 'ONYOMI', reading: 'シチ', sortOrder: 0 }],
   },
   {
     glyph: '八',
@@ -226,9 +212,7 @@ export const jaSeedCharacters: JaSeedCharacter[] = [
     radical: '八',
     meaningSummary: 'eight',
     meanings: ['eight'],
-    readings: [
-      { type: 'ONYOMI', reading: 'ハチ', sortOrder: 0 },
-    ],
+    readings: [{ type: 'ONYOMI', reading: 'ハチ', sortOrder: 0 }],
   },
   {
     glyph: '九',
@@ -237,9 +221,7 @@ export const jaSeedCharacters: JaSeedCharacter[] = [
     radical: '乙',
     meaningSummary: 'nine',
     meanings: ['nine'],
-    readings: [
-      { type: 'ONYOMI', reading: 'キュウ', sortOrder: 0 },
-    ],
+    readings: [{ type: 'ONYOMI', reading: 'キュウ', sortOrder: 0 }],
   },
   {
     glyph: '十',
@@ -248,9 +230,7 @@ export const jaSeedCharacters: JaSeedCharacter[] = [
     radical: '十',
     meaningSummary: 'ten',
     meanings: ['ten'],
-    readings: [
-      { type: 'ONYOMI', reading: 'ジュウ', sortOrder: 0 },
-    ],
+    readings: [{ type: 'ONYOMI', reading: 'ジュウ', sortOrder: 0 }],
   },
   {
     glyph: '百',
@@ -259,9 +239,7 @@ export const jaSeedCharacters: JaSeedCharacter[] = [
     radical: '白',
     meaningSummary: 'hundred',
     meanings: ['hundred'],
-    readings: [
-      { type: 'ONYOMI', reading: 'ヒャク', sortOrder: 0 },
-    ],
+    readings: [{ type: 'ONYOMI', reading: 'ヒャク', sortOrder: 0 }],
   },
   {
     glyph: '千',
@@ -270,9 +248,7 @@ export const jaSeedCharacters: JaSeedCharacter[] = [
     radical: '十',
     meaningSummary: 'thousand',
     meanings: ['thousand'],
-    readings: [
-      { type: 'ONYOMI', reading: 'セン', sortOrder: 0 },
-    ],
+    readings: [{ type: 'ONYOMI', reading: 'セン', sortOrder: 0 }],
   },
   {
     glyph: '万',
@@ -281,9 +257,7 @@ export const jaSeedCharacters: JaSeedCharacter[] = [
     radical: '一',
     meaningSummary: 'ten thousand',
     meanings: ['ten thousand'],
-    readings: [
-      { type: 'ONYOMI', reading: 'マン', sortOrder: 0 },
-    ],
+    readings: [{ type: 'ONYOMI', reading: 'マン', sortOrder: 0 }],
   },
   {
     glyph: '年',
@@ -340,9 +314,7 @@ export const jaSeedCharacters: JaSeedCharacter[] = [
     radical: '十',
     meaningSummary: 'noon',
     meanings: ['noon'],
-    readings: [
-      { type: 'ONYOMI', reading: 'ゴ', sortOrder: 0 },
-    ],
+    readings: [{ type: 'ONYOMI', reading: 'ゴ', sortOrder: 0 }],
   },
   {
     glyph: '前',

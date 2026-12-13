@@ -119,10 +119,7 @@ export function isNormalizedPoint(value: unknown): value is NormalizedPoint {
 }
 
 /** Whether a source point lies within (or exactly on) the declared bounds. */
-export function isWithinSourceBounds(
-  point: SourcePoint,
-  bounds: StrokeCoordinateSystem,
-): boolean {
+export function isWithinSourceBounds(point: SourcePoint, bounds: StrokeCoordinateSystem): boolean {
   return (
     Number.isFinite(point.x) &&
     Number.isFinite(point.y) &&

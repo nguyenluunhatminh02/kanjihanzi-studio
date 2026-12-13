@@ -1,11 +1,5 @@
 import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
-import {
-  ApiOperation,
-  ApiParam,
-  ApiQuery,
-  ApiResponse,
-  ApiTags,
-} from '@nestjs/swagger';
+import { ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type {
   CharacterDetail,
   CharacterSummary,
@@ -74,9 +68,7 @@ export class CharactersController {
   @ApiResponse({ status: 200, description: 'Character detail retrieved' })
   @ApiResponse({ status: 400, description: 'Invalid character id' })
   @ApiResponse({ status: 404, description: 'Character not found' })
-  async findOne(
-    @Param('id', ParseUUIDPipe) id: string,
-  ): Promise<{ data: CharacterDetail }> {
+  async findOne(@Param('id', ParseUUIDPipe) id: string): Promise<{ data: CharacterDetail }> {
     return { data: await this.charactersService.findOne(id) };
   }
 

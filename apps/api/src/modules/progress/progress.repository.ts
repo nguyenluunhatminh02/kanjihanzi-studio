@@ -26,10 +26,7 @@ export class ProgressRepository {
   }
 
   /** Completed published lessons for a user in a language. */
-  async countCompletedLessons(
-    userId: string,
-    languageCode: 'ja' | 'zh',
-  ): Promise<number> {
+  async countCompletedLessons(userId: string, languageCode: 'ja' | 'zh'): Promise<number> {
     return this.prisma.userLessonCompletion.count({
       where: {
         userId,
@@ -42,10 +39,7 @@ export class ProgressRepository {
   }
 
   /** Characters in a learning status (LEARNING or REVIEW) for a language. */
-  async countCharactersLearning(
-    userId: string,
-    languageCode: 'ja' | 'zh',
-  ): Promise<number> {
+  async countCharactersLearning(userId: string, languageCode: 'ja' | 'zh'): Promise<number> {
     return this.prisma.userCharacterProgress.count({
       where: {
         userId,
@@ -56,10 +50,7 @@ export class ProgressRepository {
   }
 
   /** Mastered characters for a user in a language. */
-  async countCharactersMastered(
-    userId: string,
-    languageCode: 'ja' | 'zh',
-  ): Promise<number> {
+  async countCharactersMastered(userId: string, languageCode: 'ja' | 'zh'): Promise<number> {
     return this.prisma.userCharacterProgress.count({
       where: {
         userId,
@@ -99,10 +90,7 @@ export class ProgressRepository {
     });
   }
 
-  async countTrackCompletedLessons(
-    userId: string,
-    trackId: string,
-  ): Promise<number> {
+  async countTrackCompletedLessons(userId: string, trackId: string): Promise<number> {
     return this.prisma.userLessonCompletion.count({
       where: {
         userId,
@@ -165,9 +153,7 @@ export class ProgressRepository {
     const where: Prisma.UserCharacterProgressWhereInput = {
       userId: params.userId,
       ...(params.status ? { status: params.status } : {}),
-      ...(params.language
-        ? { character: { languageCode: params.language } }
-        : {}),
+      ...(params.language ? { character: { languageCode: params.language } } : {}),
       ...(params.cursor
         ? {
             OR: [
@@ -203,8 +189,7 @@ export class ProgressRepository {
     const hasMore = rows.length > params.limit;
     const items = hasMore ? rows.slice(0, params.limit) : rows;
     const last = items[items.length - 1];
-    const nextCursor =
-      hasMore && last ? { updatedAt: last.updatedAt, id: last.id } : null;
+    const nextCursor = hasMore && last ? { updatedAt: last.updatedAt, id: last.id } : null;
 
     return { items, nextCursor };
   }
@@ -272,10 +257,7 @@ export class ProgressRepository {
   }
 
   /** recordIds already synchronised for this user (PRD 23.3 dedup). */
-  async findSyncedRecordIds(
-    userId: string,
-    recordIds: string[],
-  ): Promise<Set<string>> {
+  async findSyncedRecordIds(userId: string, recordIds: string[]): Promise<Set<string>> {
     if (recordIds.length === 0) return new Set();
     const rows = await this.prisma.progressSyncRecord.findMany({
       where: { userId, recordId: { in: recordIds } },
@@ -368,9 +350,7 @@ export class ProgressRepository {
       const claimedIds = new Set(synced.map((s) => s.recordId));
       const toMerge = records.filter((r) => claimedIds.has(r.recordId));
 
-      const characterIds = [
-        ...new Set(toMerge.map((r) => r.characterId)),
-      ];
+      const characterIds = [...new Set(toMerge.map((r) => r.characterId))];
       const lessonIds = [
         ...new Set(
           toMerge
@@ -386,9 +366,7 @@ export class ProgressRepository {
         const deltaPractice = rows.reduce((s, r) => s + r.practiceCount, 0);
         const deltaSuccess = rows.reduce((s, r) => s + r.successfulCount, 0);
         const bestScore = Math.max(...rows.map((r) => r.bestScore));
-        const latest = new Date(
-          Math.max(...rows.map((r) => r.lastPracticedAt.getTime())),
-        );
+        const latest = new Date(Math.max(...rows.map((r) => r.lastPracticedAt.getTime())));
 
         const existing = await tx.userCharacterProgress.findUnique({
           where: {
@@ -405,13 +383,9 @@ export class ProgressRepository {
 
         const practiceCount = (existing?.practiceCount ?? 0) + deltaPractice;
         const successfulCount = (existing?.successfulCount ?? 0) + deltaSuccess;
-        const masteryScore = Math.max(
-          Number(existing?.masteryScore ?? 0),
-          bestScore,
-        );
+        const masteryScore = Math.max(Number(existing?.masteryScore ?? 0), bestScore);
         const prevLast = existing?.lastPracticedAt;
-        const lastPracticedAt =
-          prevLast && prevLast > latest ? prevLast : latest;
+        const lastPracticedAt = prevLast && prevLast > latest ? prevLast : latest;
 
         // Guest data is not authoritative for mastery (PRD 23.1): promote NEW
         // to LEARNING once practiced, never downgrade MASTERED.
@@ -447,10 +421,8 @@ export class ProgressRepository {
           select: { id: true },
         });
         if (!schedule) {
-          const successRate =
-            practiceCount > 0 ? successfulCount / practiceCount : 0;
-          const intervalDays =
-            successRate >= 0.8 ? 3 : successRate >= 0.5 ? 1 : 0;
+          const successRate = practiceCount > 0 ? successfulCount / practiceCount : 0;
+          const intervalDays = successRate >= 0.8 ? 3 : successRate >= 0.5 ? 1 : 0;
           const nextReviewAt = new Date();
           if (intervalDays === 0) {
             nextReviewAt.setHours(nextReviewAt.getHours() + 4);

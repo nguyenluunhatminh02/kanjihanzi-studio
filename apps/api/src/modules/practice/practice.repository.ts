@@ -236,8 +236,7 @@ export class PracticeRepository {
     const hasMore = rows.length > params.limit;
     const attempts = hasMore ? rows.slice(0, params.limit) : rows;
     const last = attempts[attempts.length - 1];
-    const nextCursor =
-      hasMore && last ? { createdAt: last.createdAt, id: last.id } : null;
+    const nextCursor = hasMore && last ? { createdAt: last.createdAt, id: last.id } : null;
 
     return { attempts, nextCursor };
   }

@@ -26,9 +26,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '白',
     meaningSummary: 'of, possessive particle',
     meanings: ['of', 'possessive particle'],
-    readings: [
-      { type: 'PINYIN', reading: 'de', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'de', sortOrder: 0 }],
   },
   {
     glyph: '一',
@@ -37,9 +35,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '一',
     meaningSummary: 'one',
     meanings: ['one'],
-    readings: [
-      { type: 'PINYIN', reading: 'yī', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'yī', sortOrder: 0 }],
   },
   {
     glyph: '是',
@@ -48,9 +44,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '日',
     meaningSummary: 'to be, is, yes',
     meanings: ['to be', 'is', 'yes'],
-    readings: [
-      { type: 'PINYIN', reading: 'shì', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'shì', sortOrder: 0 }],
   },
   {
     glyph: '不',
@@ -59,9 +53,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '一',
     meaningSummary: 'not, no',
     meanings: ['not', 'no'],
-    readings: [
-      { type: 'PINYIN', reading: 'bù', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'bù', sortOrder: 0 }],
   },
   {
     glyph: '了',
@@ -70,9 +62,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '乙',
     meaningSummary: 'completed action particle',
     meanings: ['completed action particle'],
-    readings: [
-      { type: 'PINYIN', reading: 'le', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'le', sortOrder: 0 }],
   },
   {
     glyph: '我',
@@ -81,9 +71,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '戈',
     meaningSummary: 'I, me',
     meanings: ['I', 'me'],
-    readings: [
-      { type: 'PINYIN', reading: 'wǒ', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'wǒ', sortOrder: 0 }],
   },
   {
     glyph: '在',
@@ -92,9 +80,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '土',
     meaningSummary: 'at, in, to be located',
     meanings: ['at', 'in', 'to be located'],
-    readings: [
-      { type: 'PINYIN', reading: 'zài', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'zài', sortOrder: 0 }],
   },
   {
     glyph: '有',
@@ -103,9 +89,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '月',
     meaningSummary: 'to have, there is',
     meanings: ['to have', 'there is'],
-    readings: [
-      { type: 'PINYIN', reading: 'yǒu', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'yǒu', sortOrder: 0 }],
   },
   {
     glyph: '人',
@@ -114,9 +98,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '人',
     meaningSummary: 'person, people',
     meanings: ['person', 'people'],
-    readings: [
-      { type: 'PINYIN', reading: 'rén', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'rén', sortOrder: 0 }],
   },
   {
     glyph: '他',
@@ -125,9 +107,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '亻',
     meaningSummary: 'he, him',
     meanings: ['he', 'him'],
-    readings: [
-      { type: 'PINYIN', reading: 'tā', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'tā', sortOrder: 0 }],
   },
   {
     glyph: '这',
@@ -136,9 +116,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '辶',
     meaningSummary: 'this',
     meanings: ['this'],
-    readings: [
-      { type: 'PINYIN', reading: 'zhè', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'zhè', sortOrder: 0 }],
   },
   {
     glyph: '个',
@@ -147,9 +125,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '人',
     meaningSummary: 'measure word, individual',
     meanings: ['measure word', 'individual'],
-    readings: [
-      { type: 'PINYIN', reading: 'gè', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'gè', sortOrder: 0 }],
   },
   {
     glyph: '上',
@@ -158,9 +134,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '一',
     meaningSummary: 'up, above, on',
     meanings: ['up', 'above', 'on'],
-    readings: [
-      { type: 'PINYIN', reading: 'shàng', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'shàng', sortOrder: 0 }],
   },
   {
     glyph: '下',
@@ -169,9 +143,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '一',
     meaningSummary: 'down, below, under',
     meanings: ['down', 'below', 'under'],
-    readings: [
-      { type: 'PINYIN', reading: 'xià', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'xià', sortOrder: 0 }],
   },
   {
     glyph: '中',
@@ -180,9 +152,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '丨',
     meaningSummary: 'middle, center',
     meanings: ['middle', 'center'],
-    readings: [
-      { type: 'PINYIN', reading: 'zhōng', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'zhōng', sortOrder: 0 }],
   },
   {
     glyph: '大',
@@ -191,9 +161,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '大',
     meaningSummary: 'big, large',
     meanings: ['big', 'large'],
-    readings: [
-      { type: 'PINYIN', reading: 'dà', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'dà', sortOrder: 0 }],
   },
   {
     glyph: '小',
@@ -202,9 +170,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '小',
     meaningSummary: 'small',
     meanings: ['small'],
-    readings: [
-      { type: 'PINYIN', reading: 'xiǎo', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'xiǎo', sortOrder: 0 }],
   },
   {
     glyph: '来',
@@ -213,9 +179,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '木',
     meaningSummary: 'to come',
     meanings: ['to come'],
-    readings: [
-      { type: 'PINYIN', reading: 'lái', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'lái', sortOrder: 0 }],
   },
   {
     glyph: '去',
@@ -224,9 +188,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '厶',
     meaningSummary: 'to go, to leave',
     meanings: ['to go', 'to leave'],
-    readings: [
-      { type: 'PINYIN', reading: 'qù', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'qù', sortOrder: 0 }],
   },
   {
     glyph: '说',
@@ -235,9 +197,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '讠',
     meaningSummary: 'to say, to speak',
     meanings: ['to say', 'to speak'],
-    readings: [
-      { type: 'PINYIN', reading: 'shuō', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'shuō', sortOrder: 0 }],
   },
   {
     glyph: '就',
@@ -246,9 +206,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '尢',
     meaningSummary: 'then, just, at once',
     meanings: ['then', 'just', 'at once'],
-    readings: [
-      { type: 'PINYIN', reading: 'jiù', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'jiù', sortOrder: 0 }],
   },
   {
     glyph: '会',
@@ -257,9 +215,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '人',
     meaningSummary: 'can, meeting, will',
     meanings: ['can', 'meeting', 'will'],
-    readings: [
-      { type: 'PINYIN', reading: 'huì', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'huì', sortOrder: 0 }],
   },
   {
     glyph: '好',
@@ -268,9 +224,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '女',
     meaningSummary: 'good, well, like',
     meanings: ['good', 'well', 'like'],
-    readings: [
-      { type: 'PINYIN', reading: 'hǎo', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'hǎo', sortOrder: 0 }],
   },
   {
     glyph: '都',
@@ -279,9 +233,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '阝',
     meaningSummary: 'all, both',
     meanings: ['all', 'both'],
-    readings: [
-      { type: 'PINYIN', reading: 'dōu', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'dōu', sortOrder: 0 }],
   },
   {
     glyph: '要',
@@ -290,9 +242,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '覀',
     meaningSummary: 'want, need, will',
     meanings: ['want', 'need', 'will'],
-    readings: [
-      { type: 'PINYIN', reading: 'yào', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'yào', sortOrder: 0 }],
   },
   {
     glyph: '到',
@@ -301,9 +251,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '刂',
     meaningSummary: 'to arrive, to reach',
     meanings: ['to arrive', 'to reach'],
-    readings: [
-      { type: 'PINYIN', reading: 'dào', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'dào', sortOrder: 0 }],
   },
   {
     glyph: '着',
@@ -312,9 +260,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '目',
     meaningSummary: 'aspect particle, to wear',
     meanings: ['aspect particle', 'to wear'],
-    readings: [
-      { type: 'PINYIN', reading: 'zhe', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'zhe', sortOrder: 0 }],
   },
   {
     glyph: '看',
@@ -323,9 +269,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '目',
     meaningSummary: 'to see, to look, to watch',
     meanings: ['to see', 'to look', 'to watch'],
-    readings: [
-      { type: 'PINYIN', reading: 'kàn', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'kàn', sortOrder: 0 }],
   },
   {
     glyph: '天',
@@ -334,9 +278,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '大',
     meaningSummary: 'sky, day, heaven',
     meanings: ['sky', 'day', 'heaven'],
-    readings: [
-      { type: 'PINYIN', reading: 'tiān', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'tiān', sortOrder: 0 }],
   },
   {
     glyph: '时',
@@ -345,9 +287,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '日',
     meaningSummary: 'time, hour, season',
     meanings: ['time', 'hour', 'season'],
-    readings: [
-      { type: 'PINYIN', reading: 'shí', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'shí', sortOrder: 0 }],
   },
   {
     glyph: '年',
@@ -356,9 +296,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '干',
     meaningSummary: 'year',
     meanings: ['year'],
-    readings: [
-      { type: 'PINYIN', reading: 'nián', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'nián', sortOrder: 0 }],
   },
   {
     glyph: '月',
@@ -367,9 +305,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '月',
     meaningSummary: 'month, moon',
     meanings: ['month', 'moon'],
-    readings: [
-      { type: 'PINYIN', reading: 'yuè', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'yuè', sortOrder: 0 }],
   },
   {
     glyph: '日',
@@ -378,9 +314,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '日',
     meaningSummary: 'sun, day, date',
     meanings: ['sun', 'day', 'date'],
-    readings: [
-      { type: 'PINYIN', reading: 'rì', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'rì', sortOrder: 0 }],
   },
   {
     glyph: '水',
@@ -389,9 +323,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '水',
     meaningSummary: 'water',
     meanings: ['water'],
-    readings: [
-      { type: 'PINYIN', reading: 'shuǐ', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'shuǐ', sortOrder: 0 }],
   },
   {
     glyph: '火',
@@ -400,9 +332,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '火',
     meaningSummary: 'fire',
     meanings: ['fire'],
-    readings: [
-      { type: 'PINYIN', reading: 'huǒ', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'huǒ', sortOrder: 0 }],
   },
   {
     glyph: '木',
@@ -411,9 +341,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '木',
     meaningSummary: 'wood, tree',
     meanings: ['wood', 'tree'],
-    readings: [
-      { type: 'PINYIN', reading: 'mù', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'mù', sortOrder: 0 }],
   },
   {
     glyph: '土',
@@ -422,9 +350,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '土',
     meaningSummary: 'earth, soil',
     meanings: ['earth', 'soil'],
-    readings: [
-      { type: 'PINYIN', reading: 'tǔ', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'tǔ', sortOrder: 0 }],
   },
   {
     glyph: '金',
@@ -433,9 +359,7 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '金',
     meaningSummary: 'gold, money, metal',
     meanings: ['gold', 'money', 'metal'],
-    readings: [
-      { type: 'PINYIN', reading: 'jīn', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'jīn', sortOrder: 0 }],
   },
   {
     glyph: '石',
@@ -444,8 +368,6 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
     radical: '石',
     meaningSummary: 'stone, rock',
     meanings: ['stone', 'rock'],
-    readings: [
-      { type: 'PINYIN', reading: 'shí', sortOrder: 0 },
-    ],
+    readings: [{ type: 'PINYIN', reading: 'shí', sortOrder: 0 }],
   },
 ];

@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 /**
  * Mutations and helpers for the profile/settings feature.
@@ -6,17 +6,13 @@
  * this module owns profile writes and the data-export download.
  */
 
-import * as React from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type {
-  ApiSuccess,
-  UpdateProfileRequest,
-  UserProfile,
-} from "@kanjihanzi/shared";
-import { apiClient } from "@/lib/api/client";
-import { mapApiErrorToToast } from "@/lib/api/errorHandler";
-import { SESSION_QUERY_KEY } from "@/features/auth/useSession";
-import type { ProfileDataExport } from "./types";
+import * as React from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import type { ApiSuccess, UpdateProfileRequest, UserProfile } from '@kanjihanzi/shared';
+import { apiClient } from '@/lib/api/client';
+import { mapApiErrorToToast } from '@/lib/api/errorHandler';
+import { SESSION_QUERY_KEY } from '@/features/auth/useSession';
+import type { ProfileDataExport } from './types';
 
 /**
  * PATCH /users/me — update display name and/or preferred language/script.
@@ -28,7 +24,7 @@ export function useUpdateProfile() {
 
   return useMutation({
     mutationFn: (data: UpdateProfileRequest) =>
-      apiClient.patch<ApiSuccess<UserProfile>>("/users/me", data),
+      apiClient.patch<ApiSuccess<UserProfile>>('/users/me', data),
     onSuccess: (response) => {
       // Warm the session cache with the authoritative updated profile.
       if (response.data) {
@@ -45,9 +41,9 @@ export function useUpdateProfile() {
  */
 export function downloadJson(filename: string, data: unknown): void {
   const json = JSON.stringify(data, null, 2);
-  const blob = new Blob([json], { type: "application/json" });
+  const blob = new Blob([json], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
+  const anchor = document.createElement('a');
   anchor.href = url;
   anchor.download = filename;
   document.body.appendChild(anchor);
@@ -69,18 +65,12 @@ export function useExportProfileData() {
     setIsExporting(true);
     setError(null);
     try {
-      const profileRes = await apiClient.get<ApiSuccess<UserProfile>>(
-        "/users/me"
-      );
-      const summaryRes = await apiClient.get<ApiSuccess<unknown>>(
-        "/progress/summary"
-      );
+      const profileRes = await apiClient.get<ApiSuccess<UserProfile>>('/users/me');
+      const summaryRes = await apiClient.get<ApiSuccess<unknown>>('/progress/summary');
       const charactersRes = await apiClient.get<ApiSuccess<unknown[]>>(
-        "/progress/characters?limit=500"
+        '/progress/characters?limit=500',
       );
-      const lessonsRes = await apiClient.get<ApiSuccess<unknown[]>>(
-        "/progress/lessons"
-      );
+      const lessonsRes = await apiClient.get<ApiSuccess<unknown[]>>('/progress/lessons');
 
       const profile = profileRes.data;
       const payload: ProfileDataExport = {
@@ -103,9 +93,7 @@ export function useExportProfileData() {
         },
       };
 
-      const safeEmail = profile.email
-        .replace(/[^a-z0-9]+/gi, "-")
-        .toLowerCase();
+      const safeEmail = profile.email.replace(/[^a-z0-9]+/gi, '-').toLowerCase();
       downloadJson(`kanjihanzi-export-${safeEmail}.json`, payload);
     } catch (err) {
       const toast = mapApiErrorToToast(err);

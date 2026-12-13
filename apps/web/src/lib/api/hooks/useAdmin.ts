@@ -51,10 +51,7 @@ export function useUpdateCharacter(characterId: string) {
 
   return useMutation({
     mutationFn: (data: UpdateCharacterRequest) =>
-      apiClient.patch<ApiSuccess<CharacterSummary>>(
-        `/admin/characters/${characterId}`,
-        data
-      ),
+      apiClient.patch<ApiSuccess<CharacterSummary>>(`/admin/characters/${characterId}`, data),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: queryKeys.characters.detail(characterId),
@@ -105,10 +102,7 @@ export function useImportStrokeData() {
 
   return useMutation({
     mutationFn: (data: ImportStrokeDataRequest) =>
-      apiClient.post<ApiSuccess<{ strokeSetId: string }>>(
-        '/admin/stroke-data/import',
-        data
-      ),
+      apiClient.post<ApiSuccess<{ strokeSetId: string }>>('/admin/stroke-data/import', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.characters.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.admin.strokeData() });
@@ -122,7 +116,7 @@ export function useValidateStrokeData(strokeSetId: string) {
   return useMutation({
     mutationFn: () =>
       apiClient.post<ApiSuccess<ValidateStrokeDataResponse>>(
-        `/admin/stroke-data/${strokeSetId}/validate`
+        `/admin/stroke-data/${strokeSetId}/validate`,
       ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.admin.strokeData() });
@@ -136,7 +130,7 @@ export function usePublishStrokeData(strokeSetId: string) {
   return useMutation({
     mutationFn: () =>
       apiClient.post<ApiSuccess<PublishStrokeDataResponse>>(
-        `/admin/stroke-data/${strokeSetId}/publish`
+        `/admin/stroke-data/${strokeSetId}/publish`,
       ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.characters.all });
@@ -154,17 +148,8 @@ export function useUpdateAdminUser() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({
-      userId,
-      data,
-    }: {
-      userId: string;
-      data: UpdateAdminUserRequest;
-    }) =>
-      apiClient.patch<ApiSuccess<AdminUserSummary>>(
-        `/admin/users/${userId}`,
-        data
-      ),
+    mutationFn: ({ userId, data }: { userId: string; data: UpdateAdminUserRequest }) =>
+      apiClient.patch<ApiSuccess<AdminUserSummary>>(`/admin/users/${userId}`, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.admin.users() });
       queryClient.invalidateQueries({ queryKey: queryKeys.admin.audit() });
@@ -183,7 +168,7 @@ const DEFAULT_LIMIT = 20;
 
 function serializeParams(
   filters: Record<string, unknown> | undefined,
-  allowed: string[]
+  allowed: string[],
 ): URLSearchParams {
   const params = new URLSearchParams();
   if (!filters) return params;
@@ -197,9 +182,7 @@ function serializeParams(
 }
 
 /** GET /admin/characters — admin character list with internal status. */
-export function useAdminCharacters(
-  filters: ListAdminCharactersQuery = {}
-) {
+export function useAdminCharacters(filters: ListAdminCharactersQuery = {}) {
   return useQuery({
     queryKey: queryKeys.admin.characterList(filters),
     queryFn: async () => {
@@ -211,9 +194,9 @@ export function useAdminCharacters(
         'cursor',
       ]);
       params.set('limit', String(filters.limit ?? DEFAULT_LIMIT));
-      const response = await apiClient.get<
-        PaginatedApiSuccess<AdminCharacterSummary>
-      >(`/admin/characters?${params.toString()}`);
+      const response = await apiClient.get<PaginatedApiSuccess<AdminCharacterSummary>>(
+        `/admin/characters?${params.toString()}`,
+      );
       return response.data;
     },
     staleTime: 30_000,
@@ -248,9 +231,9 @@ export function useAdminLessons(filters: ListAdminLessonsQuery = {}) {
         'cursor',
       ]);
       params.set('limit', String(filters.limit ?? DEFAULT_LIMIT));
-      const response = await apiClient.get<
-        PaginatedApiSuccess<AdminLessonSummary>
-      >(`/admin/lessons?${params.toString()}`);
+      const response = await apiClient.get<PaginatedApiSuccess<AdminLessonSummary>>(
+        `/admin/lessons?${params.toString()}`,
+      );
       return response.data;
     },
     staleTime: 30_000,
@@ -273,9 +256,7 @@ export function useAdminLesson(lessonId: string) {
 }
 
 /** GET /admin/stroke-data — stroke-data pipeline list. */
-export function useAdminStrokeData(
-  filters: ListAdminStrokeDataQuery = {}
-) {
+export function useAdminStrokeData(filters: ListAdminStrokeDataQuery = {}) {
   return useQuery({
     queryKey: queryKeys.admin.strokeDataList(filters),
     queryFn: async () => {
@@ -286,9 +267,9 @@ export function useAdminStrokeData(
         'cursor',
       ]);
       params.set('limit', String(filters.limit ?? DEFAULT_LIMIT));
-      const response = await apiClient.get<
-        PaginatedApiSuccess<AdminStrokeDataSetSummary>
-      >(`/admin/stroke-data?${params.toString()}`);
+      const response = await apiClient.get<PaginatedApiSuccess<AdminStrokeDataSetSummary>>(
+        `/admin/stroke-data?${params.toString()}`,
+      );
       return response.data;
     },
     staleTime: 30_000,
@@ -307,9 +288,9 @@ export function useAdminUsers(filters: ListAdminUsersQuery = {}) {
         'cursor',
       ]);
       params.set('limit', String(filters.limit ?? DEFAULT_LIMIT));
-      const response = await apiClient.get<
-        PaginatedApiSuccess<AdminUserSummary>
-      >(`/admin/users?${params.toString()}`);
+      const response = await apiClient.get<PaginatedApiSuccess<AdminUserSummary>>(
+        `/admin/users?${params.toString()}`,
+      );
       return response;
     },
     staleTime: 30_000,
@@ -319,7 +300,7 @@ export function useAdminUsers(filters: ListAdminUsersQuery = {}) {
 /** GET /admin/analytics/summary — daily event counts (PRD 25.3). */
 export function useAdminAnalytics(
   filters: { from?: string; to?: string; eventName?: string } = {},
-  options: { enabled?: boolean } = {}
+  options: { enabled?: boolean } = {},
 ) {
   return useQuery({
     queryKey: queryKeys.admin.analyticsSummary(filters),
@@ -329,9 +310,9 @@ export function useAdminAnalytics(
         'to',
         'eventName',
       ]);
-      const response = await apiClient.get<
-        ApiSuccess<AnalyticsSummaryResponse>
-      >(`/admin/analytics/summary?${params.toString()}`);
+      const response = await apiClient.get<ApiSuccess<AnalyticsSummaryResponse>>(
+        `/admin/analytics/summary?${params.toString()}`,
+      );
       return response.data;
     },
     staleTime: 60_000,
@@ -351,9 +332,9 @@ export function useAdminAuditLog(filters: ListAdminAuditQuery = {}) {
         'cursor',
       ]);
       params.set('limit', String(filters.limit ?? DEFAULT_LIMIT));
-      const response = await apiClient.get<
-        PaginatedApiSuccess<AdminAuditEntry>
-      >(`/admin/audit?${params.toString()}`);
+      const response = await apiClient.get<PaginatedApiSuccess<AdminAuditEntry>>(
+        `/admin/audit?${params.toString()}`,
+      );
       return response;
     },
     staleTime: 30_000,

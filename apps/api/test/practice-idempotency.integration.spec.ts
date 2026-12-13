@@ -122,14 +122,8 @@ describe('practice attempts (idempotency)', () => {
       totalStrokes,
     });
 
-    await agent
-      .post(`${API}/practice/attempts`)
-      .set('Idempotency-Key', a.idempotencyKey)
-      .send(a);
-    await agent
-      .post(`${API}/practice/attempts`)
-      .set('Idempotency-Key', b.idempotencyKey)
-      .send(b);
+    await agent.post(`${API}/practice/attempts`).set('Idempotency-Key', a.idempotencyKey).send(a);
+    await agent.post(`${API}/practice/attempts`).set('Idempotency-Key', b.idempotencyKey).send(b);
 
     const rows = await getDb().writingAttempt.count({
       where: { idempotencyKey: { in: [a.idempotencyKey, b.idempotencyKey] } },
@@ -187,9 +181,7 @@ describe('practice attempts (idempotency)', () => {
       .set('Idempotency-Key', payload.idempotencyKey)
       .send(payload);
 
-    const res = await agent.get(
-      `${API}/practice/attempts?characterId=${characterId}`,
-    );
+    const res = await agent.get(`${API}/practice/attempts?characterId=${characterId}`);
 
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body.data)).toBe(true);

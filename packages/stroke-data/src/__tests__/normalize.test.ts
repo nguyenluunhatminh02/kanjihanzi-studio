@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  InvalidCoordinateBoundsError,
-  InvalidSourcePointError,
-} from '../errors';
+import { InvalidCoordinateBoundsError, InvalidSourcePointError } from '../errors';
 import {
   isNormalizedPoint,
   isWithinSourceBounds,
@@ -27,9 +24,7 @@ describe('normalizePoint', () => {
   });
 
   it('throws on out-of-bounds points when clamp is disabled', () => {
-    expect(() => normalizePoint(-1, 50, BOUNDS, { clamp: false })).toThrow(
-      InvalidSourcePointError,
-    );
+    expect(() => normalizePoint(-1, 50, BOUNDS, { clamp: false })).toThrow(InvalidSourcePointError);
     expect(() => normalizePoint(50, 250, BOUNDS, { clamp: false })).toThrow(
       InvalidSourcePointError,
     );

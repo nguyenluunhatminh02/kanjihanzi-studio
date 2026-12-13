@@ -5,11 +5,7 @@
  */
 
 import { createHash } from 'node:crypto';
-import type {
-  DatasetProvenance,
-  NormalizedRecord,
-  PreviewAsset,
-} from './types';
+import type { DatasetProvenance, NormalizedRecord, PreviewAsset } from './types';
 
 /**
  * Compute a deterministic content checksum for an arbitrary JSON-serializable value.

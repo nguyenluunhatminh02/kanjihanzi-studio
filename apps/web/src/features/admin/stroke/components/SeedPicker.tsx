@@ -4,20 +4,20 @@
  * Searchable list of bundled seed assets; selecting one loads its geometry
  * and provenance so the import form can be pre-filled.
  */
-"use client";
+'use client';
 
-import { useMemo, useState } from "react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { useMemo, useState } from 'react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from '@/components/ui/select';
 import {
   SEED_CATALOG,
   loadSeedAsset,
@@ -25,41 +25,33 @@ import {
   seedAssetToImportRequest,
   type SeedAsset,
   type SeedCatalogEntry,
-} from "../seed";
-import type { ImportStrokeDataRequest } from "@kanjihanzi/shared";
+} from '../seed';
+import type { ImportStrokeDataRequest } from '@kanjihanzi/shared';
 
 export interface SeedPickerProps {
   /** Called when the admin confirms a seed selection. */
-  onSelect: (
-    entry: SeedCatalogEntry,
-    asset: SeedAsset,
-    request: ImportStrokeDataRequest
-  ) => void;
+  onSelect: (entry: SeedCatalogEntry, asset: SeedAsset, request: ImportStrokeDataRequest) => void;
 }
 
 const LANGUAGE_OPTIONS = [
-  { value: "all", label: "All languages" },
-  { value: "ja", label: "Japanese (ja)" },
-  { value: "zh", label: "Chinese (zh)" },
+  { value: 'all', label: 'All languages' },
+  { value: 'ja', label: 'Japanese (ja)' },
+  { value: 'zh', label: 'Chinese (zh)' },
 ] as const;
 
 export function SeedPicker({ onSelect }: SeedPickerProps) {
-  const [query, setQuery] = useState("");
-  const [language, setLanguage] = useState<(typeof LANGUAGE_OPTIONS)[number]["value"]>(
-    "all"
-  );
+  const [query, setQuery] = useState('');
+  const [language, setLanguage] = useState<(typeof LANGUAGE_OPTIONS)[number]['value']>('all');
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
 
   const results = useMemo(() => {
     const base = searchSeedCatalog(query);
-    return language === "all"
-      ? base
-      : base.filter((entry) => entry.language === language);
+    return language === 'all' ? base : base.filter((entry) => entry.language === language);
   }, [query, language]);
 
   const selected = useMemo(
     () => SEED_CATALOG.find((entry) => entry.key === selectedKey) ?? null,
-    [selectedKey]
+    [selectedKey],
   );
 
   const handleConfirm = () => {
@@ -104,9 +96,7 @@ export function SeedPicker({ onSelect }: SeedPickerProps) {
         aria-label="Seed asset results"
       >
         {results.length === 0 ? (
-          <p className="p-4 text-sm text-muted-foreground">
-            No seed assets match “{query}”.
-          </p>
+          <p className="p-4 text-sm text-muted-foreground">No seed assets match “{query}”.</p>
         ) : (
           <ul className="divide-y">
             {results.slice(0, 100).map((entry) => {
@@ -120,15 +110,13 @@ export function SeedPicker({ onSelect }: SeedPickerProps) {
                     onClick={() => setSelectedKey(entry.key)}
                     className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm transition-colors ${
                       isSelected
-                        ? "bg-primary/10 ring-1 ring-inset ring-primary/40"
-                        : "hover:bg-muted/60"
+                        ? 'bg-primary/10 ring-1 ring-inset ring-primary/40'
+                        : 'hover:bg-muted/60'
                     }`}
                   >
                     <span className="flex items-center gap-2">
                       <span className="text-lg leading-none">{entry.glyph}</span>
-                      <span className="text-muted-foreground">
-                        {entry.unicodeSequence}
-                      </span>
+                      <span className="text-muted-foreground">{entry.unicodeSequence}</span>
                     </span>
                     <span className="flex items-center gap-2 text-xs text-muted-foreground">
                       <Badge variant="outline" className="text-[10px]">

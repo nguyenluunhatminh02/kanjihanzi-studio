@@ -127,7 +127,9 @@ function parseRecord(
   for (let i = 0; i < pairCount; i += 1) {
     const medianRaw = mediansRaw[i];
     if (!Array.isArray(medianRaw)) {
-      warnings.push(`hanzi-writer record at index ${position}: median ${i} is not an array; skipped`);
+      warnings.push(
+        `hanzi-writer record at index ${position}: median ${i} is not an array; skipped`,
+      );
       continue;
     }
     const centerline: RawPoint[] = [];
@@ -180,11 +182,14 @@ function parseRecord(
     return undefined;
   }
 
-  const languageCode = asString(raw['languageCode']) ?? asString(raw['language']) ?? options.languageCode ?? 'zh';
-  const scriptVariant = asString(raw['scriptVariant']) ?? options.scriptVariant ?? 'CHINESE_SIMPLIFIED';
+  const languageCode =
+    asString(raw['languageCode']) ?? asString(raw['language']) ?? options.languageCode ?? 'zh';
+  const scriptVariant =
+    asString(raw['scriptVariant']) ?? options.scriptVariant ?? 'CHINESE_SIMPLIFIED';
   const writingStandard =
     asString(raw['writingStandard']) ?? options.writingStandard ?? 'GB_standard';
-  const characterId = asString(raw['characterId']) ?? asString(raw['id']) ?? options.characterId ?? glyph;
+  const characterId =
+    asString(raw['characterId']) ?? asString(raw['id']) ?? options.characterId ?? glyph;
   const datasetVersion =
     asString(raw['datasetVersion']) ?? options.datasetVersion ?? HANZI_WRITER_DATASET_VERSION;
 
@@ -243,8 +248,6 @@ export class HanziWriterAdapter implements StrokeSourceAdapter {
 }
 
 /** Convenience factory with optional identity defaults. */
-export function createHanziWriterAdapter(
-  options?: HanziWriterAdapterOptions,
-): HanziWriterAdapter {
+export function createHanziWriterAdapter(options?: HanziWriterAdapterOptions): HanziWriterAdapter {
   return new HanziWriterAdapter(options);
 }

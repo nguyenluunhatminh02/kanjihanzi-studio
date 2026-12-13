@@ -15,16 +15,16 @@ where this document and the code differ, the code wins for the current build.
 
 These apply to every endpoint ([PRD 20.1](../kanjihanzi-studio-prd-system-design.md#201-api-conventions)).
 
-| Concern | Rule |
-|---|---|
-| Body format | JSON (`Content-Type: application/json`) |
-| Identifiers | UUID v4 strings |
-| Timestamps | ISO-8601 UTC strings (e.g. `2026-12-12T04:00:00.000Z`) |
-| Auth | Signed HttpOnly session cookie `kh_session` (set by register/login) |
-| Validation | `class-validator` DTOs at the API boundary; unknown fields rejected |
-| Errors | Consistent error envelope with machine-readable `code` |
-| Pagination | Cursor pagination for larger lists (`limit` + `cursor`) |
-| Rate limiting | Register, login, and analytics ingestion are rate-limited |
+| Concern       | Rule                                                                |
+| ------------- | ------------------------------------------------------------------- |
+| Body format   | JSON (`Content-Type: application/json`)                             |
+| Identifiers   | UUID v4 strings                                                     |
+| Timestamps    | ISO-8601 UTC strings (e.g. `2026-12-12T04:00:00.000Z`)              |
+| Auth          | Signed HttpOnly session cookie `kh_session` (set by register/login) |
+| Validation    | `class-validator` DTOs at the API boundary; unknown fields rejected |
+| Errors        | Consistent error envelope with machine-readable `code`              |
+| Pagination    | Cursor pagination for larger lists (`limit` + `cursor`)             |
+| Rate limiting | Register, login, and analytics ingestion are rate-limited           |
 
 ### Success envelope
 
@@ -52,9 +52,7 @@ Every non-`2xx` response uses this shape ([PRD 20.1](../kanjihanzi-studio-prd-sy
   "statusCode": 400,
   "code": "VALIDATION_ERROR",
   "message": "Invalid request",
-  "details": [
-    { "field": "characterId", "message": "characterId must be a valid UUID" }
-  ],
+  "details": [{ "field": "characterId", "message": "characterId must be a valid UUID" }],
   "timestamp": "2026-12-12T04:00:00.000Z",
   "path": "/api/v1/practice/attempts"
 }
@@ -73,16 +71,16 @@ Responses return `page.nextCursor`, which is `null` when the list is exhausted.
 
 ## Authentication
 
-| Method | Path | Auth | Purpose |
-|---|---|---|---|
-| POST | `/auth/register` | Public | Create account and open a session |
-| POST | `/auth/login` | Public | Authenticate and open a session |
-| POST | `/auth/refresh` | Session cookie | Rotate the session id and renew expiry |
-| POST | `/auth/logout` | Authenticated | Revoke the session and clear the cookie |
-| GET | `/users/me` | Authenticated | Current user profile |
-| PATCH | `/users/me` | Authenticated | Update display name / language / script |
-| GET | `/users/me/settings` | Authenticated | Current language and script settings |
-| PATCH | `/users/me/settings` | Authenticated | Update language and script settings |
+| Method | Path                 | Auth           | Purpose                                 |
+| ------ | -------------------- | -------------- | --------------------------------------- |
+| POST   | `/auth/register`     | Public         | Create account and open a session       |
+| POST   | `/auth/login`        | Public         | Authenticate and open a session         |
+| POST   | `/auth/refresh`      | Session cookie | Rotate the session id and renew expiry  |
+| POST   | `/auth/logout`       | Authenticated  | Revoke the session and clear the cookie |
+| GET    | `/users/me`          | Authenticated  | Current user profile                    |
+| PATCH  | `/users/me`          | Authenticated  | Update display name / language / script |
+| GET    | `/users/me/settings` | Authenticated  | Current language and script settings    |
+| PATCH  | `/users/me/settings` | Authenticated  | Update language and script settings     |
 
 The session is a signed HttpOnly cookie named `kh_session`
 (`SESSION_SECRET` signs it). Register and login return the public user and set
@@ -190,9 +188,9 @@ Settings are the `preferredLanguage` and `preferredScriptVariant` subset:
 
 ## Languages
 
-| Method | Path | Auth | Purpose |
-|---|---|---|---|
-| GET | `/languages` | Public | List supported languages (`ja`, `zh`) |
+| Method | Path         | Auth   | Purpose                               |
+| ------ | ------------ | ------ | ------------------------------------- |
+| GET    | `/languages` | Public | List supported languages (`ja`, `zh`) |
 
 Response `200`:
 
@@ -207,13 +205,13 @@ Response `200`:
 
 ## Learning tracks, levels and lessons
 
-| Method | Path | Auth | Purpose |
-|---|---|---|---|
-| GET | `/tracks` | Public | List learning tracks |
-| GET | `/tracks/:id` | Public | Track detail |
-| GET | `/tracks/:id/levels` | Public | Ordered levels of a track |
-| GET | `/levels/:id/lessons` | Public | Published lessons of a level (paginated) |
-| GET | `/lessons/:id` | Public | Published lesson detail with ordered characters |
+| Method | Path                  | Auth   | Purpose                                         |
+| ------ | --------------------- | ------ | ----------------------------------------------- |
+| GET    | `/tracks`             | Public | List learning tracks                            |
+| GET    | `/tracks/:id`         | Public | Track detail                                    |
+| GET    | `/tracks/:id/levels`  | Public | Ordered levels of a track                       |
+| GET    | `/levels/:id/lessons` | Public | Published lessons of a level (paginated)        |
+| GET    | `/lessons/:id`        | Public | Published lesson detail with ordered characters |
 
 ### GET /tracks
 
@@ -289,10 +287,10 @@ ordered `characters` array:
 
 ## Characters and stroke data
 
-| Method | Path | Auth | Purpose |
-|---|---|---|---|
-| GET | `/characters/:id/stroke-data` | Public | Published stroke-asset metadata |
-| GET | `/characters/:id/vocabulary` | Public | Example vocabulary for a character |
+| Method | Path                          | Auth   | Purpose                            |
+| ------ | ----------------------------- | ------ | ---------------------------------- |
+| GET    | `/characters/:id/stroke-data` | Public | Published stroke-asset metadata    |
+| GET    | `/characters/:id/vocabulary`  | Public | Example vocabulary for a character |
 
 ### GET /characters/:id/stroke-data
 
@@ -330,9 +328,7 @@ Returns `CharacterVocabularyItem[]` (possibly empty). `400` for a non-UUID id,
 
 ```json
 {
-  "data": [
-    { "id": "…", "term": "日本", "reading": "にほん", "meaning": "Japan", "language": "ja" }
-  ]
+  "data": [{ "id": "…", "term": "日本", "reading": "にほん", "meaning": "Japan", "language": "ja" }]
 }
 ```
 
@@ -345,12 +341,12 @@ persist attempts locally in IndexedDB and can sync later. None of these
 endpoints accepts raw pointer trajectories, only per-stroke scores and error
 codes.
 
-| Method | Path | Auth | Purpose |
-|---|---|---|---|
-| POST | `/practice/attempts` | Authenticated | Save a writing attempt |
-| GET | `/practice/attempts` | Authenticated | List the user's attempts (paginated) |
-| GET | `/practice/attempts/:id` | Authenticated | Attempt detail with stroke results |
-| GET | `/practice/characters/:id/history` | Authenticated | All attempts for one character |
+| Method | Path                               | Auth          | Purpose                              |
+| ------ | ---------------------------------- | ------------- | ------------------------------------ |
+| POST   | `/practice/attempts`               | Authenticated | Save a writing attempt               |
+| GET    | `/practice/attempts`               | Authenticated | List the user's attempts (paginated) |
+| GET    | `/practice/attempts/:id`           | Authenticated | Attempt detail with stroke results   |
+| GET    | `/practice/characters/:id/history` | Authenticated | All attempts for one character       |
 
 ### POST /practice/attempts
 
@@ -440,11 +436,11 @@ Spaced-repetition review queue ([PRD 20.8](../kanjihanzi-studio-prd-system-desig
 [PRD 24](../kanjihanzi-studio-prd-system-design.md#24-progress-mastery-and-spaced-repetition)).
 All endpoints require authentication.
 
-| Method | Path | Auth | Purpose |
-|---|---|---|---|
-| GET | `/review/due` | Authenticated | Due characters (paginated) |
-| POST | `/review/complete` | Authenticated | Submit a review outcome |
-| GET | `/review/stats` | Authenticated | Review statistics |
+| Method | Path               | Auth          | Purpose                    |
+| ------ | ------------------ | ------------- | -------------------------- |
+| GET    | `/review/due`      | Authenticated | Due characters (paginated) |
+| POST   | `/review/complete` | Authenticated | Submit a review outcome    |
+| GET    | `/review/stats`    | Authenticated | Review statistics          |
 
 ### GET /review/due
 
@@ -533,10 +529,10 @@ Response:
 
 ## Analytics
 
-| Method | Path | Auth | Purpose |
-|---|---|---|---|
-| POST | `/analytics/events` | Public | Ingest a batch of product events |
-| GET | `/admin/analytics/summary` | Admin | Daily event counts by name |
+| Method | Path                       | Auth   | Purpose                          |
+| ------ | -------------------------- | ------ | -------------------------------- |
+| POST   | `/analytics/events`        | Public | Ingest a batch of product events |
+| GET    | `/admin/analytics/summary` | Admin  | Daily event counts by name       |
 
 ### POST /analytics/events
 
@@ -567,16 +563,16 @@ All admin routes require an authenticated `ADMIN` role and record an audit log
 entry for every mutation ([PRD 20.9](../kanjihanzi-studio-prd-system-design.md#209-admin-apis),
 [PRD 29.3](../kanjihanzi-studio-prd-system-design.md#293-audit-logging)).
 
-| Method | Path | Auth | Purpose |
-|---|---|---|---|
-| POST | `/admin/characters` | Admin | Create character (with optional readings/meanings) |
-| PATCH | `/admin/characters/:id` | Admin | Update character |
-| POST | `/admin/lessons` | Admin | Create lesson (optional character links) |
-| PATCH | `/admin/lessons/:id` | Admin | Update lesson / character links |
-| POST | `/admin/stroke-data/import` | Admin | Import stroke dataset as a draft set |
-| POST | `/admin/stroke-data/:id/validate` | Admin | Run quality checks |
-| POST | `/admin/stroke-data/:id/publish` | Admin | Publish the immutable version |
-| GET | `/admin/audit-logs` | Admin | Paginated audit log listing |
+| Method | Path                              | Auth  | Purpose                                            |
+| ------ | --------------------------------- | ----- | -------------------------------------------------- |
+| POST   | `/admin/characters`               | Admin | Create character (with optional readings/meanings) |
+| PATCH  | `/admin/characters/:id`           | Admin | Update character                                   |
+| POST   | `/admin/lessons`                  | Admin | Create lesson (optional character links)           |
+| PATCH  | `/admin/lessons/:id`              | Admin | Update lesson / character links                    |
+| POST   | `/admin/stroke-data/import`       | Admin | Import stroke dataset as a draft set               |
+| POST   | `/admin/stroke-data/:id/validate` | Admin | Run quality checks                                 |
+| POST   | `/admin/stroke-data/:id/publish`  | Admin | Publish the immutable version                      |
+| GET    | `/admin/audit-logs`               | Admin | Paginated audit log listing                        |
 
 ### POST /admin/characters
 
@@ -647,10 +643,10 @@ with `adminUserId`, `action`, `entityId`, `payload`, `createdAt`.
 
 ## Health
 
-| Method | Path | Auth | Purpose |
-|---|---|---|---|
-| GET | `/health` | Public | Liveness probe |
-| GET | `/health/ready` | Public | Readiness probe (checks PostgreSQL) |
+| Method | Path            | Auth   | Purpose                             |
+| ------ | --------------- | ------ | ----------------------------------- |
+| GET    | `/health`       | Public | Liveness probe                      |
+| GET    | `/health/ready` | Public | Readiness probe (checks PostgreSQL) |
 
 These are served outside `/api/v1`. `/health/ready` returns `503` when the
 database is unreachable.
@@ -662,19 +658,19 @@ which are not yet implemented on the API side. They are tracked against the
 PRD and should be added without changing existing contracts
 ([PRD 20.11](../kanjihanzi-studio-prd-system-design.md#2011-api-versioning-and-compatibility)):
 
-| Method | Path | PRD | Status |
-|---|---|---|---|
-| GET | `/characters` | [20.4](../kanjihanzi-studio-prd-system-design.md#204-character-apis) | Not implemented (search/filter) |
-| GET | `/characters/:id` | [20.4](../kanjihanzi-studio-prd-system-design.md#204-character-apis) | Not implemented (detail) |
-| GET | `/characters/:id/related` | [20.4](../kanjihanzi-studio-prd-system-design.md#204-character-apis) | Not implemented |
-| POST | `/lessons/:id/complete` | [20.3](../kanjihanzi-studio-prd-system-design.md#203-learning-track-apis) | Not implemented |
-| GET | `/progress/summary` | [20.7](../kanjihanzi-studio-prd-system-design.md#207-progress-apis) | Not implemented |
-| GET | `/progress/tracks/:id` | [20.7](../kanjihanzi-studio-prd-system-design.md#207-progress-apis) | Not implemented |
-| GET | `/progress/characters` | [20.7](../kanjihanzi-studio-prd-system-design.md#207-progress-apis) | Not implemented |
-| GET | `/progress/lessons` | [20.7](../kanjihanzi-studio-prd-system-design.md#207-progress-apis) | Not implemented |
-| POST | `/progress/sync` | [20.7](../kanjihanzi-studio-prd-system-design.md#207-progress-apis) | Not implemented |
-| GET | `/admin/characters`, `/admin/lessons`, `/admin/stroke-data`, `/admin/users` | [20.9](../kanjihanzi-studio-prd-system-design.md#209-admin-apis) | Not implemented (list views) |
-| PATCH | `/admin/users/:id` | [20.9](../kanjihanzi-studio-prd-system-design.md#209-admin-apis) | Not implemented |
+| Method | Path                                                                        | PRD                                                                       | Status                          |
+| ------ | --------------------------------------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------- |
+| GET    | `/characters`                                                               | [20.4](../kanjihanzi-studio-prd-system-design.md#204-character-apis)      | Not implemented (search/filter) |
+| GET    | `/characters/:id`                                                           | [20.4](../kanjihanzi-studio-prd-system-design.md#204-character-apis)      | Not implemented (detail)        |
+| GET    | `/characters/:id/related`                                                   | [20.4](../kanjihanzi-studio-prd-system-design.md#204-character-apis)      | Not implemented                 |
+| POST   | `/lessons/:id/complete`                                                     | [20.3](../kanjihanzi-studio-prd-system-design.md#203-learning-track-apis) | Not implemented                 |
+| GET    | `/progress/summary`                                                         | [20.7](../kanjihanzi-studio-prd-system-design.md#207-progress-apis)       | Not implemented                 |
+| GET    | `/progress/tracks/:id`                                                      | [20.7](../kanjihanzi-studio-prd-system-design.md#207-progress-apis)       | Not implemented                 |
+| GET    | `/progress/characters`                                                      | [20.7](../kanjihanzi-studio-prd-system-design.md#207-progress-apis)       | Not implemented                 |
+| GET    | `/progress/lessons`                                                         | [20.7](../kanjihanzi-studio-prd-system-design.md#207-progress-apis)       | Not implemented                 |
+| POST   | `/progress/sync`                                                            | [20.7](../kanjihanzi-studio-prd-system-design.md#207-progress-apis)       | Not implemented                 |
+| GET    | `/admin/characters`, `/admin/lessons`, `/admin/stroke-data`, `/admin/users` | [20.9](../kanjihanzi-studio-prd-system-design.md#209-admin-apis)          | Not implemented (list views)    |
+| PATCH  | `/admin/users/:id`                                                          | [20.9](../kanjihanzi-studio-prd-system-design.md#209-admin-apis)          | Not implemented                 |
 
 The shared DTOs for these routes already exist in
 `packages/shared/src/api/*`, so the frontend types do not need to change when the
