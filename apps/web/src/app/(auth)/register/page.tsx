@@ -15,6 +15,8 @@ import { registerUser } from '@/features/auth/api';
 import { SESSION_QUERY_KEY } from '@/features/auth/useSession';
 import { Button, Input, Label, Card, CardContent } from '@/components/ui';
 import { ApiClientError } from '@/lib/api/client';
+import { MergeConfirmationDialog, hasPendingSync } from '@/features/progress/guest';
+import { usePendingSyncSummary, useSyncProgress } from '@/features/progress/guest/hooks';
 
 /**
  * Calculate password strength score (0-4).
@@ -93,6 +95,11 @@ function RegisterForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const emailInputRef = useRef<HTMLInputElement>(null);
 
+  // Guest progress merge state (PRD 23.2)
+  const [showMergeDialog, setShowMergeDialog] = useState(false);
+  const { summary: pendingSummary, refresh: refreshPendingSummary } = usePendingSyncSummary();
+  const { sync, isSyncing } = useSyncProgress();
+
   const returnUrl = searchParams.get('returnUrl') || '/dashboard';
 
   const {
@@ -124,8 +131,14 @@ function RegisterForm() {
       // Invalidate session query to trigger refetch
       queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEY });
 
-      // Redirect to intended page
-      router.push(returnUrl);
+      // Check for pending guest progress to merge (PRD 23.2)
+      const hasPending = await hasPendingSync();
+      if (hasPending) {
+        await refreshPendingSummary();
+        setShowMergeDialog(true);
+      } else {
+        router.push(returnUrl);
+      }
     } catch (error) {
       if (error instanceof ApiClientError) {
         const apiError = error as ApiClientError;
@@ -301,6 +314,30 @@ function RegisterForm() {
           </p>
         </CardContent>
       </Card>
+
+      <MergeConfirmationDialog
+        open={showMergeDialog}
+        onOpenChange={(open) => {
+          setShowMergeDialog(open);
+          if (!open) {
+            // Dialog closed (skip button clicked)
+            router.push(returnUrl);
+          }
+        }}
+        summary={pendingSummary}
+        isSyncing={isSyncing}
+        onConfirm={async () => {
+          try {
+            await sync();
+            setShowMergeDialog(false);
+            router.push(returnUrl);
+          } catch {
+            // Sync failed but still redirect
+            setShowMergeDialog(false);
+            router.push(returnUrl);
+          }
+        }}
+      />
     </div>
   );
 }

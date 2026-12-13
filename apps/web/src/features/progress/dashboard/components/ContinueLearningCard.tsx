@@ -51,7 +51,7 @@ export function ContinueLearningCard({ nextLesson }: ContinueLearningCardProps) 
         </div>
 
         <Link
-          href={`/learn/${nextLesson.language}/${nextLesson.id}`}
+          href={`/learn/lesson/${nextLesson.id}`}
           className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium h-10 px-4 py-2 bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 active:bg-primary/85 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background w-full"
         >
           Continue
