@@ -36,6 +36,8 @@ export class SentencePracticeRateLimitGuard implements CanActivate {
     }
 
     const request = context.switchToHttp().getRequest();
+    // Key only on Express's resolved IP (honors trust proxy). Never prefer the
+    // raw X-Forwarded-For header — clients can spoof it to bypass rate limits.
     const ip: string = request.ip || request.socket?.remoteAddress || 'unknown';
     const route = `${context.getClass().name}.${context.getHandler().name}`;
     const key = `${route}:${ip}`;

@@ -47,18 +47,20 @@ describe('sentence practice (analyze / session / complete)', () => {
       expect(res.status).toBe(201);
       const data = res.body.data;
       expect(data.sessionId).toEqual(expect.any(String));
+      expect(data.guestToken).toEqual(expect.any(String));
       expect(data.originalText).toBe(ZH_SAMPLE);
       expect(data.totalCharacters).toBeGreaterThan(0);
       expect(Array.isArray(data.characters)).toBe(true);
       expect(data.characters.length).toBe(data.totalCharacters);
 
-      // Session row is a guest session (userId null).
+      // Session row is a guest session (userId null) with a stored secret.
       const session = await getDb().sentencePracticeSession.findUnique({
         where: { id: data.sessionId },
       });
       expect(session).not.toBeNull();
       expect(session?.userId).toBeNull();
       expect(session?.language).toBe('zh');
+      expect(session?.guestToken).toBe(data.guestToken);
 
       // Character rows exist and cover non-punctuation tokens.
       const rows = await getDb().sentencePracticeCharacter.findMany({
@@ -123,10 +125,13 @@ describe('sentence practice (analyze / session / complete)', () => {
         .send({ text: ZH_SAMPLE, language: 'zh', scriptVariant: 'CHINESE_SIMPLIFIED' });
 
       expect(res.status).toBe(201);
+      // Authenticated sessions do not issue a guest token.
+      expect(res.body.data.guestToken).toBeUndefined();
       const session = await getDb().sentencePracticeSession.findUnique({
         where: { id: res.body.data.sessionId },
       });
       expect(session?.userId).toBe(userId);
+      expect(session?.guestToken).toBeNull();
     });
   });
 
@@ -136,16 +141,21 @@ describe('sentence practice (analyze / session / complete)', () => {
 
   describe('GET /sentence-practice/sessions/:sessionId', () => {
     let sessionId: string;
+    let guestToken: string;
 
     beforeAll(async () => {
       const res = await guest
         .post(`${API}/sentence-practice/analyze`)
         .send({ text: ZH_SAMPLE, language: 'zh', scriptVariant: 'CHINESE_SIMPLIFIED' });
       sessionId = res.body.data.sessionId;
+      guestToken = res.body.data.guestToken;
+      expect(guestToken).toEqual(expect.any(String));
     });
 
     it('returns session + characters + attempts + progress', async () => {
-      const res = await guest.get(`${API}/sentence-practice/sessions/${sessionId}`);
+      const res = await guest
+        .get(`${API}/sentence-practice/sessions/${sessionId}`)
+        .set('X-Sentence-Guest-Token', guestToken);
 
       expect(res.status).toBe(200);
       const data = res.body.data;
@@ -164,8 +174,22 @@ describe('sentence practice (analyze / session / complete)', () => {
       expect(data.progress.percent).toBe(0);
     });
 
+    it('403s without the guest token', async () => {
+      const res = await guest.get(`${API}/sentence-practice/sessions/${sessionId}`);
+      expect(res.status).toBe(403);
+    });
+
+    it('403s with a wrong guest token', async () => {
+      const res = await guest
+        .get(`${API}/sentence-practice/sessions/${sessionId}`)
+        .set('X-Sentence-Guest-Token', 'wrong-token');
+      expect(res.status).toBe(403);
+    });
+
     it('lists characters ordered by position', async () => {
-      const res = await guest.get(`${API}/sentence-practice/sessions/${sessionId}/characters`);
+      const res = await guest
+        .get(`${API}/sentence-practice/sessions/${sessionId}/characters`)
+        .set('X-Sentence-Guest-Token', guestToken);
 
       expect(res.status).toBe(200);
       const chars = res.body.data;
@@ -177,7 +201,9 @@ describe('sentence practice (analyze / session / complete)', () => {
     });
 
     it('returns progress counters', async () => {
-      const res = await guest.get(`${API}/sentence-practice/sessions/${sessionId}/progress`);
+      const res = await guest
+        .get(`${API}/sentence-practice/sessions/${sessionId}/progress`)
+        .set('X-Sentence-Guest-Token', guestToken);
 
       expect(res.status).toBe(200);
       expect(res.body.data).toMatchObject({
@@ -202,6 +228,7 @@ describe('sentence practice (analyze / session / complete)', () => {
 
   describe('POST .../characters/:position/complete', () => {
     let sessionId: string;
+    let guestToken: string;
     let practiceablePosition: number;
 
     beforeAll(async () => {
@@ -209,6 +236,7 @@ describe('sentence practice (analyze / session / complete)', () => {
         .post(`${API}/sentence-practice/analyze`)
         .send({ text: ZH_SAMPLE, language: 'zh', scriptVariant: 'CHINESE_SIMPLIFIED' });
       sessionId = res.body.data.sessionId;
+      guestToken = res.body.data.guestToken;
 
       const chars = await getDb().sentencePracticeCharacter.findMany({
         where: { sessionId, characterId: { not: null } },
@@ -219,11 +247,21 @@ describe('sentence practice (analyze / session / complete)', () => {
       practiceablePosition = chars[0].position;
     });
 
+    it('403s complete without the guest token', async () => {
+      const res = await guest
+        .post(
+          `${API}/sentence-practice/sessions/${sessionId}/characters/${practiceablePosition}/complete`,
+        )
+        .send({});
+      expect(res.status).toBe(403);
+    });
+
     it('marks one character COMPLETED and records an attempt', async () => {
       const res = await guest
         .post(
           `${API}/sentence-practice/sessions/${sessionId}/characters/${practiceablePosition}/complete`,
         )
+        .set('X-Sentence-Guest-Token', guestToken)
         .send({});
 
       expect(res.status).toBe(200);
@@ -254,6 +292,7 @@ describe('sentence practice (analyze / session / complete)', () => {
         .post(
           `${API}/sentence-practice/sessions/${sessionId}/characters/${practiceablePosition}/complete`,
         )
+        .set('X-Sentence-Guest-Token', guestToken)
         .send({});
 
       expect(res.status).toBe(200);
@@ -266,6 +305,7 @@ describe('sentence practice (analyze / session / complete)', () => {
     it('404s for a position with no character row', async () => {
       const res = await guest
         .post(`${API}/sentence-practice/sessions/${sessionId}/characters/9999/complete`)
+        .set('X-Sentence-Guest-Token', guestToken)
         .send({});
       expect(res.status).toBe(404);
     });
@@ -277,21 +317,37 @@ describe('sentence practice (analyze / session / complete)', () => {
 
   describe('POST /sentence-practice/sessions/:sessionId/sync', () => {
     let guestSessionId: string;
+    let guestToken: string;
 
     beforeAll(async () => {
       const res = await guest
         .post(`${API}/sentence-practice/analyze`)
         .send({ text: ZH_SAMPLE, language: 'zh', scriptVariant: 'CHINESE_SIMPLIFIED' });
       guestSessionId = res.body.data.sessionId;
+      guestToken = res.body.data.guestToken;
     });
 
     it('requires authentication', async () => {
-      const res = await guest.post(`${API}/sentence-practice/sessions/${guestSessionId}/sync`);
+      const res = await guest
+        .post(`${API}/sentence-practice/sessions/${guestSessionId}/sync`)
+        .set('X-Sentence-Guest-Token', guestToken);
       expect(res.status).toBe(401);
     });
 
+    it('403s when the guest token is missing or wrong', async () => {
+      const noToken = await authed.post(`${API}/sentence-practice/sessions/${guestSessionId}/sync`);
+      expect(noToken.status).toBe(403);
+
+      const badToken = await authed
+        .post(`${API}/sentence-practice/sessions/${guestSessionId}/sync`)
+        .set('X-Sentence-Guest-Token', 'wrong');
+      expect(badToken.status).toBe(403);
+    });
+
     it('adopts a guest session for the signed-in user', async () => {
-      const res = await authed.post(`${API}/sentence-practice/sessions/${guestSessionId}/sync`);
+      const res = await authed
+        .post(`${API}/sentence-practice/sessions/${guestSessionId}/sync`)
+        .set('X-Sentence-Guest-Token', guestToken);
 
       expect(res.status).toBe(200);
       expect(res.body.data.userId).toBe(userId);
@@ -316,7 +372,9 @@ describe('sentence practice (analyze / session / complete)', () => {
     });
 
     it('403s when a guest reads a user-owned session', async () => {
-      const res = await guest.get(`${API}/sentence-practice/sessions/${guestSessionId}`);
+      const res = await guest
+        .get(`${API}/sentence-practice/sessions/${guestSessionId}`)
+        .set('X-Sentence-Guest-Token', guestToken);
       expect(res.status).toBe(403);
     });
   });

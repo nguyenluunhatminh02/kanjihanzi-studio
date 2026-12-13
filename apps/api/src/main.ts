@@ -24,8 +24,12 @@ async function bootstrap() {
     origin: corsOrigins,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key', 'X-Sentence-Guest-Token'],
   });
+
+  // Honor X-Forwarded-For from reverse proxies so rate limits key on real client IP.
+  // Nest wraps Express; cast to access the underlying app.set('trust proxy', ...).
+  (app as unknown as { set(key: string, value: unknown): void }).set('trust proxy', 1);
 
   // Cookie parser middleware
   app.use(cookieParser(process.env.SESSION_SECRET));

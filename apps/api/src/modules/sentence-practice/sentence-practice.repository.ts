@@ -90,9 +90,10 @@ export class SentencePracticeRepository {
     return result;
   }
 
-  /** Create session + character rows atomically. */
+  /** Create session + character rows atomically. Guest sessions get a secret token. */
   async createSessionWithCharacters(input: {
     userId: string | null;
+    guestToken?: string | null;
     originalText: string;
     normalizedText: string;
     language: string;
@@ -111,6 +112,7 @@ export class SentencePracticeRepository {
       const session = await tx.sentencePracticeSession.create({
         data: {
           userId: input.userId,
+          guestToken: input.guestToken ?? null,
           originalText: input.originalText,
           normalizedText: input.normalizedText,
           language: input.language,
@@ -243,31 +245,28 @@ export class SentencePracticeRepository {
     );
   }
 
-  /** Progress counters for a session. */
+  /** Progress counters for a session. completed and practiceable share the same population (characterId != null). */
   async computeProgress(sessionId: string): Promise<{
     completed: number;
     total: number;
     practiceable: number;
     percent: number;
   }> {
-    const rows = await this.prisma.sentencePracticeCharacter.groupBy({
-      by: ['practiceStatus'],
+    const total = await this.prisma.sentencePracticeCharacter.count({
       where: { sessionId },
-      _count: { _all: true },
     });
 
     const practiceable = await this.prisma.sentencePracticeCharacter.count({
       where: { sessionId, characterId: { not: null } },
     });
 
-    let total = 0;
-    let completed = 0;
-    for (const row of rows) {
-      total += row._count._all;
-      if (row.practiceStatus === 'COMPLETED') {
-        completed += row._count._all;
-      }
-    }
+    const completed = await this.prisma.sentencePracticeCharacter.count({
+      where: {
+        sessionId,
+        characterId: { not: null },
+        practiceStatus: 'COMPLETED',
+      },
+    });
 
     const percent = practiceable > 0 ? Math.round((completed / practiceable) * 100) : 0;
     return { completed, total, practiceable, percent };
@@ -292,10 +291,16 @@ export class SentencePracticeRepository {
     });
   }
 
-  /** Validate writingAttemptId exists when provided (optional link). */
-  async writingAttemptExists(id: string): Promise<boolean> {
-    const row = await this.prisma.writingAttempt.findUnique({
-      where: { id },
+  /**
+   * Validate writingAttemptId exists and belongs to the caller (optional link).
+   * Guests cannot link attempts (WritingAttempt.userId is non-null).
+   */
+  async writingAttemptExists(id: string, userId: string | null): Promise<boolean> {
+    if (!userId) {
+      return false;
+    }
+    const row = await this.prisma.writingAttempt.findFirst({
+      where: { id, userId },
       select: { id: true },
     });
     return row !== null;

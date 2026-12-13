@@ -577,6 +577,8 @@ model AdminAuditLog {
 model SentencePracticeSession {
   id             String   @id @default(uuid()) @db.Uuid
   userId         String?  @map("user_id") @db.Uuid
+  /** Secret for guest sessions (userId null). Returned only at create; required on read/complete/sync. */
+  guestToken     String?  @map("guest_token") @db.Text
   originalText   String   @map("original_text") @db.Text
   normalizedText String   @map("normalized_text") @db.Text
   language       String   @db.VarChar(10)

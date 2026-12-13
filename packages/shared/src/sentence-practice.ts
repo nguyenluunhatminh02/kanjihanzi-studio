@@ -77,6 +77,8 @@ export interface AnalyzeSentenceRequest {
 /** POST /sentence-practice/analyze success payload. */
 export interface AnalyzeSentenceResponse {
   sessionId: string;
+  /** Present only for guest sessions (userId null). Clients must send it as X-Sentence-Guest-Token on subsequent requests. */
+  guestToken?: string;
   originalText: string;
   totalCharacters: number;
   practiceableCharacters: number;

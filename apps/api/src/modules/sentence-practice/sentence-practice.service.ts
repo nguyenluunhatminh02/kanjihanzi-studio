@@ -5,6 +5,7 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
+import { randomBytes } from 'node:crypto';
 import type {
   AnalyzeSentenceRequest,
   AnalyzeSentenceResponse,
@@ -91,8 +92,12 @@ export class SentencePracticeService {
       };
     });
 
+    // Guest sessions get a secret token required for subsequent access.
+    const guestToken = userId ? null : randomBytes(32).toString('hex');
+
     const session = await this.repository.createSessionWithCharacters({
       userId,
+      guestToken,
       originalText: request.text,
       normalizedText: normalized,
       language: request.language,
@@ -122,6 +127,7 @@ export class SentencePracticeService {
     return {
       data: {
         sessionId: session.id,
+        ...(guestToken ? { guestToken } : {}),
         originalText: session.originalText,
         totalCharacters: characterRows.length,
         practiceableCharacters,
@@ -137,7 +143,8 @@ export class SentencePracticeService {
     userId: string | null,
   ): Promise<{ data: SentencePracticeSessionResponse }> {
     const analyzed = await this.analyze(dto, userId);
-    return this.getSession(analyzed.data.sessionId, userId);
+    // Guest sessions issue a secret; pass it so getSession can authorize the read.
+    return this.getSession(analyzed.data.sessionId, userId, analyzed.data.guestToken ?? null);
   }
 
   // ---------------------------------------------------------------------------
@@ -147,8 +154,9 @@ export class SentencePracticeService {
   async getSession(
     sessionId: string,
     userId: string | null,
+    guestToken?: string | null,
   ): Promise<{ data: SentencePracticeSessionResponse }> {
-    const bundle = await this.loadSessionBundle(sessionId, userId);
+    const bundle = await this.loadSessionBundle(sessionId, userId, guestToken);
     return {
       data: {
         session: this.toSessionDto(bundle.session),
@@ -162,8 +170,9 @@ export class SentencePracticeService {
   async listCharacters(
     sessionId: string,
     userId: string | null,
+    guestToken?: string | null,
   ): Promise<{ data: SentencePracticeCharacterDto[] }> {
-    const session = await this.loadSessionBundle(sessionId, userId);
+    const session = await this.loadSessionBundle(sessionId, userId, guestToken);
     return {
       data: session.characters.map((row) => this.toCharacterDto(row, session.characters)),
     };
@@ -172,8 +181,9 @@ export class SentencePracticeService {
   async getProgress(
     sessionId: string,
     userId: string | null,
+    guestToken?: string | null,
   ): Promise<{ data: SentencePracticeProgress }> {
-    await this.loadSessionBundle(sessionId, userId);
+    await this.loadSessionBundle(sessionId, userId, guestToken);
     return { data: await this.repository.computeProgress(sessionId) };
   }
 
@@ -186,6 +196,7 @@ export class SentencePracticeService {
     characterPosition: number,
     body: { writingAttemptId?: string } & CompleteSentencePracticeRequest,
     userId: string | null,
+    guestToken?: string | null,
   ): Promise<{ data: CompleteSentencePracticeResponse }> {
     if (!Number.isInteger(characterPosition) || characterPosition < 0) {
       throw new BadRequestException({
@@ -194,13 +205,21 @@ export class SentencePracticeService {
       });
     }
 
-    await this.loadSessionBundle(sessionId, userId);
+    await this.loadSessionBundle(sessionId, userId, guestToken);
 
     const row = await this.repository.findCharacterAtPosition(sessionId, characterPosition);
     if (!row) {
       throw new NotFoundException({
         code: 'NOT_FOUND',
         message: `No character at position ${characterPosition} in session`,
+      });
+    }
+
+    // Unsupported / unresolvable rows cannot be completed.
+    if (!row.characterId || row.practiceStatus === 'UNSUPPORTED') {
+      throw new BadRequestException({
+        code: 'NOT_PRACTICEABLE',
+        message: 'Character has no stroke data and cannot be completed',
       });
     }
 
@@ -226,11 +245,11 @@ export class SentencePracticeService {
     }
 
     if (body.writingAttemptId) {
-      const exists = await this.repository.writingAttemptExists(body.writingAttemptId);
+      const exists = await this.repository.writingAttemptExists(body.writingAttemptId, userId);
       if (!exists) {
         throw new BadRequestException({
           code: 'VALIDATION_ERROR',
-          message: 'writingAttemptId does not reference an existing attempt',
+          message: 'writingAttemptId does not reference an existing attempt owned by you',
         });
       }
     }
@@ -269,6 +288,7 @@ export class SentencePracticeService {
   async syncSession(
     sessionId: string,
     userId: string,
+    guestToken?: string | null,
   ): Promise<{ data: SentencePracticeSessionDto }> {
     const session = await this.repository.findSessionById(sessionId);
     if (!session) {
@@ -287,7 +307,14 @@ export class SentencePracticeService {
       return { data: this.toSessionDto(session) };
     }
 
-    // Guest session (userId null): adopt it.
+    // Guest session: require the guest secret before adoption.
+    if (!session.guestToken || !guestToken || session.guestToken !== guestToken) {
+      throw new ForbiddenException({
+        code: 'FORBIDDEN',
+        message: 'Invalid or missing guest token for this session',
+      });
+    }
+
     const adopted = await this.repository.adoptSession(sessionId, userId);
     this.logger.log(`Adopted guest session ${sessionId} for user ${userId}`);
     return { data: this.toSessionDto(adopted) };
@@ -297,19 +324,36 @@ export class SentencePracticeService {
   // Internals
   // ---------------------------------------------------------------------------
 
-  /** Load session + enforce ownership when session.userId is set. */
-  private async loadSessionBundle(sessionId: string, userId: string | null) {
+  /**
+   * Load session + enforce access:
+   * - Bound to a user: only that user may access.
+   * - Guest (userId null): X-Sentence-Guest-Token must match the secret issued at analyze.
+   */
+  private async loadSessionBundle(
+    sessionId: string,
+    userId: string | null,
+    guestToken?: string | null,
+  ) {
     const session = await this.repository.findSessionById(sessionId);
     if (!session) {
       throw new NotFoundException({ code: 'NOT_FOUND', message: 'Session not found' });
     }
 
-    // Ownership check only when the session is bound to a user.
-    if (session.userId && session.userId !== userId) {
-      throw new ForbiddenException({
-        code: 'FORBIDDEN',
-        message: 'Session belongs to another user',
-      });
+    if (session.userId) {
+      if (session.userId !== userId) {
+        throw new ForbiddenException({
+          code: 'FORBIDDEN',
+          message: 'Session belongs to another user',
+        });
+      }
+    } else {
+      // Guest session: require matching secret.
+      if (!session.guestToken || !guestToken || session.guestToken !== guestToken) {
+        throw new ForbiddenException({
+          code: 'FORBIDDEN',
+          message: 'Invalid or missing guest token for this session',
+        });
+      }
     }
 
     const [characters, attempts] = await Promise.all([

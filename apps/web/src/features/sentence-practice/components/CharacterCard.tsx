@@ -55,6 +55,7 @@ export function CharacterCard({ character, onClick, disabled = false }: Characte
 
   return (
     <Card
+      data-testid="character-card"
       className={cn(
         'relative flex flex-col items-center justify-center p-3 transition-all',
         isClickable && 'cursor-pointer hover:border-primary hover:shadow-md',

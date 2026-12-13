@@ -34,7 +34,7 @@ test.describe('Sentence Practice E2E', () => {
       });
 
       // Expect character cards to be visible - check for first character 我
-      const characterCard = page.locator('[role="button"]').filter({ hasText: '我' }).first();
+      const characterCard = page.locator('[data-testid="character-card"]').filter({ hasText: '我' }).first();
       await expect(characterCard).toBeVisible({ timeout: 10_000 });
 
       // Verify character card has expected elements
@@ -86,17 +86,13 @@ test.describe('Sentence Practice E2E', () => {
       });
 
       // Verify character cards are displayed (should have multiple types: HIRAGANA, KATAKANA, KANJI)
-      const characterCards = page.locator('[role="button"]');
+      const characterCards = page.locator('[data-testid="character-card"]');
       await expect(characterCards.first()).toBeVisible({ timeout: 10_000 });
 
       // Check that we have multiple character cards
       const cardCount = await characterCards.count();
       expect(cardCount).toBeGreaterThan(5); // Japanese sentence should have multiple characters
 
-      // Verify at least one character has type indicator (HIRAGANA, KATAKANA, or KANJI)
-      const typeBadges = page.locator(
-        '[role="button"] [data-testid="type-badge"], [role="button"] .text-\\[9px\\]',
-      );
       // Type badges are optional, but the app should not crash
 
       // Try clicking on a character that should be practiceable (kanji like 私 or 日)
@@ -144,7 +140,7 @@ test.describe('Sentence Practice E2E', () => {
       });
 
       // Check for unsupported character handling
-      const unsupportedCards = page.locator('[role="button"]').filter({ hasText: 'Unsupported' });
+      const unsupportedCards = page.locator('[data-testid="character-card"]').filter({ hasText: 'Unsupported' });
 
       // If there are unsupported characters, they should be marked but not crash
       const unsupportedCount = await unsupportedCards.count();
@@ -194,8 +190,8 @@ test.describe('Sentence Practice E2E', () => {
       });
 
       // Look for characters marked as unsupported or without stroke data
-      const unsupportedBadge = page.locator('text=Unsupported').first();
-      const noStrokeDataBadge = page.locator('text=No stroke data').first();
+      const unsupportedBadge = page.locator('[data-testid="character-card"]').filter({ hasText: 'Unsupported' }).first();
+      const noStrokeDataBadge = page.locator('[data-testid="character-card"]').filter({ hasText: 'No stroke data' }).first();
 
       // At least one of these indicators should be present for rare characters
       const hasUnsupported = await unsupportedBadge.isVisible().catch(() => false);
@@ -212,7 +208,7 @@ test.describe('Sentence Practice E2E', () => {
         }
 
         // Verify app continues to work - can still see other characters
-        const characterCards = page.locator('[role="button"]');
+        const characterCards = page.locator('[data-testid="character-card"]');
         await expect(characterCards.first()).toBeVisible();
 
         // Try to click on a character that might be supported
@@ -269,7 +265,7 @@ test.describe('Sentence Practice E2E', () => {
       });
 
       // Verify all characters are displayed
-      const characterCards = page.locator('[role="button"]');
+      const characterCards = page.locator('[data-testid="character-card"]');
       await expect(characterCards.first()).toBeVisible({ timeout: 10_000 });
 
       const cardCount = await characterCards.count();

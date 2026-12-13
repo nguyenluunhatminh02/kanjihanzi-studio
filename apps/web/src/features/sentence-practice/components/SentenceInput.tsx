@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Clipboard, Trash2, Sparkles } from 'lucide-react';
 import { useCallback, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { LanguageSelector } from './LanguageSelector';
 import { useSentencePracticeStore } from '../stores/sentence-practice.store';
 import { useAnalyzeSentence, detectLanguageHint } from '../hooks/useSentenceAnalysis';
@@ -29,6 +30,7 @@ const EXAMPLE_SENTENCES = [
 ];
 
 export function SentenceInput() {
+  const router = useRouter();
   const {
     inputText,
     language,
@@ -96,14 +98,24 @@ export function SentenceInput() {
 
       setSession(result.sessionId, result.characters, result.originalText);
 
-      // Update URL with session ID
-      const url = new URL(window.location.href);
-      url.searchParams.set('session', result.sessionId);
-      window.history.pushState({}, '', url.toString());
+      // Persist guest secret for subsequent session/complete/sync calls.
+      if (result.guestToken) {
+        try {
+          sessionStorage.setItem(
+            `sentence-guest-token:${result.sessionId}`,
+            result.guestToken,
+          );
+        } catch {
+          // sessionStorage may be unavailable; analysis still works until reload.
+        }
+      }
+
+      // Full Next.js navigation so useSearchParams / waitForURL both see ?session=.
+      router.push(`/practice/sentence?session=${encodeURIComponent(result.sessionId)}`);
     } catch (err) {
       console.error('Analysis failed:', err);
     }
-  }, [canAnalyze, inputText, language, scriptVariant, analyze, setSession]);
+  }, [canAnalyze, inputText, language, scriptVariant, analyze, setSession, router]);
 
   return (
     <Card>

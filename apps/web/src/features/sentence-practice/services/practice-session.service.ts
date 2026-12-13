@@ -16,10 +16,38 @@ import type {
 } from '@kanjihanzi/shared';
 import { apiClient } from '@/lib/api/client';
 
-/**
- * Analyze a sentence and create a practice session.
- * POST /sentence-practice/analyze
- */
+/** sessionStorage key for the guest secret issued at analyze time. */
+function guestTokenKey(sessionId: string): string {
+  return `sentence-guest-token:${sessionId}`;
+}
+
+/** Read the guest secret for a session (null when absent). */
+export function getGuestToken(sessionId: string): string | null {
+  if (typeof sessionStorage === 'undefined') return null;
+  try {
+    return sessionStorage.getItem(guestTokenKey(sessionId));
+  } catch {
+    return null;
+  }
+}
+
+/** Persist the guest secret after analyze. */
+export function setGuestToken(sessionId: string, token: string): void {
+  if (typeof sessionStorage === 'undefined') return;
+  try {
+    sessionStorage.setItem(guestTokenKey(sessionId), token);
+  } catch {
+    // ignore quota / private mode
+  }
+}
+
+/** Headers for session-scoped calls (guest token when present). */
+export function sessionHeadersFor(sessionId: string): Record<string, string> {
+  const token = getGuestToken(sessionId);
+  return token ? { 'X-Sentence-Guest-Token': token } : {};
+}
+
+/** Analyze a sentence and create a practice session. POST /sentence-practice/analyze */
 export async function analyzeSentence(
   request: AnalyzeSentenceRequest,
 ): Promise<AnalyzeSentenceResponse> {
@@ -27,7 +55,11 @@ export async function analyzeSentence(
     '/sentence-practice/analyze',
     request,
   );
-  return response.data;
+  const data = response.data;
+  if (data.guestToken) {
+    setGuestToken(data.sessionId, data.guestToken);
+  }
+  return data;
 }
 
 /**
@@ -53,6 +85,7 @@ export async function getSentenceSession(
 ): Promise<SentencePracticeSessionResponse> {
   const response = await apiClient.get<ApiSuccess<SentencePracticeSessionResponse>>(
     `/sentence-practice/sessions/${sessionId}`,
+    { headers: sessionHeadersFor(sessionId) },
   );
   return response.data;
 }
@@ -66,6 +99,7 @@ export async function listSessionCharacters(
 ): Promise<SentencePracticeCharacterDto[]> {
   const response = await apiClient.get<ApiSuccess<SentencePracticeCharacterDto[]>>(
     `/sentence-practice/sessions/${sessionId}/characters`,
+    { headers: sessionHeadersFor(sessionId) },
   );
   return response.data;
 }
@@ -77,6 +111,7 @@ export async function listSessionCharacters(
 export async function getSessionProgress(sessionId: string): Promise<SentencePracticeProgress> {
   const response = await apiClient.get<ApiSuccess<SentencePracticeProgress>>(
     `/sentence-practice/sessions/${sessionId}/progress`,
+    { headers: sessionHeadersFor(sessionId) },
   );
   return response.data;
 }
@@ -93,6 +128,7 @@ export async function completeCharacter(
   const response = await apiClient.post<ApiSuccess<CompleteSentencePracticeResponse>>(
     `/sentence-practice/sessions/${sessionId}/characters/${characterPosition}/complete`,
     request,
+    { headers: sessionHeadersFor(sessionId) },
   );
   return response.data;
 }
@@ -104,6 +140,8 @@ export async function completeCharacter(
 export async function syncSession(sessionId: string): Promise<SentencePracticeSessionDto> {
   const response = await apiClient.post<ApiSuccess<SentencePracticeSessionDto>>(
     `/sentence-practice/sessions/${sessionId}/sync`,
+    undefined,
+    { headers: sessionHeadersFor(sessionId) },
   );
   return response.data;
 }

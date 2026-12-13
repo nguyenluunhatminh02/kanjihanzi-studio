@@ -85,13 +85,13 @@ export class SentencePracticeController {
   @ApiOperation({ summary: 'Get a practice session with characters and attempts' })
   @ApiParam({ name: 'sessionId', format: 'uuid' })
   @ApiResponse({ status: 200, description: 'Session detail' })
-  @ApiResponse({ status: 403, description: 'Session belongs to another user' })
+  @ApiResponse({ status: 403, description: 'Session belongs to another user or invalid guest token' })
   @ApiResponse({ status: 404, description: 'Session not found' })
   async getSession(
-    @Req() req: { user?: { id: string } },
+    @Req() req: { user?: { id: string }; headers: Record<string, string | string[] | undefined> },
     @Param('sessionId') sessionId: string,
   ): Promise<{ data: SentencePracticeSessionResponse }> {
-    return this.service.getSession(sessionId, req.user?.id ?? null);
+    return this.service.getSession(sessionId, req.user?.id ?? null, guestTokenFrom(req));
   }
 
   /** GET /sentence-practice/sessions/:sessionId/characters — character list. */
@@ -101,10 +101,10 @@ export class SentencePracticeController {
   @ApiResponse({ status: 200, description: 'Character rows ordered by position' })
   @ApiResponse({ status: 404, description: 'Session not found' })
   async listCharacters(
-    @Req() req: { user?: { id: string } },
+    @Req() req: { user?: { id: string }; headers: Record<string, string | string[] | undefined> },
     @Param('sessionId') sessionId: string,
   ): Promise<{ data: SentencePracticeCharacterDto[] }> {
-    return this.service.listCharacters(sessionId, req.user?.id ?? null);
+    return this.service.listCharacters(sessionId, req.user?.id ?? null, guestTokenFrom(req));
   }
 
   /** GET /sentence-practice/sessions/:sessionId/progress — counters. */
@@ -117,52 +117,71 @@ export class SentencePracticeController {
   })
   @ApiResponse({ status: 404, description: 'Session not found' })
   async getProgress(
-    @Req() req: { user?: { id: string } },
+    @Req() req: { user?: { id: string }; headers: Record<string, string | string[] | undefined> },
     @Param('sessionId') sessionId: string,
   ): Promise<{ data: SentencePracticeProgress }> {
-    return this.service.getProgress(sessionId, req.user?.id ?? null);
+    return this.service.getProgress(sessionId, req.user?.id ?? null, guestTokenFrom(req));
   }
 
   /**
    * POST /sentence-practice/sessions/:sessionId/characters/:characterPosition/complete
    * Mark one character COMPLETED and record a SentencePracticeAttempt.
-   * Ownership is enforced when session.userId is set.
+   * Ownership is enforced when session.userId is set; guest sessions require the guest token.
    */
   @Post('sessions/:sessionId/characters/:characterPosition/complete')
+  @SentenceRateLimit(60, 60_000)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Mark one session character as completed' })
   @ApiParam({ name: 'sessionId', format: 'uuid' })
   @ApiParam({ name: 'characterPosition', description: 'Zero-based token position', type: Number })
   @ApiResponse({ status: 200, description: 'Updated session + progress' })
-  @ApiResponse({ status: 403, description: 'Session belongs to another user' })
+  @ApiResponse({ status: 400, description: 'Character not practiceable or validation error' })
+  @ApiResponse({ status: 403, description: 'Session belongs to another user or invalid guest token' })
   @ApiResponse({ status: 404, description: 'Session or character not found' })
   async completeCharacter(
-    @Req() req: { user?: { id: string } },
+    @Req() req: { user?: { id: string }; headers: Record<string, string | string[] | undefined> },
     @Param('sessionId') sessionId: string,
     @Param('characterPosition', ParseIntPipe) characterPosition: number,
     @Body() body: CompleteCharacterDto,
   ): Promise<{ data: CompleteSentencePracticeResponse }> {
-    return this.service.completeCharacter(sessionId, characterPosition, body, req.user?.id ?? null);
+    return this.service.completeCharacter(
+      sessionId,
+      characterPosition,
+      body,
+      req.user?.id ?? null,
+      guestTokenFrom(req),
+    );
   }
 
   /**
    * POST /sentence-practice/sessions/:sessionId/sync
    * Authenticated users adopt a guest session (set userId when it is null).
+   * Requires X-Sentence-Guest-Token matching the secret issued at analyze.
    */
   @Post('sessions/:sessionId/sync')
   @UseGuards(SessionAuthGuard)
+  @SentenceRateLimit(10, 60_000)
   @ApiBearerAuth()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Adopt a guest sentence-practice session' })
   @ApiParam({ name: 'sessionId', format: 'uuid' })
   @ApiResponse({ status: 200, description: 'Session now owned by the user' })
   @ApiResponse({ status: 401, description: 'Authentication required' })
-  @ApiResponse({ status: 403, description: 'Session belongs to another user' })
+  @ApiResponse({ status: 403, description: 'Session belongs to another user or invalid guest token' })
   @ApiResponse({ status: 404, description: 'Session not found' })
   async sync(
-    @Req() req: { user: { id: string } },
+    @Req() req: { user: { id: string }; headers: Record<string, string | string[] | undefined> },
     @Param('sessionId') sessionId: string,
   ): Promise<{ data: SentencePracticeSessionDto }> {
-    return this.service.syncSession(sessionId, req.user.id);
+    return this.service.syncSession(sessionId, req.user.id, guestTokenFrom(req));
   }
+}
+
+/** Extract X-Sentence-Guest-Token from request headers (lowercase Express keys). */
+function guestTokenFrom(req: {
+  headers: Record<string, string | string[] | undefined>;
+}): string | null {
+  const raw = req.headers['x-sentence-guest-token'];
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  return value && value.length > 0 ? value : null;
 }
