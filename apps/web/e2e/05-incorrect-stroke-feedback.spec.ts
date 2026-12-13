@@ -22,9 +22,10 @@ test.describe('PRD 28.4 Scenario 5: Result feedback identifies incorrect stroke'
 
     await expect(page.locator('text=Practice Result')).toBeVisible();
     // Result badge only (per-stroke cells also say "Needs Improvement").
+    // Badge renders as a div (not span) since the quick-win UI refresh.
     await expect(
       page
-        .locator('section span')
+        .locator('section header div')
         .filter({ hasText: /^Needs Improvement$/ })
         .first(),
     ).toBeVisible();
