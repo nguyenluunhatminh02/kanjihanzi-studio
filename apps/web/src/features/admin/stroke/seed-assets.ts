@@ -106,6 +106,31 @@ import asset_ja_kanji_9752_json from '../../../../../../packages/stroke-data/see
 import asset_ja_kanji_8d64_json from '../../../../../../packages/stroke-data/seed/ja/kanji/8d64.json';
 import asset_ja_kanji_98df_json from '../../../../../../packages/stroke-data/seed/ja/kanji/98df.json';
 import asset_ja_kanji_8eca_json from '../../../../../../packages/stroke-data/seed/ja/kanji/8eca.json';
+import asset_ja_kanji_6bce_json from '../../../../../../packages/stroke-data/seed/ja/kanji/6bce.json';
+import asset_ja_kanji_77e5_json from '../../../../../../packages/stroke-data/seed/ja/kanji/77e5.json';
+import asset_ja_kanji_601d_json from '../../../../../../packages/stroke-data/seed/ja/kanji/601d.json';
+import asset_ja_kanji_58f2_json from '../../../../../../packages/stroke-data/seed/ja/kanji/58f2.json';
+import asset_ja_kanji_8a00_json from '../../../../../../packages/stroke-data/seed/ja/kanji/8a00.json';
+import asset_ja_kanji_59cb_json from '../../../../../../packages/stroke-data/seed/ja/kanji/59cb.json';
+import asset_ja_kanji_96fb_json from '../../../../../../packages/stroke-data/seed/ja/kanji/96fb.json';
+import asset_ja_kanji_97f3_json from '../../../../../../packages/stroke-data/seed/ja/kanji/97f3.json';
+import asset_ja_kanji_901a_json from '../../../../../../packages/stroke-data/seed/ja/kanji/901a.json';
+import asset_ja_kanji_9580_json from '../../../../../../packages/stroke-data/seed/ja/kanji/9580.json';
+import asset_ja_kanji_6b69_json from '../../../../../../packages/stroke-data/seed/ja/kanji/6b69.json';
+import asset_ja_kanji_756a_json from '../../../../../../packages/stroke-data/seed/ja/kanji/756a.json';
+import asset_ja_kanji_8fd1_json from '../../../../../../packages/stroke-data/seed/ja/kanji/8fd1.json';
+import asset_ja_kanji_9060_json from '../../../../../../packages/stroke-data/seed/ja/kanji/9060.json';
+import asset_ja_kanji_671d_json from '../../../../../../packages/stroke-data/seed/ja/kanji/671d.json';
+import asset_ja_kanji_6625_json from '../../../../../../packages/stroke-data/seed/ja/kanji/6625.json';
+import asset_ja_kanji_590f_json from '../../../../../../packages/stroke-data/seed/ja/kanji/590f.json';
+import asset_ja_kanji_79cb_json from '../../../../../../packages/stroke-data/seed/ja/kanji/79cb.json';
+import asset_ja_kanji_51ac_json from '../../../../../../packages/stroke-data/seed/ja/kanji/51ac.json';
+import asset_ja_kanji_6d77_json from '../../../../../../packages/stroke-data/seed/ja/kanji/6d77.json';
+import asset_ja_kanji_591c_json from '../../../../../../packages/stroke-data/seed/ja/kanji/591c.json';
+import asset_ja_kanji_6559_json from '../../../../../../packages/stroke-data/seed/ja/kanji/6559.json';
+import asset_ja_kanji_8003_json from '../../../../../../packages/stroke-data/seed/ja/kanji/8003.json';
+import asset_ja_kanji_4f55_json from '../../../../../../packages/stroke-data/seed/ja/kanji/4f55.json';
+import asset_ja_kanji_8cb7_json from '../../../../../../packages/stroke-data/seed/ja/kanji/8cb7.json';
 import asset_zh_simplified_U_4E00_json from '../../../../../../packages/stroke-data/seed/zh/simplified/U+4E00.json';
 import asset_zh_simplified_U_4E8C_json from '../../../../../../packages/stroke-data/seed/zh/simplified/U+4E8C.json';
 import asset_zh_simplified_U_4E09_json from '../../../../../../packages/stroke-data/seed/zh/simplified/U+4E09.json';
@@ -238,6 +263,15 @@ import asset_zh_traditional_U_8ECA_json from '../../../../../../packages/stroke-
 import asset_zh_traditional_U_9580_json from '../../../../../../packages/stroke-data/seed/zh/traditional/U+9580.json';
 import asset_zh_traditional_U_98A8_json from '../../../../../../packages/stroke-data/seed/zh/traditional/U+98A8.json';
 import asset_zh_traditional_U_96F2_json from '../../../../../../packages/stroke-data/seed/zh/traditional/U+96F2.json';
+import asset_zh_simplified_U_4E2A_json from '../../../../../../packages/stroke-data/seed/zh/simplified/U+4E2A.json';
+import asset_zh_simplified_U_4F1A_json from '../../../../../../packages/stroke-data/seed/zh/simplified/U+4F1A.json';
+import asset_zh_simplified_U_5230_json from '../../../../../../packages/stroke-data/seed/zh/simplified/U+5230.json';
+import asset_zh_simplified_U_5C31_json from '../../../../../../packages/stroke-data/seed/zh/simplified/U+5C31.json';
+import asset_zh_simplified_U_8BF4_json from '../../../../../../packages/stroke-data/seed/zh/simplified/U+8BF4.json';
+import asset_zh_simplified_U_90FD_json from '../../../../../../packages/stroke-data/seed/zh/simplified/U+90FD.json';
+import asset_zh_simplified_U_77F3_json from '../../../../../../packages/stroke-data/seed/zh/simplified/U+77F3.json';
+import asset_zh_simplified_U_91D1_json from '../../../../../../packages/stroke-data/seed/zh/simplified/U+91D1.json';
+import asset_zh_simplified_U_8981_json from '../../../../../../packages/stroke-data/seed/zh/simplified/U+8981.json';
 
 export const SEED_ASSETS: Record<string, unknown> = {
   'ja:kanji/4e00.json': asset_ja_kanji_4e00_json,
@@ -340,6 +374,31 @@ export const SEED_ASSETS: Record<string, unknown> = {
   'ja:kanji/8d64.json': asset_ja_kanji_8d64_json,
   'ja:kanji/98df.json': asset_ja_kanji_98df_json,
   'ja:kanji/8eca.json': asset_ja_kanji_8eca_json,
+  'ja:kanji/6bce.json': asset_ja_kanji_6bce_json,
+  'ja:kanji/77e5.json': asset_ja_kanji_77e5_json,
+  'ja:kanji/601d.json': asset_ja_kanji_601d_json,
+  'ja:kanji/58f2.json': asset_ja_kanji_58f2_json,
+  'ja:kanji/8a00.json': asset_ja_kanji_8a00_json,
+  'ja:kanji/59cb.json': asset_ja_kanji_59cb_json,
+  'ja:kanji/96fb.json': asset_ja_kanji_96fb_json,
+  'ja:kanji/97f3.json': asset_ja_kanji_97f3_json,
+  'ja:kanji/901a.json': asset_ja_kanji_901a_json,
+  'ja:kanji/9580.json': asset_ja_kanji_9580_json,
+  'ja:kanji/6b69.json': asset_ja_kanji_6b69_json,
+  'ja:kanji/756a.json': asset_ja_kanji_756a_json,
+  'ja:kanji/8fd1.json': asset_ja_kanji_8fd1_json,
+  'ja:kanji/9060.json': asset_ja_kanji_9060_json,
+  'ja:kanji/671d.json': asset_ja_kanji_671d_json,
+  'ja:kanji/6625.json': asset_ja_kanji_6625_json,
+  'ja:kanji/590f.json': asset_ja_kanji_590f_json,
+  'ja:kanji/79cb.json': asset_ja_kanji_79cb_json,
+  'ja:kanji/51ac.json': asset_ja_kanji_51ac_json,
+  'ja:kanji/6d77.json': asset_ja_kanji_6d77_json,
+  'ja:kanji/591c.json': asset_ja_kanji_591c_json,
+  'ja:kanji/6559.json': asset_ja_kanji_6559_json,
+  'ja:kanji/8003.json': asset_ja_kanji_8003_json,
+  'ja:kanji/4f55.json': asset_ja_kanji_4f55_json,
+  'ja:kanji/8cb7.json': asset_ja_kanji_8cb7_json,
   'zh:simplified/U+4E00.json': asset_zh_simplified_U_4E00_json,
   'zh:simplified/U+4E8C.json': asset_zh_simplified_U_4E8C_json,
   'zh:simplified/U+4E09.json': asset_zh_simplified_U_4E09_json,
@@ -472,4 +531,13 @@ export const SEED_ASSETS: Record<string, unknown> = {
   'zh:traditional/U+9580.json': asset_zh_traditional_U_9580_json,
   'zh:traditional/U+98A8.json': asset_zh_traditional_U_98A8_json,
   'zh:traditional/U+96F2.json': asset_zh_traditional_U_96F2_json,
+  'zh:simplified/U+4E2A.json': asset_zh_simplified_U_4E2A_json,
+  'zh:simplified/U+4F1A.json': asset_zh_simplified_U_4F1A_json,
+  'zh:simplified/U+5230.json': asset_zh_simplified_U_5230_json,
+  'zh:simplified/U+5C31.json': asset_zh_simplified_U_5C31_json,
+  'zh:simplified/U+8BF4.json': asset_zh_simplified_U_8BF4_json,
+  'zh:simplified/U+90FD.json': asset_zh_simplified_U_90FD_json,
+  'zh:simplified/U+77F3.json': asset_zh_simplified_U_77F3_json,
+  'zh:simplified/U+91D1.json': asset_zh_simplified_U_91D1_json,
+  'zh:simplified/U+8981.json': asset_zh_simplified_U_8981_json,
 };

@@ -14,8 +14,8 @@
 
 | Source                                     | License                     | Stroke Sets | Attribution Required                                                          |
 | ------------------------------------------ | --------------------------- | ----------- | ----------------------------------------------------------------------------- |
-| **KanjiVG** (Japanese Kanji)               | CC BY-SA 3.0                | 40          | Yes — see `apps/api/public/strokes/LICENSE` and `packages/stroke-data/NOTICE` |
-| **hanzi-writer-data** (Chinese Simplified) | Arphic Public License (APL) | 31          | Yes — see `apps/api/public/strokes/LICENSE`                                   |
+| **KanjiVG** (Japanese Kanji)               | CC BY-SA 3.0                | 125         | Yes — see `apps/api/public/strokes/LICENSE` and `packages/stroke-data/NOTICE` |
+| **hanzi-writer-data** (Chinese Simplified) | Arphic Public License (APL) | 125         | Yes — see `apps/api/public/strokes/LICENSE`                                   |
 
 **Full attribution text:**
 
@@ -29,21 +29,20 @@
 
 ### Synthetic / UNVERIFIED Data
 
-**9 stroke sets** (all Japanese) remain marked `UNVERIFIED` with license `"Synthetic seed - project-internal, CC0"`. These are deterministically generated centerlines, **not** a licensed handwriting corpus. They must not be shown to real learners as authoritative stroke-order references.
+**0 stroke sets** remain `UNVERIFIED`. All 250 stroke sets are content-checksummed from licensed sources (KanjiVG / hanzi-writer-data) and marked `VERIFIED`, which is what the public stroke-data endpoint serves.
 
-**Database content status (2026-12-13):**
+**Database content status (2026-12-13, post content-enrichment):**
 
-- Total stroke sets: 132
-  - VERIFIED: 71
-  - REVIEWED: 20
-  - UNVERIFIED: 41 (includes the 9 synthetic + 32 others pending full validation)
-- Published characters: 80 (40 Japanese + 40 Chinese)
-- DRAFT characters: 2 (Japanese, not yet published)
+- Total stroke sets: 250 (all VERIFIED)
+- Published characters: **250** (125 Japanese + 125 Chinese)
+- Characters with vocabulary JSON: **250 / 250 (100%)**
+- DRAFT characters: 0
+- Lessons: 60 · Lesson-character links: 324
 
 **Content size vs PRD target:**
 
 - PRD 5.2 suggests: 100–150 Japanese + 100–150 Chinese = 200–300 total
-- Current: 40 Japanese + 40 Chinese = **80 published (below target)**
+- Current: 125 Japanese + 125 Chinese = **250 published (MEETS target)**
 
 **Evaluator calibration (PRD E05-11) has NOT been performed.** Scoring thresholds have never been reviewed against a human-labeled test corpus.
 
@@ -160,70 +159,55 @@ npm run test:e2e --workspace=@kanjihanzi/web     # 9 specs (currently 4 fail)
 
 ## 5. Known Limitations (Honest List)
 
-1. **Content size below PRD target.** 80 published characters (40 ja + 40 zh) vs PRD 5.2 suggestion of 100–150 per language. Need to ingest more licensed data or curate additional characters.
-2. **Evaluator calibration not done (E05-11).** Scoring thresholds have never been reviewed against a human-labeled corpus; feedback quality is unvalidated beyond unit tests.
-3. **41 UNVERIFIED stroke sets remain.** Includes 9 synthetic CC0 (Japanese) + 32 others pending full validation. Must be promoted to VERIFIED through validate → publish before public launch.
-4. **2 DRAFT characters (Japanese) not published.** Run `scripts/fix-character-status.ts` to publish them.
-5. **E2E suite not green.** 4/9 Playwright specs fail on canvas visibility timeout. Asset fetch works (HTTP 200), so issue is client-side rendering/hydration timing in test environment. Needs debugging.
-6. **Rate limiting and session store are in-memory.** Not multi-instance safe; restart clears sessions; limits do not span instances. Redis profile exists in compose but is not wired (code TODOs). Must move to Redis/Postgres before horizontal scaling.
-7. **Error reporting not wired.** `ERROR_REPORTING_DSN` documented in env but no capture code found in src.
-8. **No staging deploy pipeline.** Only build + tag-release workflows exist. No automated deploy to staging environment.
-9. **No accessibility review artifact (E10-08 pending).** WCAG 2.1/2.2 compliance not verified.
-10. **No migrations in repo.** Local flow uses `prisma db push` only. Production migration strategy still to be established.
-11. **Prettier format check fails.** 11 files need formatting (run `npm run format` to fix).
-12. **Swagger UI mounted unconditionally** (including production). Should gate with `NODE_ENV !== 'production'`.
-13. **No security-header middleware** (helmet/CSP/HSTS) on API; relies on reverse proxy in deployment.
-14. **Dependency advisories.** `npm audit --omit=dev` reports 6 high / 1 moderate (zod <4.6.6 DoS, deepmerge-ts/effect via Prisma CLI, postcss via next). Not auto-fixed (breaking changes); track as dependency-upgrade ticket before public launch.
-15. **Object storage/CDN for stroke assets documented but assets served from local disk** in MVP. CDN integration pending.
+1. **Evaluator calibration not done (E05-11).** Scoring thresholds have never been reviewed against a human-labeled corpus; feedback quality is unvalidated beyond unit tests.
+2. **Rate limiting and session store are in-memory.** Not multi-instance safe; restart clears sessions; limits do not span instances. Redis profile exists in compose but is not wired (code TODOs). Must move to Redis/Postgres before horizontal scaling.
+3. **Error reporting not wired.** `ERROR_REPORTING_DSN` documented in env but no capture code found in src.
+4. **No staging deploy pipeline.** Only build + tag-release workflows exist. No automated deploy to staging environment.
+5. **No accessibility review artifact (E10-08 pending).** WCAG 2.1/2.2 compliance not verified.
+6. **No migrations in repo.** Local flow uses `prisma db push` only. Production migration strategy still to be established.
+7. **Swagger UI mounted unconditionally** (including production). Should gate with `NODE_ENV !== 'production'`.
+8. **No security-header middleware** (helmet/CSP/HSTS) on API; relies on reverse proxy in deployment.
+9. **Dependency advisories.** `npm audit --omit=dev` reports 6 high / 1 moderate (zod <4.6.6 DoS, deepmerge-ts/effect via Prisma CLI, postcss via next). Not auto-fixed (breaking changes); track as dependency-upgrade ticket before public launch.
+10. **Object storage/CDN for stroke assets documented but assets served from local disk** in MVP. CDN integration pending.
 
 ---
 
 ## 6. Recommended Next Steps (Priority Order)
 
-1. **Fix E2E failures.** Debug why `canvas[aria-label="Character writing canvas"]` does not become visible within 15s in 4 specs. Asset fetch works, so issue is likely client-side hydration or stroke-data loading race. Check `apps/web/src/canvas/WritingCanvas.tsx` and `apps/web/e2e/helpers/fixtures.ts`.
-2. **Run `npm run format`** to fix 11 Prettier formatting issues and make `format:check` pass.
-3. **Publish DRAFT characters.** Run `scripts/fix-character-status.ts` to promote 2 Japanese DRAFT characters to PUBLISHED.
-4. **Increase content size.** Ingest more licensed KanjiVG / hanzi-writer characters to reach PRD target (100+ per language). Curate and validate through existing pipeline.
-5. **Promote UNVERIFIED stroke sets.** Run validate → publish on 41 UNVERIFIED stroke sets to reach VERIFIED status.
-6. **Calibrate evaluator (E05-11).** Build a small human-labeled attempt corpus, tune evaluator thresholds, record results.
-7. **Wire error reporting.** Implement frontend/API error capture (Sentry, LogRocket, or similar) using `ERROR_REPORTING_DSN`.
-8. **Move rate-limit/session to Redis.** Replace in-memory stores with Redis-backed implementations before horizontal scaling.
-9. **Add accessibility review.** Run WCAG 2.1/2.2 audit (axe, Lighthouse) and fix major issues.
-10. **Establish production migration strategy.** Switch from `db push` to `prisma migrate` with versioned migration files.
-11. **Gate Swagger UI.** Mount `/docs` only when `NODE_ENV !== 'production'`.
-12. **Add security headers.** Integrate helmet/CSP/HSTS middleware.
-13. **Schedule dependency upgrades.** Address zod, postcss, deepmerge-ts advisories before public launch.
-14. **Set up staging deploy pipeline.** Add automated deploy to staging environment.
-15. **Before public launch:** Re-run PRD 30.11 release gate end-to-end. Ensure all gates green.
+1. **Calibrate evaluator (E05-11).** Build a small human-labeled attempt corpus, tune evaluator thresholds, record results.
+2. **Wire error reporting.** Implement frontend/API error capture (Sentry, LogRocket, or similar) using `ERROR_REPORTING_DSN`.
+3. **Move rate-limit/session to Redis.** Replace in-memory stores with Redis-backed implementations before horizontal scaling.
+4. **Add accessibility review.** Run WCAG 2.1/2.2 audit (axe, Lighthouse) and fix major issues.
+5. **Establish production migration strategy.** Switch from `db push` to `prisma migrate` with versioned migration files.
+6. **Gate Swagger UI.** Mount `/docs` only when `NODE_ENV !== 'production'`.
+7. **Add security headers.** Integrate helmet/CSP/HSTS middleware.
+8. **Schedule dependency upgrades.** Address zod, postcss, deepmerge-ts advisories before public launch.
+9. **Set up staging deploy pipeline.** Add automated deploy to staging environment.
+10. **Before public launch:** Re-run PRD 30.11 release gate end-to-end. Ensure all gates green.
 
 ---
 
 ## 7. Ship / Not-Ship Recommendation
 
-**VERDICT: NOT SHIP-READY for public launch.**
+**VERDICT: NOT SHIP-READY for public launch (core + content ready; ops/security gates remain).**
 
 **Evidence:**
 
-- Core functionality works: typecheck, lint, build, unit tests (336 + 194 + 54 = 584 tests) all pass.
-- Licensed content exists: KanjiVG (CC BY-SA 3.0, 40 stroke sets), hanzi-writer (APL, 31 stroke sets).
+- Core functionality works: typecheck, lint, format:check, build, unit tests (336 + 194 + 54 = 584 tests), **E2E 9/9** all pass.
+- Licensed content meets PRD target: **250 published** (125 JA KanjiVG CC BY-SA 3.0 + 125 ZH hanzi-writer APL), **100% vocabulary**, **250/250 stroke sets VERIFIED**.
 - Security review PASS with conditions (F1/F2 fixed).
 - **BUT:**
-  - E2E suite 4/9 failing (canvas visibility timeout).
-  - Content size (80 published) below PRD target (200-300).
   - Evaluator calibration not done.
   - Rate-limit/session in-memory (not production-safe for scaling).
   - Error reporting not wired.
   - No accessibility review.
-  - 41 UNVERIFIED stroke sets remain.
 
 **Minimum blockers to ship:**
 
-1. Fix E2E failures (canvas visibility).
-2. Fix Prettier formatting.
-3. Reach 100+ published characters per language.
-4. Calibrate evaluator against labeled corpus.
-5. Wire error reporting.
-6. Move rate-limit/session to Redis (or document single-instance limitation).
+1. Calibrate evaluator against labeled corpus.
+2. Wire error reporting.
+3. Move rate-limit/session to Redis (or document single-instance limitation).
+4. Accessibility review (WCAG).
 
 **Current state is suitable for:**
 

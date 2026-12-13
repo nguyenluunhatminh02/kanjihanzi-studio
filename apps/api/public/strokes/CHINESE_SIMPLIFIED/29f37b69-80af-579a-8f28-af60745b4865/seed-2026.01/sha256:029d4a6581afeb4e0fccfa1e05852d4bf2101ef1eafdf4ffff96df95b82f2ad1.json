@@ -1,0 +1,130 @@
+{
+  "characterId": "29f37b69-80af-579a-8f28-af60745b4865",
+  "glyph": "了",
+  "unicodeSequence": "U+4E86",
+  "languageCode": "zh",
+  "scriptVariant": "CHINESE_SIMPLIFIED",
+  "writingStandard": "GB_standard",
+  "datasetVersion": "hanziwriter-2.0.1",
+  "coordinateSystem": {
+    "width": 1024,
+    "height": 1024
+  },
+  "strokeCount": 2,
+  "strokes": [
+    {
+      "index": 0,
+      "centerline": [
+        {
+          "x": 0.2227,
+          "y": 0.6885
+        },
+        {
+          "x": 0.2891,
+          "y": 0.6621
+        },
+        {
+          "x": 0.3916,
+          "y": 0.6953
+        },
+        {
+          "x": 0.4902,
+          "y": 0.7188
+        },
+        {
+          "x": 0.6504,
+          "y": 0.75
+        },
+        {
+          "x": 0.6826,
+          "y": 0.7461
+        },
+        {
+          "x": 0.6992,
+          "y": 0.7217
+        },
+        {
+          "x": 0.7041,
+          "y": 0.6982
+        },
+        {
+          "x": 0.5215,
+          "y": 0.5547
+        },
+        {
+          "x": 0.501,
+          "y": 0.5498
+        }
+      ],
+      "startAnchor": {
+        "x": 0.2227,
+        "y": 0.6885
+      },
+      "endAnchor": {
+        "x": 0.501,
+        "y": 0.5498
+      },
+      "outlinePath": "M 526 549 Q 569 571 661 633 Q 704 664 732 669 Q 778 679 784 698 Q 787 708 749 753 Q 716 793 703 793 Q 336 721 301 716 Q 265 715 244 719 Q 225 723 216 711 Q 212 702 222 690 Q 232 675 260 657 Q 284 638 295 639 Q 305 638 328 653 Q 391 698 626 741 Q 671 750 677 746 Q 681 745 680 739 Q 679 729 522 577 Q 512 570 506 563 C 484 543 500 535 526 549 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    },
+    {
+      "index": 1,
+      "centerline": [
+        {
+          "x": 0.4502,
+          "y": 0.5605
+        },
+        {
+          "x": 0.5195,
+          "y": 0.4941
+        },
+        {
+          "x": 0.5381,
+          "y": 0.4404
+        },
+        {
+          "x": 0.5508,
+          "y": 0.2832
+        },
+        {
+          "x": 0.543,
+          "y": 0.1494
+        },
+        {
+          "x": 0.5283,
+          "y": 0.0986
+        },
+        {
+          "x": 0.5029,
+          "y": 0.0664
+        },
+        {
+          "x": 0.459,
+          "y": 0.082
+        },
+        {
+          "x": 0.3584,
+          "y": 0.1377
+        }
+      ],
+      "startAnchor": {
+        "x": 0.4502,
+        "y": 0.5605
+      },
+      "endAnchor": {
+        "x": 0.3584,
+        "y": 0.1377
+      },
+      "outlinePath": "M 506 563 Q 475 585 461 588 Q 448 591 448 567 Q 449 549 471 533 Q 513 497 525 417 Q 544 180 506 126 Q 505 126 505 124 Q 493 114 469 123 Q 430 130 383 141 Q 364 148 363 140 Q 363 137 456 50 Q 480 28 496 -3 Q 506 -13 518 -8 Q 534 -1 563 42 Q 614 127 585 436 Q 581 464 577 485 Q 568 528 526 549 L 506 563 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    }
+  ],
+  "source": {
+    "name": "hanzi-writer-data",
+    "url": "https://github.com/chanind/hanzi-writer-data",
+    "license": "Arphic Public License (APL)",
+    "notes": "Stroke data extracted from Arphic Technology fonts by the Make Me A Hanzi project. Medians are directional centerlines authored in stroke order. See packages/stroke-data/sources/hanziwriter/SOURCES.md and NOTICE for full attribution."
+  }
+}

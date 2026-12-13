@@ -3,8 +3,8 @@
   "languageCode": "ja",
   "generator": "@kanjihanzi/stroke-data seed/ja generator (KanjiVG r20260714 import)",
   "counts": {
-    "japanese": 100,
-    "total": 100
+    "japanese": 125,
+    "total": 125
   },
   "characters": [
     {
@@ -1006,6 +1006,256 @@
       "strokeCount": 7,
       "qualityStatus": "REVIEWED",
       "path": "kanji/8eca.json"
+    },
+    {
+      "glyph": "毎",
+      "unicodeSequence": "U+6BCE",
+      "characterId": "0e60e47a-8f74-5879-861a-521783e881e6",
+      "scriptVariant": "JAPANESE_KANJI",
+      "writingStandard": "JAPANESE_STANDARD",
+      "strokeCount": 6,
+      "qualityStatus": "REVIEWED",
+      "path": "kanji/6bce.json"
+    },
+    {
+      "glyph": "知",
+      "unicodeSequence": "U+77E5",
+      "characterId": "00b0beae-3e12-52e5-8960-00cbb5259bd2",
+      "scriptVariant": "JAPANESE_KANJI",
+      "writingStandard": "JAPANESE_STANDARD",
+      "strokeCount": 8,
+      "qualityStatus": "REVIEWED",
+      "path": "kanji/77e5.json"
+    },
+    {
+      "glyph": "思",
+      "unicodeSequence": "U+601D",
+      "characterId": "a27bc5e9-7917-561a-888b-21e0ed4d3ee5",
+      "scriptVariant": "JAPANESE_KANJI",
+      "writingStandard": "JAPANESE_STANDARD",
+      "strokeCount": 9,
+      "qualityStatus": "REVIEWED",
+      "path": "kanji/601d.json"
+    },
+    {
+      "glyph": "売",
+      "unicodeSequence": "U+58F2",
+      "characterId": "9f7ffa9b-97dd-53fc-816d-9e36daf8e337",
+      "scriptVariant": "JAPANESE_KANJI",
+      "writingStandard": "JAPANESE_STANDARD",
+      "strokeCount": 7,
+      "qualityStatus": "REVIEWED",
+      "path": "kanji/58f2.json"
+    },
+    {
+      "glyph": "言",
+      "unicodeSequence": "U+8A00",
+      "characterId": "5593deb5-1464-5fae-8638-a72cee9878f9",
+      "scriptVariant": "JAPANESE_KANJI",
+      "writingStandard": "JAPANESE_STANDARD",
+      "strokeCount": 7,
+      "qualityStatus": "REVIEWED",
+      "path": "kanji/8a00.json"
+    },
+    {
+      "glyph": "始",
+      "unicodeSequence": "U+59CB",
+      "characterId": "44fa95cd-167f-54d6-8227-a3c4f0b7c201",
+      "scriptVariant": "JAPANESE_KANJI",
+      "writingStandard": "JAPANESE_STANDARD",
+      "strokeCount": 8,
+      "qualityStatus": "REVIEWED",
+      "path": "kanji/59cb.json"
+    },
+    {
+      "glyph": "電",
+      "unicodeSequence": "U+96FB",
+      "characterId": "f8897bd9-b99a-5b8a-83ce-6c50528fa655",
+      "scriptVariant": "JAPANESE_KANJI",
+      "writingStandard": "JAPANESE_STANDARD",
+      "strokeCount": 13,
+      "qualityStatus": "REVIEWED",
+      "path": "kanji/96fb.json"
+    },
+    {
+      "glyph": "音",
+      "unicodeSequence": "U+97F3",
+      "characterId": "97013ded-b6fb-5476-8b76-bd6407014f21",
+      "scriptVariant": "JAPANESE_KANJI",
+      "writingStandard": "JAPANESE_STANDARD",
+      "strokeCount": 9,
+      "qualityStatus": "REVIEWED",
+      "path": "kanji/97f3.json"
+    },
+    {
+      "glyph": "通",
+      "unicodeSequence": "U+901A",
+      "characterId": "0070c385-3896-5dfe-8127-91fc6a91fdc9",
+      "scriptVariant": "JAPANESE_KANJI",
+      "writingStandard": "JAPANESE_STANDARD",
+      "strokeCount": 10,
+      "qualityStatus": "REVIEWED",
+      "path": "kanji/901a.json"
+    },
+    {
+      "glyph": "門",
+      "unicodeSequence": "U+9580",
+      "characterId": "236406c4-7daa-59db-88e6-4575506a7cc8",
+      "scriptVariant": "JAPANESE_KANJI",
+      "writingStandard": "JAPANESE_STANDARD",
+      "strokeCount": 8,
+      "qualityStatus": "REVIEWED",
+      "path": "kanji/9580.json"
+    },
+    {
+      "glyph": "歩",
+      "unicodeSequence": "U+6B69",
+      "characterId": "c83a8297-b939-5340-824c-0332445cd0fb",
+      "scriptVariant": "JAPANESE_KANJI",
+      "writingStandard": "JAPANESE_STANDARD",
+      "strokeCount": 8,
+      "qualityStatus": "REVIEWED",
+      "path": "kanji/6b69.json"
+    },
+    {
+      "glyph": "番",
+      "unicodeSequence": "U+756A",
+      "characterId": "72945b3b-21e7-501c-8587-e156235d75d7",
+      "scriptVariant": "JAPANESE_KANJI",
+      "writingStandard": "JAPANESE_STANDARD",
+      "strokeCount": 12,
+      "qualityStatus": "REVIEWED",
+      "path": "kanji/756a.json"
+    },
+    {
+      "glyph": "近",
+      "unicodeSequence": "U+8FD1",
+      "characterId": "8d4ed01f-e668-5e38-822a-c09aa842d1f3",
+      "scriptVariant": "JAPANESE_KANJI",
+      "writingStandard": "JAPANESE_STANDARD",
+      "strokeCount": 7,
+      "qualityStatus": "REVIEWED",
+      "path": "kanji/8fd1.json"
+    },
+    {
+      "glyph": "遠",
+      "unicodeSequence": "U+9060",
+      "characterId": "94ad90b5-98c2-51ae-81bb-792c33549af9",
+      "scriptVariant": "JAPANESE_KANJI",
+      "writingStandard": "JAPANESE_STANDARD",
+      "strokeCount": 13,
+      "qualityStatus": "REVIEWED",
+      "path": "kanji/9060.json"
+    },
+    {
+      "glyph": "朝",
+      "unicodeSequence": "U+671D",
+      "characterId": "bc27dbbc-9392-5ee3-8639-f3ed75fa4750",
+      "scriptVariant": "JAPANESE_KANJI",
+      "writingStandard": "JAPANESE_STANDARD",
+      "strokeCount": 12,
+      "qualityStatus": "REVIEWED",
+      "path": "kanji/671d.json"
+    },
+    {
+      "glyph": "春",
+      "unicodeSequence": "U+6625",
+      "characterId": "cd33a773-5eea-52c4-8685-776e00a081ff",
+      "scriptVariant": "JAPANESE_KANJI",
+      "writingStandard": "JAPANESE_STANDARD",
+      "strokeCount": 9,
+      "qualityStatus": "REVIEWED",
+      "path": "kanji/6625.json"
+    },
+    {
+      "glyph": "夏",
+      "unicodeSequence": "U+590F",
+      "characterId": "971fa936-323d-595d-858b-89d3043694ca",
+      "scriptVariant": "JAPANESE_KANJI",
+      "writingStandard": "JAPANESE_STANDARD",
+      "strokeCount": 10,
+      "qualityStatus": "REVIEWED",
+      "path": "kanji/590f.json"
+    },
+    {
+      "glyph": "秋",
+      "unicodeSequence": "U+79CB",
+      "characterId": "d4fd59a3-157c-5c74-8594-3b9ed11a8daf",
+      "scriptVariant": "JAPANESE_KANJI",
+      "writingStandard": "JAPANESE_STANDARD",
+      "strokeCount": 9,
+      "qualityStatus": "REVIEWED",
+      "path": "kanji/79cb.json"
+    },
+    {
+      "glyph": "冬",
+      "unicodeSequence": "U+51AC",
+      "characterId": "01b427cc-0e2e-51f3-8b55-25fd57cdf060",
+      "scriptVariant": "JAPANESE_KANJI",
+      "writingStandard": "JAPANESE_STANDARD",
+      "strokeCount": 5,
+      "qualityStatus": "REVIEWED",
+      "path": "kanji/51ac.json"
+    },
+    {
+      "glyph": "海",
+      "unicodeSequence": "U+6D77",
+      "characterId": "6082ede6-a322-508d-8f15-e083ca30b6fa",
+      "scriptVariant": "JAPANESE_KANJI",
+      "writingStandard": "JAPANESE_STANDARD",
+      "strokeCount": 9,
+      "qualityStatus": "REVIEWED",
+      "path": "kanji/6d77.json"
+    },
+    {
+      "glyph": "夜",
+      "unicodeSequence": "U+591C",
+      "characterId": "926c9cc4-4bab-5fdb-8d62-3b75667e62c8",
+      "scriptVariant": "JAPANESE_KANJI",
+      "writingStandard": "JAPANESE_STANDARD",
+      "strokeCount": 8,
+      "qualityStatus": "REVIEWED",
+      "path": "kanji/591c.json"
+    },
+    {
+      "glyph": "教",
+      "unicodeSequence": "U+6559",
+      "characterId": "77a0e0b9-caa4-5a6a-8f8f-a2b0a616e935",
+      "scriptVariant": "JAPANESE_KANJI",
+      "writingStandard": "JAPANESE_STANDARD",
+      "strokeCount": 11,
+      "qualityStatus": "REVIEWED",
+      "path": "kanji/6559.json"
+    },
+    {
+      "glyph": "考",
+      "unicodeSequence": "U+8003",
+      "characterId": "937b0897-e28c-5940-8a8e-e932b56926fb",
+      "scriptVariant": "JAPANESE_KANJI",
+      "writingStandard": "JAPANESE_STANDARD",
+      "strokeCount": 6,
+      "qualityStatus": "REVIEWED",
+      "path": "kanji/8003.json"
+    },
+    {
+      "glyph": "何",
+      "unicodeSequence": "U+4F55",
+      "characterId": "30b190fa-6dbf-58f9-8de9-4697014fca66",
+      "scriptVariant": "JAPANESE_KANJI",
+      "writingStandard": "JAPANESE_STANDARD",
+      "strokeCount": 7,
+      "qualityStatus": "REVIEWED",
+      "path": "kanji/4f55.json"
+    },
+    {
+      "glyph": "買",
+      "unicodeSequence": "U+8CB7",
+      "characterId": "8ec89a10-97b7-5b6f-8727-12c1de6f085c",
+      "scriptVariant": "JAPANESE_KANJI",
+      "writingStandard": "JAPANESE_STANDARD",
+      "strokeCount": 12,
+      "qualityStatus": "REVIEWED",
+      "path": "kanji/8cb7.json"
     }
   ]
 }

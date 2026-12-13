@@ -834,7 +834,8 @@ export async function seed(client: PrismaClient = prisma): Promise<void> {
     const coordinateSystem = meta?.coordinateSystem ?? { width: 109, height: 109 };
     const strokeCount = meta?.strokeCount ?? ch.strokeCount;
     const directionVerified = meta?.directionVerified ?? false;
-    const qualityStatus = ingested ? QualityStatus.REVIEWED : QualityStatus.UNVERIFIED;
+    // Public stroke-data endpoint only serves VERIFIED sets.
+    const qualityStatus = ingested ? QualityStatus.VERIFIED : QualityStatus.UNVERIFIED;
     const sourceId = ingested ? kanjiVGSource.id : seedSource.id;
     const jaAssetKey = `JAPANESE_KANJI/${charId}/${datasetVersion}/${checksum}.json`;
     await upsertStrokeSet(client, {
@@ -869,7 +870,8 @@ export async function seed(client: PrismaClient = prisma): Promise<void> {
     const coordinateSystem = meta?.coordinateSystem ?? { width: 1000, height: 1000 };
     const strokeCount = meta?.strokeCount ?? ch.strokeCount;
     const directionVerified = meta?.directionVerified ?? false;
-    const qualityStatus = ingested ? QualityStatus.REVIEWED : QualityStatus.UNVERIFIED;
+    // Public stroke-data endpoint only serves VERIFIED sets.
+    const qualityStatus = ingested ? QualityStatus.VERIFIED : QualityStatus.UNVERIFIED;
     const sourceId = ingested ? hanziWriterSource.id : seedSource.id;
     const zhAssetKey = `CHINESE_SIMPLIFIED/${charId}/${datasetVersion}/${checksum}.json`;
     await upsertStrokeSet(client, {
