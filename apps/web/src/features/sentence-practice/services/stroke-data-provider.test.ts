@@ -3,6 +3,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import type { LanguageCode, ScriptVariant } from '@kanjihanzi/shared';
 import {
   supports,
   getStrokeData,
@@ -45,11 +46,11 @@ describe('StrokeDataProvider', () => {
     });
 
     it('returns false for missing language', () => {
-      expect(supports('日', '' as unknown as string, 'JAPANESE_KANJI')).toBe(false);
+      expect(supports('日', '' as unknown as LanguageCode, 'JAPANESE_KANJI')).toBe(false);
     });
 
     it('returns false for missing scriptVariant', () => {
-      expect(supports('日', 'ja', '' as unknown as string)).toBe(false);
+      expect(supports('日', 'ja', '' as unknown as ScriptVariant)).toBe(false);
     });
   });
 
