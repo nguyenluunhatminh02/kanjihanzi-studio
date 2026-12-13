@@ -34,6 +34,21 @@ const WritingCanvas = dynamic(() => import('@/canvas/WritingCanvas'), {
   ),
 });
 
+// Polished stroke-order animation (hanzi-writer) for mode === 'ANIMATION'.
+// Loaded dynamically to keep hanzi-writer out of the shared bundle.
+const HanziWriterAnimation = dynamic(
+  () => import('@/canvas/HanziWriterAnimation').then((m) => m.HanziWriterAnimation),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        className="w-full aspect-square max-w-[500px] mx-auto rounded-lg bg-muted animate-pulse"
+        aria-hidden="true"
+      />
+    ),
+  },
+);
+
 export interface PracticeWorkspaceProps {
   characterId: string;
   /** Optional lesson context from ?lessonId= (PRD 10.5 header). */
@@ -244,15 +259,30 @@ export function PracticeWorkspace({
         </span>
       </header>
 
-      {/* Canvas root: imperative control events bubble from here */}
-      <div data-canvas-root>
+      {/* Canvas root: imperative control events bubble from here.
+          When mode === 'ANIMATION we overlay hanzi-writer (polished
+          filled-outline stroke animation) while keeping the canvas in the
+          DOM for accessibility and E2E selectors. */}
+      <div data-canvas-root className="relative">
         <WritingCanvas
           strokeData={strokeData}
           mode={mode}
           showGuide={showGuide}
           feedbackOverlay={feedbackOverlay}
           onStrokesChange={onStrokesChange}
+          className={mode === 'ANIMATION' ? 'pointer-events-none opacity-0' : ''}
         />
+        {mode === 'ANIMATION' && glyph ? (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <HanziWriterAnimation
+              glyph={glyph}
+              scriptVariant={strokeData.scriptVariant}
+              width={480}
+              height={480}
+              autoPlay
+            />
+          </div>
+        ) : null}
       </div>
 
       {/* Non-canvas stroke order inspection (PRD 13: "offer a non-canvas way
