@@ -61,43 +61,46 @@ export const apiClient = {
   },
 
   async post<T>(endpoint: string, data?: unknown, options?: RequestInit): Promise<T> {
+    const { headers: optionHeaders, ...rest } = options ?? {};
     const response = await fetch(`${API_URL}${endpoint}`, {
       method: 'POST',
       credentials: 'include',
+      ...rest,
       headers: {
         'Content-Type': 'application/json',
-        ...options?.headers,
+        ...optionHeaders,
       },
       body: data ? JSON.stringify(data) : undefined,
-      ...options,
     });
     return handleResponse<T>(response);
   },
 
   async put<T>(endpoint: string, data?: unknown, options?: RequestInit): Promise<T> {
+    const { headers: optionHeaders, ...rest } = options ?? {};
     const response = await fetch(`${API_URL}${endpoint}`, {
       method: 'PUT',
       credentials: 'include',
+      ...rest,
       headers: {
         'Content-Type': 'application/json',
-        ...options?.headers,
+        ...optionHeaders,
       },
       body: data ? JSON.stringify(data) : undefined,
-      ...options,
     });
     return handleResponse<T>(response);
   },
 
   async patch<T>(endpoint: string, data?: unknown, options?: RequestInit): Promise<T> {
+    const { headers: optionHeaders, ...rest } = options ?? {};
     const response = await fetch(`${API_URL}${endpoint}`, {
       method: 'PATCH',
       credentials: 'include',
+      ...rest,
       headers: {
         'Content-Type': 'application/json',
-        ...options?.headers,
+        ...optionHeaders,
       },
       body: data ? JSON.stringify(data) : undefined,
-      ...options,
     });
     return handleResponse<T>(response);
   },

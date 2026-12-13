@@ -320,7 +320,6 @@ function RegisterForm() {
         onOpenChange={(open) => {
           setShowMergeDialog(open);
           if (!open) {
-            // Dialog closed (skip button clicked)
             router.push(returnUrl);
           }
         }}
@@ -332,10 +331,13 @@ function RegisterForm() {
             setShowMergeDialog(false);
             router.push(returnUrl);
           } catch {
-            // Sync failed but still redirect
             setShowMergeDialog(false);
             router.push(returnUrl);
           }
+        }}
+        onDecline={() => {
+          setShowMergeDialog(false);
+          router.push(returnUrl);
         }}
       />
     </div>

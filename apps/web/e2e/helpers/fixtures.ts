@@ -89,6 +89,19 @@ export async function registerUser(
   await page.fill('#email', email);
   await page.fill('#password', password);
   await page.click('button[type="submit"]');
+
+  // After register, pending guest progress may show a merge confirmation
+  // dialog (PRD 23.2) before redirecting to the dashboard.
+  const mergeDialog = page.locator('[role="dialog"]', {
+    hasText: 'Merge Guest Progress',
+  });
+  try {
+    await mergeDialog.waitFor({ state: 'visible', timeout: 5_000 });
+    await page.click('button:has-text("Merge Progress")');
+  } catch {
+    // No merge dialog — straight redirect to dashboard.
+  }
+
   await page.waitForURL('**/dashboard');
 }
 
