@@ -53,7 +53,10 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          # apps/api/jest.config.js requires Node >= 24.9 for native
+          # require(esm) with @nestjs/* v12 (pure ESM) under
+          # --experimental-vm-modules; matches the locally verified toolchain.
+          node-version: 24
           cache: npm
 
       - name: Install dependencies
@@ -95,7 +98,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
 
       - name: Install dependencies
