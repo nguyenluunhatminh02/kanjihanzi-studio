@@ -1,0 +1,110 @@
+{
+  "characterId": "bff27b7e-7c17-5035-8664-9b9b645df022",
+  "glyph": "八",
+  "unicodeSequence": "U+516B",
+  "languageCode": "zh",
+  "scriptVariant": "CHINESE_SIMPLIFIED",
+  "writingStandard": "GB_standard",
+  "datasetVersion": "hanziwriter-2.0.1",
+  "coordinateSystem": {
+    "width": 1024,
+    "height": 1024
+  },
+  "strokeCount": 2,
+  "strokes": [
+    {
+      "index": 0,
+      "centerline": [
+        {
+          "x": 0.3232,
+          "y": 0.459
+        },
+        {
+          "x": 0.3496,
+          "y": 0.4111
+        },
+        {
+          "x": 0.2842,
+          "y": 0.2959
+        },
+        {
+          "x": 0.1992,
+          "y": 0.2012
+        },
+        {
+          "x": 0.1396,
+          "y": 0.1523
+        },
+        {
+          "x": 0.0869,
+          "y": 0.1201
+        }
+      ],
+      "startAnchor": {
+        "x": 0.3232,
+        "y": 0.459
+      },
+      "endAnchor": {
+        "x": 0.0869,
+        "y": 0.1201
+      },
+      "outlinePath": "M 317 465 Q 318 338 155 190 Q 136 178 79 126 Q 67 110 85 113 Q 110 114 146 137 Q 258 209 325 305 Q 368 363 406 409 Q 419 422 404 441 Q 355 486 329 484 Q 316 483 317 465 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    },
+    {
+      "index": 1,
+      "centerline": [
+        {
+          "x": 0.4414,
+          "y": 0.6787
+        },
+        {
+          "x": 0.4727,
+          "y": 0.665
+        },
+        {
+          "x": 0.5127,
+          "y": 0.625
+        },
+        {
+          "x": 0.6299,
+          "y": 0.3691
+        },
+        {
+          "x": 0.6768,
+          "y": 0.2949
+        },
+        {
+          "x": 0.7373,
+          "y": 0.2217
+        },
+        {
+          "x": 0.8193,
+          "y": 0.1855
+        },
+        {
+          "x": 0.9551,
+          "y": 0.1436
+        }
+      ],
+      "startAnchor": {
+        "x": 0.4414,
+        "y": 0.6787
+      },
+      "endAnchor": {
+        "x": 0.9551,
+        "y": 0.1436
+      },
+      "outlinePath": "M 446 687 Q 507 636 530 577 Q 608 343 711 190 Q 732 163 846 151 Q 892 147 958 141 Q 983 140 984 146 Q 984 152 963 163 Q 756 269 675 396 Q 621 480 551 644 Q 530 690 483 702 Q 449 709 445 702 Q 438 692 446 687 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    }
+  ],
+  "source": {
+    "name": "hanzi-writer-data",
+    "url": "https://github.com/chanind/hanzi-writer-data",
+    "license": "Arphic Public License (APL)",
+    "notes": "Stroke data extracted from Arphic Technology fonts by the Make Me A Hanzi project. Medians are directional centerlines authored in stroke order. See packages/stroke-data/sources/hanziwriter/SOURCES.md and NOTICE for full attribution."
+  }
+}

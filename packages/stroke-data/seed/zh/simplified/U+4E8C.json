@@ -1,0 +1,90 @@
+{
+  "characterId": "173b1a02-abda-5471-8673-8c9fb34f11de",
+  "glyph": "二",
+  "unicodeSequence": "U+4E8C",
+  "languageCode": "zh",
+  "scriptVariant": "CHINESE_SIMPLIFIED",
+  "writingStandard": "GB_standard",
+  "datasetVersion": "hanziwriter-2.0.1",
+  "coordinateSystem": {
+    "width": 1024,
+    "height": 1024
+  },
+  "strokeCount": 2,
+  "strokes": [
+    {
+      "index": 0,
+      "centerline": [
+        {
+          "x": 0.2861,
+          "y": 0.5732
+        },
+        {
+          "x": 0.377,
+          "y": 0.5674
+        },
+        {
+          "x": 0.6719,
+          "y": 0.6182
+        },
+        {
+          "x": 0.7158,
+          "y": 0.6143
+        }
+      ],
+      "startAnchor": {
+        "x": 0.2861,
+        "y": 0.5732
+      },
+      "endAnchor": {
+        "x": 0.7158,
+        "y": 0.6143
+      },
+      "outlinePath": "M 308 603 Q 260 597 293 574 Q 339 544 436 558 Q 551 576 673 596 Q 731 608 741 615 Q 753 625 747 636 Q 738 652 702 663 Q 669 672 559 641 Q 424 610 308 603 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    },
+    {
+      "index": 1,
+      "centerline": [
+        {
+          "x": 0.123,
+          "y": 0.2139
+        },
+        {
+          "x": 0.1904,
+          "y": 0.1953
+        },
+        {
+          "x": 0.458,
+          "y": 0.2305
+        },
+        {
+          "x": 0.8037,
+          "y": 0.2568
+        },
+        {
+          "x": 0.8945,
+          "y": 0.2246
+        }
+      ],
+      "startAnchor": {
+        "x": 0.123,
+        "y": 0.2139
+      },
+      "endAnchor": {
+        "x": 0.8945,
+        "y": 0.2246
+      },
+      "outlinePath": "M 517 212 Q 569 213 620 219 Q 756 229 896 214 Q 921 210 929 220 Q 938 235 924 248 Q 891 279 842 302 Q 826 309 797 301 Q 728 286 481 261 Q 172 236 155 234 Q 142 234 128 234 Q 113 234 111 221 Q 110 208 131 191 Q 150 176 185 163 Q 197 159 217 167 Q 233 173 306 183 Q 400 202 517 212 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    }
+  ],
+  "source": {
+    "name": "hanzi-writer-data",
+    "url": "https://github.com/chanind/hanzi-writer-data",
+    "license": "Arphic Public License (APL)",
+    "notes": "Stroke data extracted from Arphic Technology fonts by the Make Me A Hanzi project. Medians are directional centerlines authored in stroke order. See packages/stroke-data/sources/hanziwriter/SOURCES.md and NOTICE for full attribution."
+  }
+}

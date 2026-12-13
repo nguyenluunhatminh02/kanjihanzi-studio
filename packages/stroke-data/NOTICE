@@ -1,0 +1,33 @@
+THIRD-PARTY NOTICES
+===================
+
+This package contains derivative stroke data from the following third-party
+work. Attribution is required when redistributing the derived dataset or
+assets that embed it.
+
+KanjiVG
+-------
+
+Name:        KanjiVG
+Project:     https://kanjivg.tagaini.net/
+Source:      https://github.com/KanjiVG/kanjivg
+Release:     r20260714 (https://github.com/KanjiVG/kanjivg/releases/tag/r20260714)
+License:     Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0)
+License URL: https://creativecommons.org/licenses/by-sa/3.0/
+Copyright:   Copyright (C) 2009/2010/2011 Ulrich Apel
+
+Attribution text:
+
+  KanjiVG by Ulrich Apel — https://kanjivg.tagaini.net/
+  Licensed under CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0/
+  Copyright (C) 2009/2010/2011 Ulrich Apel
+
+Share-alike: Adaptations of KanjiVG-derived data must be distributed under
+CC BY-SA 3.0 or a compatible license. See sources/kanjivg/SOURCES.md for the
+full import record (version, download date, archive checksum).
+
+The Japanese seed stroke assets under seed/ja/kanji/ are derived from KanjiVG
+stroke paths and carry `source.license = "CC BY-SA 3.0"` in each asset file.
+Any asset that could not be imported from KanjiVG retains synthetic geometry
+and is marked `UNVERIFIED-SEED` in its `source` block; those placeholders are
+not covered by the KanjiVG license grant above.

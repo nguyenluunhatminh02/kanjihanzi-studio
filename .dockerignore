@@ -1,0 +1,40 @@
+# Keep Docker build contexts small and prevent host artifacts from
+# leaking into images (Dockerfiles COPY . . after installing deps).
+
+# Dependencies (installed inside the image via npm ci)
+node_modules
+**/node_modules
+
+# Build outputs
+dist
+**/dist
+build
+**/build
+.next
+**/.next
+.turbo
+**/.turbo
+coverage
+**/coverage
+*.tsbuildinfo
+
+# VCS and CI
+.git
+.github
+.gitignore
+
+# Env and secrets — never bake into images
+.env
+.env.*
+!.env.example
+
+# Local tooling state
+.claude
+.cache
+*.local
+*.log
+logs
+
+# Docs and specs not needed at runtime
+*.md
+kanjihanzi-studio-prd-system-design.md

@@ -1,0 +1,14 @@
+hanzi-writer-data
+Copyright (C) 1999 Arphic Technology Co., Ltd. (original fonts)
+Stroke data extracted by Make Me A Hanzi (https://github.com/skishore/makemeahanzi)
+Packaged as hanzi-writer-data by https://github.com/chanind/hanzi-writer-data
+
+This product includes stroke data from hanzi-writer-data version 2.0.1,
+derived from the Arphic fonts "AR PL Mingti2L Big5", "AR PL KaitiM Big5",
+"AR PL SungtiL GB", and "AR PL KaitiM GB" by Arphic Technology Co., Ltd.
+
+Licensed under the Arphic Public License (ARPHICPL.TXT in this directory).
+The full license text must accompany redistributions of this data.
+
+The Hanzi Writer application library is separately licensed under the MIT
+License; that license does not apply to this stroke data.

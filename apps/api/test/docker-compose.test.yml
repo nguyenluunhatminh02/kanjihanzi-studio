@@ -1,0 +1,18 @@
+# Test-database override for KanjiHanzi Studio integration tests.
+#
+# The root docker-compose.yml binds host port 5432, which is often already
+# allocated on developer machines and CI runners. This override rebinds the
+# postgres service to 127.0.0.1:5438 using the Compose `!override` tag so the
+# sequence replaces (rather than appends to) the base file's port list.
+#
+# Usage (from the repository root):
+#   docker compose -f docker-compose.yml \
+#     -f apps/api/test/docker-compose.test.yml up -d
+#
+# The tests resolve DATABASE_URL via apps/api/test/support/env.ts, which
+# prefers TEST_DATABASE_URL, then DATABASE_URL, then this local test URL.
+
+services:
+  postgres:
+    ports: !override
+      - "127.0.0.1:5438:5432"

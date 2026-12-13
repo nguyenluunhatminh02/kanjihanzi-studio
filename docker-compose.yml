@@ -1,0 +1,51 @@
+# Local development infrastructure for KanjiHanzi Studio.
+# Matches PRD section 27.3 (Docker Compose for Local Development).
+#
+# Usage:
+#   docker compose up -d            # start PostgreSQL
+#   docker compose --profile cache up -d   # start PostgreSQL + optional Redis
+#   docker compose down             # stop (data volumes are kept)
+#   docker compose down -v          # stop and delete data volumes
+#
+# This file is for local development only. Do not use the example password in production.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: kanjihanzi-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kanjihanzi
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: local_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d kanjihanzi"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Optional cache / rate-limit / background-job backend (PRD 12.3: Redis is
+  # optional until a measured need exists). Start it explicitly with the
+  # "cache" profile: docker compose --profile cache up -d
+  redis:
+    image: redis:7-alpine
+    container_name: kanjihanzi-redis
+    restart: unless-stopped
+    profiles: ["cache"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:
+  redis_data:

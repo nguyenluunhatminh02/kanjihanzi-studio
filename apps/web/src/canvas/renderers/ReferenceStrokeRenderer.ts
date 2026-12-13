@@ -1,0 +1,268 @@
+/**
+ * Reference stroke renderer.
+ * Layer 2 companion of the canvas layering (PRD section 16.3).
+ *
+ * Highlights stroke k of the reference sequence and labels every stroke
+ * with its number (FR-017). Pure draw functions take
+ * CanvasRenderingContext2D + state; no DOM, timers or React.
+ */
+
+import type { NormalizedPoint, ReferenceStroke } from "@kanjihanzi/shared";
+import type { LayerRenderer, RenderContext } from "../types";
+import { denormalizePoint } from "../geometry/coordinates";
+
+/** Visual style of the reference stroke layer. */
+export interface ReferenceStrokeStyle {
+  /** Color of the highlighted stroke. */
+  highlightColor: string;
+  /** Color of non-highlighted strokes. */
+  normalColor: string;
+  /** Line width of the highlighted stroke in CSS pixels. */
+  highlightLineWidth: number;
+  /** Line width of non-highlighted strokes in CSS pixels. */
+  normalLineWidth: number;
+  /** Whether to draw stroke-number badges. */
+  showNumbers: boolean;
+  /** Badge background color. */
+  badgeBackground: string;
+  /** Badge background color of the highlighted stroke. */
+  badgeHighlightBackground: string;
+  /** Badge text color. */
+  badgeTextColor: string;
+  /** Badge font size in CSS pixels. */
+  badgeFontSize: number;
+  /** Badge diameter in CSS pixels. */
+  badgeSize: number;
+  /** Start anchor color of the highlighted stroke. */
+  startColor: string;
+  /** End anchor color of the highlighted stroke. */
+  endColor: string;
+  /** Anchor radius in CSS pixels. */
+  anchorRadius: number;
+}
+
+/** Default reference stroke style. */
+export const DEFAULT_REFERENCE_STYLE: ReferenceStrokeStyle = {
+  highlightColor: "#2563eb",
+  normalColor: "#9ca3af",
+  highlightLineWidth: 4,
+  normalLineWidth: 2,
+  showNumbers: true,
+  badgeBackground: "#6b7280",
+  badgeHighlightBackground: "#2563eb",
+  badgeTextColor: "#ffffff",
+  badgeFontSize: 14,
+  badgeSize: 26,
+  startColor: "#22c55e",
+  endColor: "#ef4444",
+  anchorRadius: 6,
+};
+
+/** State required to draw the reference stroke layer. */
+export interface ReferenceStrokeRenderState {
+  /** Drawing area width in CSS pixels. */
+  width: number;
+  /** Drawing area height in CSS pixels. */
+  height: number;
+  /** Reference strokes in expected writing order. */
+  strokes: readonly ReferenceStroke[];
+  /** Zero-based index of the stroke to highlight, or null for none. */
+  highlightIndex?: number | null;
+  /** Optional style overrides. */
+  style?: Partial<ReferenceStrokeStyle>;
+}
+
+/**
+ * Draws a single reference stroke centerline.
+ * No-op when the stroke has fewer than two points (FR-020).
+ */
+export function drawReferenceStrokeCenterline(
+  ctx: CanvasRenderingContext2D,
+  stroke: ReferenceStroke,
+  width: number,
+  height: number,
+  options: {
+    color: string;
+    lineWidth: number;
+    opacity?: number;
+  },
+): void {
+  if (stroke.centerline.length < 2) {
+    return;
+  }
+
+  ctx.save();
+  if (options.opacity !== undefined) {
+    ctx.globalAlpha = options.opacity;
+  }
+  ctx.strokeStyle = options.color;
+  ctx.lineWidth = options.lineWidth;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  ctx.beginPath();
+  const first = denormalizePoint(stroke.centerline[0]!, width, height);
+  ctx.moveTo(first.x, first.y);
+
+  for (let i = 1; i < stroke.centerline.length; i++) {
+    const pt = denormalizePoint(stroke.centerline[i]!, width, height);
+    ctx.lineTo(pt.x, pt.y);
+  }
+
+  ctx.stroke();
+  ctx.restore();
+}
+
+/**
+ * Draws start and end anchor indicators for a reference stroke.
+ * Green start, red end — paired with the stroke-number badge so the
+ * direction is readable without relying on hue alone.
+ */
+export function drawStrokeAnchors(
+  ctx: CanvasRenderingContext2D,
+  stroke: ReferenceStroke,
+  width: number,
+  height: number,
+  options: {
+    startColor: string;
+    endColor: string;
+    radius?: number;
+  },
+): void {
+  const radius = options.radius ?? 5;
+
+  const start = denormalizePoint(stroke.startAnchor, width, height);
+  ctx.save();
+  ctx.fillStyle = options.startColor;
+  ctx.beginPath();
+  ctx.arc(start.x, start.y, radius, 0, Math.PI * 2);
+  ctx.fill();
+
+  const end = denormalizePoint(stroke.endAnchor, width, height);
+  ctx.fillStyle = options.endColor;
+  ctx.beginPath();
+  ctx.arc(end.x, end.y, radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+/**
+ * Draws a stroke-number badge near the start anchor.
+ * The badge is offset toward the nearest canvas edge so it never
+ * covers the stroke itself.
+ */
+export function drawStrokeNumberBadge(
+  ctx: CanvasRenderingContext2D,
+  stroke: ReferenceStroke,
+  strokeNumber: number,
+  width: number,
+  height: number,
+  options: {
+    background: string;
+    textColor: string;
+    fontSize: number;
+    size: number;
+  },
+): void {
+  const anchor = stroke.startAnchor ?? stroke.centerline[0];
+  if (!anchor) {
+    return;
+  }
+
+  const origin = denormalizePoint(anchor, width, height);
+  const radius = options.size / 2;
+
+  const offsetX = origin.x < width / 2 ? -radius - 8 : radius + 8;
+  const offsetY = origin.y < height / 2 ? -radius - 8 : radius + 8;
+
+  const cx = Math.min(width - radius, Math.max(radius, origin.x + offsetX));
+  const cy = Math.min(height - radius, Math.max(radius, origin.y + offsetY));
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.fillStyle = options.background;
+  ctx.fill();
+
+  ctx.fillStyle = options.textColor;
+  ctx.font = `bold ${options.fontSize}px system-ui, sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(String(strokeNumber), cx, cy);
+  ctx.restore();
+}
+
+/**
+ * Pure draw function: paints every reference stroke, highlights stroke k
+ * and labels each stroke with its number (FR-017).
+ */
+export function referenceStrokeRenderer(
+  ctx: CanvasRenderingContext2D,
+  state: ReferenceStrokeRenderState,
+): void {
+  const { width, height, strokes, highlightIndex = null } = state;
+
+  if (strokes.length === 0) {
+    return;
+  }
+
+  const style: ReferenceStrokeStyle = {
+    ...DEFAULT_REFERENCE_STYLE,
+    ...state.style,
+  };
+
+  ctx.save();
+
+  for (const stroke of strokes) {
+    const isHighlighted = highlightIndex !== null && stroke.index === highlightIndex;
+
+    drawReferenceStrokeCenterline(ctx, stroke, width, height, {
+      color: isHighlighted ? style.highlightColor : style.normalColor,
+      lineWidth: isHighlighted
+        ? style.highlightLineWidth
+        : style.normalLineWidth,
+    });
+
+    // Anchors only on the highlighted stroke so the layer stays readable.
+    if (isHighlighted) {
+      drawStrokeAnchors(ctx, stroke, width, height, {
+        startColor: style.startColor,
+        endColor: style.endColor,
+        radius: style.anchorRadius,
+      });
+    }
+
+    if (style.showNumbers) {
+      drawStrokeNumberBadge(ctx, stroke, stroke.index + 1, width, height, {
+        background: isHighlighted
+          ? style.badgeHighlightBackground
+          : style.badgeBackground,
+        textColor: style.badgeTextColor,
+        fontSize: style.badgeFontSize,
+        size: style.badgeSize,
+      });
+    }
+  }
+
+  ctx.restore();
+}
+
+/** Layer adapter so the engine can compose the pure draw function. */
+export class ReferenceStrokeRenderer implements LayerRenderer {
+  render(context: RenderContext): void {
+    const { ctx, width, height, strokeData, state } = context;
+
+    // During animation the active stroke is the highlight target.
+    const highlightIndex =
+      context.mode === "ANIMATION"
+        ? state.animation.currentStrokeIndex
+        : null;
+
+    referenceStrokeRenderer(ctx, {
+      width,
+      height,
+      strokes: strokeData?.strokes ?? [],
+      highlightIndex,
+    });
+  }
+}

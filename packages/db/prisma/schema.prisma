@@ -1,0 +1,558 @@
+// KanjiHanzi Studio — Prisma schema
+// Implements every table from PRD section 19 (Data Model and ERD).
+// Provider: PostgreSQL. UUID primary keys for all application entities.
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = []
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Enums (PRD 19.2 + named enum list)
+// ---------------------------------------------------------------------------
+
+/// Role-based authorization for users (PRD 22.2).
+enum UserRole {
+  USER
+  ADMIN
+}
+
+/// Account lifecycle status.
+enum UserStatus {
+  ACTIVE
+  DISABLED
+}
+
+/// Script identity of a character record (PRD 1.3, 19.2 characters).
+enum ScriptVariant {
+  JAPANESE_KANJI
+  CHINESE_SIMPLIFIED
+  CHINESE_TRADITIONAL
+}
+
+/// Reading type for character_readings (PRD 19.2).
+enum ReadingType {
+  ONYOMI
+  KUNYOMI
+  PINYIN
+  ZHUYIN
+  OTHER
+}
+
+/// Quality status of a stroke asset (PRD 19.2 character_stroke_sets, 16.8).
+enum QualityStatus {
+  UNVERIFIED
+  REVIEWED
+  VERIFIED
+  REJECTED
+}
+
+/// Practice mode of a writing attempt (PRD 19.2 writing_attempts).
+enum PracticeMode {
+  TRACE
+  FREEHAND
+  REVIEW
+}
+
+/// Overall result of a writing attempt (PRD 19.2 writing_attempts).
+enum PracticeResult {
+  PASSED
+  NEEDS_IMPROVEMENT
+  INCOMPLETE
+}
+
+/// Per-character learning progress status (PRD 19.2 user_character_progress).
+enum ProgressStatus {
+  NEW
+  LEARNING
+  REVIEW
+  MASTERED
+}
+
+/// Content publication status for tracks and lessons (PRD 19.2).
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+/// Enrollment lifecycle status (PRD 19.2 user_enrollments).
+enum EnrollmentStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+}
+
+// ---------------------------------------------------------------------------
+// users (PRD 19.2)
+// ---------------------------------------------------------------------------
+
+model User {
+  id            String     @id @default(uuid()) @db.Uuid
+  email         String     @unique @db.VarChar(320)
+  passwordHash  String     @map("password_hash") @db.Text
+  displayName   String     @map("display_name") @db.VarChar(100)
+  role          UserRole   @default(USER)
+  status        UserStatus @default(ACTIVE)
+  // Profile preferences (PRD 18.3 UsersModule): "ja"/"zh" and script identity.
+  preferredLanguage       String?       @map("preferred_language") @db.VarChar(10)
+  preferredScriptVariant  ScriptVariant? @map("preferred_script_variant")
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt     DateTime   @updatedAt @map("updated_at") @db.Timestamptz()
+
+  enrollments          UserEnrollment[]
+  characterProgress    UserCharacterProgress[]
+  writingAttempts      WritingAttempt[]
+  reviewSchedules      ReviewSchedule[]
+  lessonCompletions    UserLessonCompletion[]
+  progressSyncRecords  ProgressSyncRecord[]
+
+  @@map("users")
+}
+
+// ---------------------------------------------------------------------------
+// languages (PRD 19.2)
+// ---------------------------------------------------------------------------
+
+model Language {
+  id     String @id @default(uuid()) @db.Uuid
+  code   String @unique @db.VarChar(10)
+  name   String @db.VarChar(100)
+
+  learningTracks LearningTrack[]
+
+  @@map("languages")
+}
+
+// ---------------------------------------------------------------------------
+// learning_tracks (PRD 19.2)
+// ---------------------------------------------------------------------------
+
+model LearningTrack {
+  id                String        @id @default(uuid()) @db.Uuid
+  languageId        String        @map("language_id") @db.Uuid
+  code              String        @db.VarChar(50)
+  name              String        @db.VarChar(100)
+  curriculumVersion String        @map("curriculum_version") @db.VarChar(50)
+  description       String?       @db.Text
+  status            ContentStatus @default(DRAFT)
+
+  language                Language                     @relation(fields: [languageId], references: [id])
+  levels                  LearningLevel[]
+  enrollments             UserEnrollment[]
+  curriculumMappings      CurriculumCharacterMapping[]
+
+  @@index([languageId])
+  @@unique([languageId, code])
+  @@map("learning_tracks")
+}
+
+// ---------------------------------------------------------------------------
+// learning_levels (PRD 19.2)
+// ---------------------------------------------------------------------------
+
+model LearningLevel {
+  id          String  @id @default(uuid()) @db.Uuid
+  trackId     String  @map("track_id") @db.Uuid
+  code        String  @db.VarChar(50)
+  name        String  @db.VarChar(100)
+  sortOrder   Int     @map("sort_order")
+  description String? @db.Text
+
+  track                LearningTrack                @relation(fields: [trackId], references: [id])
+  lessons              Lesson[]
+  enrollments          UserEnrollment[]
+  curriculumMappings   CurriculumCharacterMapping[]
+
+  @@index([trackId])
+  @@unique([trackId, code])
+  @@map("learning_levels")
+}
+
+// ---------------------------------------------------------------------------
+// lessons (PRD 19.2)
+// ---------------------------------------------------------------------------
+
+model Lesson {
+  id               String        @id @default(uuid()) @db.Uuid
+  levelId          String        @map("level_id") @db.Uuid
+  title            String        @db.VarChar(200)
+  description      String?       @db.Text
+  sortOrder        Int           @map("sort_order")
+  estimatedMinutes Int           @map("estimated_minutes")
+  status           ContentStatus @default(DRAFT)
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz()
+
+  level           LearningLevel       @relation(fields: [levelId], references: [id])
+  lessonCharacters LessonCharacter[]
+  writingAttempts   WritingAttempt[]
+  userCompletions   UserLessonCompletion[]
+
+  @@index([levelId, sortOrder])
+  @@map("lessons")
+}
+
+// ---------------------------------------------------------------------------
+// user_lesson_completions (PRD 19.2 / FR-005 lesson-level progress)
+// UNIQUE(user_id, lesson_id) — makes POST /lessons/:id/complete idempotent.
+// ---------------------------------------------------------------------------
+
+model UserLessonCompletion {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  lessonId    String   @map("lesson_id") @db.Uuid
+  completedAt DateTime @default(now()) @map("completed_at") @db.Timestamptz()
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@index([userId])
+  @@map("user_lesson_completions")
+}
+
+// ---------------------------------------------------------------------------
+// characters (PRD 19.2)
+// Logical identity: UNIQUE(language_code, script_variant, unicode_sequence)
+// ---------------------------------------------------------------------------
+
+model Character {
+  id              String        @id @default(uuid()) @db.Uuid
+  glyph           String        @db.Text
+  unicodeSequence String        @map("unicode_sequence") @db.VarChar(255)
+  languageCode    String        @map("language_code") @db.VarChar(10)
+  scriptVariant   ScriptVariant @map("script_variant")
+  meaningSummary  String        @map("meaning_summary") @db.Text
+  radical         String?       @db.VarChar(255)
+  strokeCount     Int           @map("stroke_count")
+  status          ContentStatus @default(DRAFT)
+  // Example vocabulary for GET /characters/:id/vocabulary (PRD 20.4).
+  // Shape: [{ "term": "日本", "reading": "にほん", "meaning": "Japan" }, ...]
+  vocabulary      Json          @default("[]")
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt       DateTime      @updatedAt @map("updated_at") @db.Timestamptz()
+
+  readings             CharacterReading[]
+  meanings             CharacterMeaning[]
+  strokeSets           CharacterStrokeSet[]
+  lessonCharacters     LessonCharacter[]
+  curriculumMappings   CurriculumCharacterMapping[]
+  userProgress         UserCharacterProgress[]
+  writingAttempts      WritingAttempt[]
+  reviewSchedules      ReviewSchedule[]
+
+  @@unique([languageCode, scriptVariant, unicodeSequence])
+  @@index([languageCode, scriptVariant])
+  @@map("characters")
+}
+
+// ---------------------------------------------------------------------------
+// character_readings (PRD 19.2)
+// ---------------------------------------------------------------------------
+
+model CharacterReading {
+  id          String      @id @default(uuid()) @db.Uuid
+  characterId String      @map("character_id") @db.Uuid
+  readingType ReadingType @map("reading_type")
+  reading     String      @db.VarChar(255)
+  sortOrder   Int         @map("sort_order")
+  notes       String?     @db.Text
+
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@index([characterId, readingType])
+  @@map("character_readings")
+}
+
+// ---------------------------------------------------------------------------
+// character_meanings (PRD 19.2)
+// ---------------------------------------------------------------------------
+
+model CharacterMeaning {
+  id          String @id @default(uuid()) @db.Uuid
+  characterId String @map("character_id") @db.Uuid
+  meaning     String @db.Text
+  language    String @db.VarChar(10)
+  sortOrder   Int    @map("sort_order")
+
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@index([characterId])
+  @@map("character_meanings")
+}
+
+// ---------------------------------------------------------------------------
+// dataset_sources (PRD 19.2, 21.2)
+// ---------------------------------------------------------------------------
+
+model DatasetSource {
+  id                String    @id @default(uuid()) @db.Uuid
+  name              String    @db.VarChar(200)
+  sourceUrl         String    @map("source_url") @db.Text
+  licenseName       String    @map("license_name") @db.VarChar(200)
+  licenseUrl        String    @map("license_url") @db.Text
+  copyrightNotice   String    @map("copyright_notice") @db.Text
+  version           String    @db.VarChar(50)
+  importedAt        DateTime  @default(now()) @map("imported_at") @db.Timestamptz()
+
+  strokeSets CharacterStrokeSet[]
+
+  @@map("dataset_sources")
+}
+
+// ---------------------------------------------------------------------------
+// character_stroke_sets (PRD 19.2)
+// Published assets are immutable and versioned.
+// ---------------------------------------------------------------------------
+
+model CharacterStrokeSet {
+  id                String        @id @default(uuid()) @db.Uuid
+  characterId       String        @map("character_id") @db.Uuid
+  sourceId          String        @map("source_id") @db.Uuid
+  writingStandard   String        @map("writing_standard") @db.VarChar(100)
+  datasetVersion    String        @map("dataset_version") @db.VarChar(50)
+  strokeCount       Int           @map("stroke_count")
+  coordinateSystem  Json          @map("coordinate_system")
+  strokes           Json          @default("[]")
+  assetKey          String        @map("asset_key") @db.Text
+  checksum          String        @db.VarChar(255)
+  directionVerified Boolean       @map("direction_verified")
+  qualityStatus     QualityStatus @map("quality_status")
+  createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz()
+
+  character Character     @relation(fields: [characterId], references: [id])
+  source    DatasetSource @relation(fields: [sourceId], references: [id])
+
+  @@index([characterId, datasetVersion])
+  @@index([qualityStatus])
+  @@map("character_stroke_sets")
+}
+
+// ---------------------------------------------------------------------------
+// lesson_characters (PRD 19.2)
+// ---------------------------------------------------------------------------
+
+model LessonCharacter {
+  id          String  @id @default(uuid()) @db.Uuid
+  lessonId    String  @map("lesson_id") @db.Uuid
+  characterId String  @map("character_id") @db.Uuid
+  sortOrder   Int     @map("sort_order")
+  isRequired  Boolean @map("is_required") @default(true)
+
+  lesson    Lesson    @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@unique([lessonId, characterId])
+  @@index([lessonId, sortOrder])
+  @@map("lesson_characters")
+}
+
+// ---------------------------------------------------------------------------
+// user_enrollments (PRD 19.2)
+// ---------------------------------------------------------------------------
+
+model UserEnrollment {
+  id             String           @id @default(uuid()) @db.Uuid
+  userId         String           @map("user_id") @db.Uuid
+  trackId        String           @map("track_id") @db.Uuid
+  levelId        String           @map("level_id") @db.Uuid
+  startedAt      DateTime         @default(now()) @map("started_at") @db.Timestamptz()
+  lastAccessedAt DateTime         @default(now()) @map("last_accessed_at") @db.Timestamptz()
+  status         EnrollmentStatus @default(ACTIVE)
+
+  user  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  track LearningTrack @relation(fields: [trackId], references: [id])
+  level LearningLevel @relation(fields: [levelId], references: [id])
+
+  @@index([userId, trackId])
+  @@map("user_enrollments")
+}
+
+// ---------------------------------------------------------------------------
+// user_character_progress (PRD 19.2)
+// UNIQUE(user_id, character_id)
+// ---------------------------------------------------------------------------
+
+model UserCharacterProgress {
+  id               String         @id @default(uuid()) @db.Uuid
+  userId           String         @map("user_id") @db.Uuid
+  characterId      String         @map("character_id") @db.Uuid
+  status           ProgressStatus @default(NEW)
+  practiceCount    Int            @default(0) @map("practice_count")
+  successfulCount  Int            @default(0) @map("successful_count")
+  masteryScore     Decimal        @default(0) @map("mastery_score") @db.Decimal(5, 2)
+  lastPracticedAt  DateTime?      @map("last_practiced_at") @db.Timestamptz()
+  updatedAt        DateTime       @updatedAt @map("updated_at") @db.Timestamptz()
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, characterId])
+  @@index([status])
+  @@map("user_character_progress")
+}
+
+// ---------------------------------------------------------------------------
+// writing_attempts (PRD 19.2)
+// UNIQUE(user_id, idempotency_key); index (user_id, created_at DESC)
+// ---------------------------------------------------------------------------
+
+model WritingAttempt {
+  id                String         @id @default(uuid()) @db.Uuid
+  userId            String         @map("user_id") @db.Uuid
+  characterId       String         @map("character_id") @db.Uuid
+  lessonId          String?        @map("lesson_id") @db.Uuid
+  attemptMode       PracticeMode   @map("attempt_mode")
+  datasetVersion    String         @map("dataset_version") @db.VarChar(50)
+  algorithmVersion  String         @map("algorithm_version") @db.VarChar(50)
+  totalStrokes      Int            @map("total_strokes")
+  passedStrokes     Int            @map("passed_strokes")
+  mistakeCount      Int            @map("mistake_count")
+  overallScore      Decimal        @map("overall_score") @db.Decimal(5, 2)
+  result            PracticeResult
+  durationMs        Int            @map("duration_ms")
+  idempotencyKey    String         @map("idempotency_key") @db.VarChar(100)
+  createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz()
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  character Character @relation(fields: [characterId], references: [id])
+  lesson    Lesson?   @relation(fields: [lessonId], references: [id])
+
+  strokes WritingAttemptStroke[]
+
+  @@unique([userId, idempotencyKey])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([characterId, createdAt(sort: Desc)])
+  @@map("writing_attempts")
+}
+
+// ---------------------------------------------------------------------------
+// writing_attempt_strokes (PRD 19.2)
+// strokeIndex convention: zero-based, matching the API contract (PRD 20.6).
+// ---------------------------------------------------------------------------
+
+model WritingAttemptStroke {
+  id         String   @id @default(uuid()) @db.Uuid
+  attemptId  String   @map("attempt_id") @db.Uuid
+  strokeIndex Int     @map("stroke_index")
+  score      Decimal  @db.Decimal(5, 2)
+  passed     Boolean
+  errorCodes Json     @map("error_codes")
+  metrics    Json
+
+  attempt WritingAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+
+  @@unique([attemptId, strokeIndex])
+  @@map("writing_attempt_strokes")
+}
+
+// ---------------------------------------------------------------------------
+// review_schedules (PRD 19.2)
+// UNIQUE(user_id, character_id)
+// ---------------------------------------------------------------------------
+
+model ReviewSchedule {
+  id               String   @id @default(uuid()) @db.Uuid
+  userId           String   @map("user_id") @db.Uuid
+  characterId      String   @map("character_id") @db.Uuid
+  nextReviewAt     DateTime @map("next_review_at") @db.Timestamptz()
+  intervalDays     Int      @map("interval_days")
+  easeFactor       Decimal  @default(2.50) @map("ease_factor") @db.Decimal(4, 2)
+  repetitionCount  Int      @default(0) @map("repetition_count")
+  lapseCount       Int      @default(0) @map("lapse_count")
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz()
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, characterId])
+  @@index([userId, nextReviewAt])
+  @@map("review_schedules")
+}
+
+// ---------------------------------------------------------------------------
+// curriculum_character_mappings (PRD 19.2)
+// A character can belong to multiple curriculum standards (FR-015).
+// ---------------------------------------------------------------------------
+
+model CurriculumCharacterMapping {
+  id                String   @id @default(uuid()) @db.Uuid
+  characterId       String   @map("character_id") @db.Uuid
+  trackId           String   @map("track_id") @db.Uuid
+  levelId           String   @map("level_id") @db.Uuid
+  curriculumVersion String   @map("curriculum_version") @db.VarChar(50)
+  classification    String   @db.VarChar(50)
+
+  character Character     @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  track     LearningTrack @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  level     LearningLevel @relation(fields: [levelId], references: [id], onDelete: Cascade)
+
+  @@index([trackId, levelId, characterId])
+  @@unique([characterId, trackId, levelId, curriculumVersion])
+  @@map("curriculum_character_mappings")
+}
+
+// ---------------------------------------------------------------------------
+// progress_sync_records (PRD 23.3 guest merge dedup)
+// UNIQUE(user_id, record_id) — client-stable record IDs prevent double import.
+// ---------------------------------------------------------------------------
+
+model ProgressSyncRecord {
+  id       String   @id @default(uuid()) @db.Uuid
+  userId   String   @map("user_id") @db.Uuid
+  recordId String   @map("record_id") @db.VarChar(128)
+  batchId  String   @map("batch_id") @db.Uuid
+  syncedAt DateTime @default(now()) @map("synced_at") @db.Timestamptz()
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, recordId])
+  @@index([userId, syncedAt])
+  @@map("progress_sync_records")
+}
+
+// ---------------------------------------------------------------------------
+// analytics_events (PRD sections 4.4, 25.3)
+// Additive product analytics. No PII, no raw handwriting traces.
+// ---------------------------------------------------------------------------
+model AnalyticsEvent {
+  id          String   @id @default(uuid()) @db.Uuid
+  eventName   String   @map("event_name") @db.VarChar(64)
+  anonymousId String?  @map("anonymous_id") @db.VarChar(128)
+  userId      String?  @map("user_id") @db.Uuid
+  properties  Json     @default("{}")
+  occurredAt  DateTime @map("occurred_at") @db.Timestamptz()
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  @@index([eventName, occurredAt])
+  @@index([occurredAt])
+  @@index([anonymousId])
+  @@map("analytics_events")
+}
+
+// ---------------------------------------------------------------------------
+// admin_audit_logs (PRD section 29.3)
+// Additive audit trail for admin CMS actions. No secrets or unnecessary
+// personal details are stored in payload (PRD 29.3).
+// ---------------------------------------------------------------------------
+
+model AdminAuditLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  adminUserId String   @map("admin_user_id") @db.Uuid
+  action      String   @db.VarChar(100)
+  entityId    String   @map("entity_id") @db.VarChar(100)
+  payload     Json     @default("{}") @db.JsonB
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  @@index([adminUserId])
+  @@index([entityId])
+  @@index([action])
+  @@index([createdAt(sort: Desc)])
+  @@map("admin_audit_logs")
+}

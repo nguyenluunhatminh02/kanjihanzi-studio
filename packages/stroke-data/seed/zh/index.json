@@ -1,0 +1,1332 @@
+{
+  "datasetVersion": "hanziwriter-2.0.1",
+  "languageCode": "zh",
+  "generator": "hanzi-writer-data@2.0.1",
+  "counts": {
+    "simplified": 122,
+    "traditional": 10,
+    "total": 132
+  },
+  "characters": [
+    {
+      "glyph": "一",
+      "unicodeSequence": "U+4E00",
+      "characterId": "3b375747-08ba-5a70-86fe-80e24be9bfab",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 1,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+4E00.json"
+    },
+    {
+      "glyph": "二",
+      "unicodeSequence": "U+4E8C",
+      "characterId": "173b1a02-abda-5471-8673-8c9fb34f11de",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 2,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+4E8C.json"
+    },
+    {
+      "glyph": "三",
+      "unicodeSequence": "U+4E09",
+      "characterId": "335e00a4-20a5-55bb-84d9-9355c6b12ca8",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 3,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+4E09.json"
+    },
+    {
+      "glyph": "四",
+      "unicodeSequence": "U+56DB",
+      "characterId": "1c006669-c5fa-5a9a-83d9-4a6060a8db65",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 5,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+56DB.json"
+    },
+    {
+      "glyph": "五",
+      "unicodeSequence": "U+4E94",
+      "characterId": "e2ffe49a-0cd6-5919-87e8-bdb7577eb106",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 4,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+4E94.json"
+    },
+    {
+      "glyph": "六",
+      "unicodeSequence": "U+516D",
+      "characterId": "a63b2cfc-eb7a-5da3-849e-c52dacc9cf10",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 4,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+516D.json"
+    },
+    {
+      "glyph": "七",
+      "unicodeSequence": "U+4E03",
+      "characterId": "29ba530a-451e-5489-8965-6e2710e7ee76",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 2,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+4E03.json"
+    },
+    {
+      "glyph": "八",
+      "unicodeSequence": "U+516B",
+      "characterId": "bff27b7e-7c17-5035-8664-9b9b645df022",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 2,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+516B.json"
+    },
+    {
+      "glyph": "九",
+      "unicodeSequence": "U+4E5D",
+      "characterId": "e3cd1986-ae75-58ad-817d-102361d74a1a",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 2,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+4E5D.json"
+    },
+    {
+      "glyph": "十",
+      "unicodeSequence": "U+5341",
+      "characterId": "458ca197-80ae-5a40-8e61-1232b025f7fb",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 2,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+5341.json"
+    },
+    {
+      "glyph": "百",
+      "unicodeSequence": "U+767E",
+      "characterId": "82e5afa9-52aa-5a5a-81fc-3ba017b38325",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 6,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+767E.json"
+    },
+    {
+      "glyph": "千",
+      "unicodeSequence": "U+5343",
+      "characterId": "a293629d-e654-5b26-8c23-5f9449069f51",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 3,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+5343.json"
+    },
+    {
+      "glyph": "万",
+      "unicodeSequence": "U+4E07",
+      "characterId": "d6573f9e-baff-54d5-8f17-6bbb5c8657c2",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 3,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+4E07.json"
+    },
+    {
+      "glyph": "人",
+      "unicodeSequence": "U+4EBA",
+      "characterId": "b18c5ba2-3315-5011-899e-e4bfd7b677fe",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 2,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+4EBA.json"
+    },
+    {
+      "glyph": "你",
+      "unicodeSequence": "U+4F60",
+      "characterId": "9f3d19f4-e24a-538b-8814-d2a5e5b7f978",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 7,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+4F60.json"
+    },
+    {
+      "glyph": "我",
+      "unicodeSequence": "U+6211",
+      "characterId": "643eee6a-2c72-5b69-8638-d607f37c7ed6",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 7,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+6211.json"
+    },
+    {
+      "glyph": "他",
+      "unicodeSequence": "U+4ED6",
+      "characterId": "00d82ce5-7c1d-5c5e-8090-b65c8165dea9",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 5,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+4ED6.json"
+    },
+    {
+      "glyph": "她",
+      "unicodeSequence": "U+5979",
+      "characterId": "ba9f290e-74ec-59c5-88e3-d82b663ae7b2",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 6,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+5979.json"
+    },
+    {
+      "glyph": "们",
+      "unicodeSequence": "U+4EEC",
+      "characterId": "614f12ff-fe46-5898-8ae6-677a76a4d053",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 5,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+4EEC.json"
+    },
+    {
+      "glyph": "好",
+      "unicodeSequence": "U+597D",
+      "characterId": "85c728b5-deb1-59ae-80d6-912cdee172f9",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 6,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+597D.json"
+    },
+    {
+      "glyph": "妈",
+      "unicodeSequence": "U+5988",
+      "characterId": "84ae1fee-629a-51a5-8a3f-e20bc60eb392",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 6,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+5988.json"
+    },
+    {
+      "glyph": "爸",
+      "unicodeSequence": "U+7238",
+      "characterId": "c86d83c2-b22f-5fb1-8af0-7e5fb806851e",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 8,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+7238.json"
+    },
+    {
+      "glyph": "家",
+      "unicodeSequence": "U+5BB6",
+      "characterId": "06b9cc9f-a89f-5eb8-8c69-051ad171ea73",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 10,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+5BB6.json"
+    },
+    {
+      "glyph": "孩",
+      "unicodeSequence": "U+5B69",
+      "characterId": "e5dc8cf2-c08d-5f61-8223-f88faa4b36ce",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 9,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+5B69.json"
+    },
+    {
+      "glyph": "名",
+      "unicodeSequence": "U+540D",
+      "characterId": "65a32d81-8cd2-58c2-81f4-67f8c09bad6d",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 6,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+540D.json"
+    },
+    {
+      "glyph": "口",
+      "unicodeSequence": "U+53E3",
+      "characterId": "45d494ac-cdbb-5f53-84c8-a7dd88712ac0",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 3,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+53E3.json"
+    },
+    {
+      "glyph": "手",
+      "unicodeSequence": "U+624B",
+      "characterId": "56c089a6-b75e-56cd-8c63-cc4387c2b43a",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 4,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+624B.json"
+    },
+    {
+      "glyph": "头",
+      "unicodeSequence": "U+5934",
+      "characterId": "5c7ec491-20b1-5ed2-84c8-95088366b27d",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 5,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+5934.json"
+    },
+    {
+      "glyph": "目",
+      "unicodeSequence": "U+76EE",
+      "characterId": "5d694d17-caeb-51c0-8c3c-f5b2c0c1477b",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 5,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+76EE.json"
+    },
+    {
+      "glyph": "心",
+      "unicodeSequence": "U+5FC3",
+      "characterId": "fd9a2535-898f-5a2e-87fc-d5acd3388b79",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 4,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+5FC3.json"
+    },
+    {
+      "glyph": "天",
+      "unicodeSequence": "U+5929",
+      "characterId": "520a4ccf-e92d-5d68-8fdd-9ccafb004ca3",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 4,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+5929.json"
+    },
+    {
+      "glyph": "地",
+      "unicodeSequence": "U+5730",
+      "characterId": "0b69add7-9771-5c00-8e30-4e72661ef9bb",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 6,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+5730.json"
+    },
+    {
+      "glyph": "山",
+      "unicodeSequence": "U+5C71",
+      "characterId": "b1f21674-c7da-540b-863d-17258de111f8",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 3,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+5C71.json"
+    },
+    {
+      "glyph": "水",
+      "unicodeSequence": "U+6C34",
+      "characterId": "0764cd20-65ee-5d7f-8e29-9bd1759b606c",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 4,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+6C34.json"
+    },
+    {
+      "glyph": "火",
+      "unicodeSequence": "U+706B",
+      "characterId": "d61c8a4f-40f7-56e8-8436-324a75949e23",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 4,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+706B.json"
+    },
+    {
+      "glyph": "木",
+      "unicodeSequence": "U+6728",
+      "characterId": "01a32c19-94df-5a4a-80c5-349090f37d15",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 4,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+6728.json"
+    },
+    {
+      "glyph": "日",
+      "unicodeSequence": "U+65E5",
+      "characterId": "6867705b-b72d-5b3c-86e4-5bf6995d0277",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 4,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+65E5.json"
+    },
+    {
+      "glyph": "月",
+      "unicodeSequence": "U+6708",
+      "characterId": "7a823d0b-84a4-536c-88da-99260c71af27",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 4,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+6708.json"
+    },
+    {
+      "glyph": "风",
+      "unicodeSequence": "U+98CE",
+      "characterId": "519393d5-3638-544e-8f44-9dccf4aaab19",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 4,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+98CE.json"
+    },
+    {
+      "glyph": "云",
+      "unicodeSequence": "U+4E91",
+      "characterId": "7ba563f1-0c60-59b2-81d4-a9e89731cedd",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 4,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+4E91.json"
+    },
+    {
+      "glyph": "雪",
+      "unicodeSequence": "U+96EA",
+      "characterId": "fa963251-7cde-5e12-8076-cac83dbb09bd",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 11,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+96EA.json"
+    },
+    {
+      "glyph": "花",
+      "unicodeSequence": "U+82B1",
+      "characterId": "5893f86b-0219-5a4c-8f67-8a06796a3a07",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 7,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+82B1.json"
+    },
+    {
+      "glyph": "草",
+      "unicodeSequence": "U+8349",
+      "characterId": "3da2bcae-8c5f-50e5-8af3-decbce97a9d2",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 9,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+8349.json"
+    },
+    {
+      "glyph": "树",
+      "unicodeSequence": "U+6811",
+      "characterId": "935599c8-35c3-5d97-8c94-4af9a4600704",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 9,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+6811.json"
+    },
+    {
+      "glyph": "林",
+      "unicodeSequence": "U+6797",
+      "characterId": "5728c1eb-e827-5fcc-86df-6b868e0cb787",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 8,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+6797.json"
+    },
+    {
+      "glyph": "田",
+      "unicodeSequence": "U+7530",
+      "characterId": "52232abf-8953-5ad8-84b6-8f3a50b3d293",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 5,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+7530.json"
+    },
+    {
+      "glyph": "土",
+      "unicodeSequence": "U+571F",
+      "characterId": "5150f113-191f-5f64-8ff9-ff8e3c67011f",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 3,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+571F.json"
+    },
+    {
+      "glyph": "上",
+      "unicodeSequence": "U+4E0A",
+      "characterId": "993d6acc-2568-5cf3-86ef-98fd6af51b60",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 3,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+4E0A.json"
+    },
+    {
+      "glyph": "下",
+      "unicodeSequence": "U+4E0B",
+      "characterId": "f4dc5b7d-5cc1-5506-87d7-8b74c8b9f431",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 3,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+4E0B.json"
+    },
+    {
+      "glyph": "中",
+      "unicodeSequence": "U+4E2D",
+      "characterId": "3684cb29-0908-51da-8151-8f20727dc2a5",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 4,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+4E2D.json"
+    },
+    {
+      "glyph": "左",
+      "unicodeSequence": "U+5DE6",
+      "characterId": "ecf148b2-8245-55a1-8115-6d4f253a650e",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 5,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+5DE6.json"
+    },
+    {
+      "glyph": "右",
+      "unicodeSequence": "U+53F3",
+      "characterId": "4898583b-ca1c-551c-830e-ae5627598ad7",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 5,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+53F3.json"
+    },
+    {
+      "glyph": "前",
+      "unicodeSequence": "U+524D",
+      "characterId": "4b83c5e3-1978-5e34-8f42-d7dea771ef6f",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 9,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+524D.json"
+    },
+    {
+      "glyph": "后",
+      "unicodeSequence": "U+540E",
+      "characterId": "f71f683e-e115-5f75-8485-e85b16dcb662",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 6,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+540E.json"
+    },
+    {
+      "glyph": "里",
+      "unicodeSequence": "U+91CC",
+      "characterId": "41fe5050-9cdc-572f-83af-99017025cd1c",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 7,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+91CC.json"
+    },
+    {
+      "glyph": "外",
+      "unicodeSequence": "U+5916",
+      "characterId": "d33c52d9-556a-5a8a-8097-b350faf3c555",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 5,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+5916.json"
+    },
+    {
+      "glyph": "东",
+      "unicodeSequence": "U+4E1C",
+      "characterId": "cc07b0d3-83b8-50a4-8f6a-a74e7fd01a5f",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 5,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+4E1C.json"
+    },
+    {
+      "glyph": "西",
+      "unicodeSequence": "U+897F",
+      "characterId": "8b2f31e2-3c3c-5bd1-8bcc-21ff84b7e2be",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 6,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+897F.json"
+    },
+    {
+      "glyph": "南",
+      "unicodeSequence": "U+5357",
+      "characterId": "48a72fd0-91a2-52af-8de6-f0810f8bb09c",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 9,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+5357.json"
+    },
+    {
+      "glyph": "北",
+      "unicodeSequence": "U+5317",
+      "characterId": "e1e6e584-3e3c-5b1b-84c5-0d351ab91f08",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 5,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+5317.json"
+    },
+    {
+      "glyph": "大",
+      "unicodeSequence": "U+5927",
+      "characterId": "84ef53c1-788b-5482-818a-5e384a35622d",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 3,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+5927.json"
+    },
+    {
+      "glyph": "小",
+      "unicodeSequence": "U+5C0F",
+      "characterId": "6baa61c2-63f2-5db1-849d-3c5fee6c731e",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 3,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+5C0F.json"
+    },
+    {
+      "glyph": "多",
+      "unicodeSequence": "U+591A",
+      "characterId": "e299ea84-e20b-581b-8ae3-62352babfc08",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 6,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+591A.json"
+    },
+    {
+      "glyph": "少",
+      "unicodeSequence": "U+5C11",
+      "characterId": "d84e74b6-d269-50dd-87bb-8d532293044a",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 4,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+5C11.json"
+    },
+    {
+      "glyph": "高",
+      "unicodeSequence": "U+9AD8",
+      "characterId": "200cc67e-049e-5335-8498-969b234de322",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 10,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+9AD8.json"
+    },
+    {
+      "glyph": "长",
+      "unicodeSequence": "U+957F",
+      "characterId": "1c8a4cc7-e7c0-5bf0-89eb-4e6203f9092b",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 4,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+957F.json"
+    },
+    {
+      "glyph": "新",
+      "unicodeSequence": "U+65B0",
+      "characterId": "5f1ba95b-3c42-5c3c-8ee3-24f65ea77377",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 13,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+65B0.json"
+    },
+    {
+      "glyph": "红",
+      "unicodeSequence": "U+7EA2",
+      "characterId": "7390a797-5730-5040-821f-783251d9cdfb",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 6,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+7EA2.json"
+    },
+    {
+      "glyph": "白",
+      "unicodeSequence": "U+767D",
+      "characterId": "11e78166-7aae-500d-8110-2c0358d4ae7a",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 5,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+767D.json"
+    },
+    {
+      "glyph": "黑",
+      "unicodeSequence": "U+9ED1",
+      "characterId": "bb6aa015-b500-5f0e-84ec-eb0cb7400ed9",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 12,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+9ED1.json"
+    },
+    {
+      "glyph": "字",
+      "unicodeSequence": "U+5B57",
+      "characterId": "f5aff257-b3e8-5480-8db6-5af2cf0f1a3b",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 6,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+5B57.json"
+    },
+    {
+      "glyph": "学",
+      "unicodeSequence": "U+5B66",
+      "characterId": "4abca49b-10c3-5dfc-864a-e83663003d37",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 8,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+5B66.json"
+    },
+    {
+      "glyph": "书",
+      "unicodeSequence": "U+4E66",
+      "characterId": "ea5638e7-d68d-5f90-898b-1e8207d0d9cb",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 4,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+4E66.json"
+    },
+    {
+      "glyph": "本",
+      "unicodeSequence": "U+672C",
+      "characterId": "3a387cd0-7eed-57af-8680-0d81c82a959c",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 5,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+672C.json"
+    },
+    {
+      "glyph": "笔",
+      "unicodeSequence": "U+7B14",
+      "characterId": "011253f4-1463-5d8b-8883-aca50b136378",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 10,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+7B14.json"
+    },
+    {
+      "glyph": "纸",
+      "unicodeSequence": "U+7EB8",
+      "characterId": "ba843e66-cf09-550d-81fb-b90354a3837a",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 7,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+7EB8.json"
+    },
+    {
+      "glyph": "门",
+      "unicodeSequence": "U+95E8",
+      "characterId": "85d9c0bb-e6bd-519c-831e-1ed68a4baf57",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 3,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+95E8.json"
+    },
+    {
+      "glyph": "窗",
+      "unicodeSequence": "U+7A97",
+      "characterId": "d238ff84-244d-551b-869e-c735b3aa6908",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 12,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+7A97.json"
+    },
+    {
+      "glyph": "房",
+      "unicodeSequence": "U+623F",
+      "characterId": "52b9deb9-8cf0-586a-8aba-80b03477f735",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 8,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+623F.json"
+    },
+    {
+      "glyph": "车",
+      "unicodeSequence": "U+8F66",
+      "characterId": "299bba2a-7158-51a9-83e3-5ac759f33d16",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 4,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+8F66.json"
+    },
+    {
+      "glyph": "国",
+      "unicodeSequence": "U+56FD",
+      "characterId": "a6ea61cd-2112-50d6-8648-2fc44cc92e01",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 8,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+56FD.json"
+    },
+    {
+      "glyph": "桌",
+      "unicodeSequence": "U+684C",
+      "characterId": "cdb9fc83-c6d8-5fd4-86b1-537e514de50f",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 10,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+684C.json"
+    },
+    {
+      "glyph": "是",
+      "unicodeSequence": "U+662F",
+      "characterId": "81b79818-acb5-5167-86a1-30c9a5bd1e54",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 9,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+662F.json"
+    },
+    {
+      "glyph": "有",
+      "unicodeSequence": "U+6709",
+      "characterId": "fbead6e0-23d0-58bf-8f94-2d91c883dcac",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 6,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+6709.json"
+    },
+    {
+      "glyph": "在",
+      "unicodeSequence": "U+5728",
+      "characterId": "2b98688e-126a-5545-8a11-8fabda6e2b32",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 6,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+5728.json"
+    },
+    {
+      "glyph": "来",
+      "unicodeSequence": "U+6765",
+      "characterId": "13f98646-f4c3-5eed-8cd6-cbe3f361975a",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 7,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+6765.json"
+    },
+    {
+      "glyph": "去",
+      "unicodeSequence": "U+53BB",
+      "characterId": "4f0d2fdc-c55a-5103-89c7-3d0df3e1ef70",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 5,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+53BB.json"
+    },
+    {
+      "glyph": "做",
+      "unicodeSequence": "U+505A",
+      "characterId": "0fe018cf-4115-5968-8844-28caa3c7b8a3",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 11,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+505A.json"
+    },
+    {
+      "glyph": "吃",
+      "unicodeSequence": "U+5403",
+      "characterId": "f275fb2c-53c7-59d3-81b9-f65d33d35d40",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 6,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+5403.json"
+    },
+    {
+      "glyph": "喝",
+      "unicodeSequence": "U+559D",
+      "characterId": "de5ab657-0b5a-5880-8749-5ef2f443be3b",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 12,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+559D.json"
+    },
+    {
+      "glyph": "看",
+      "unicodeSequence": "U+770B",
+      "characterId": "f129fc1c-163e-5bc3-83d6-e14d4fd59930",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 9,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+770B.json"
+    },
+    {
+      "glyph": "听",
+      "unicodeSequence": "U+542C",
+      "characterId": "0b4ad4b2-b9b7-51a1-8e7b-b94f8c67910e",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 7,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+542C.json"
+    },
+    {
+      "glyph": "读",
+      "unicodeSequence": "U+8BFB",
+      "characterId": "da1bedf2-e4c6-5861-8f38-698f97878fce",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 10,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+8BFB.json"
+    },
+    {
+      "glyph": "写",
+      "unicodeSequence": "U+5199",
+      "characterId": "656d12fc-ea8d-53a3-8689-0b2d273c8510",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 5,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+5199.json"
+    },
+    {
+      "glyph": "走",
+      "unicodeSequence": "U+8D70",
+      "characterId": "a1b77b7f-fbe6-5518-898c-d7fa8b85f4d3",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 7,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+8D70.json"
+    },
+    {
+      "glyph": "跑",
+      "unicodeSequence": "U+8DD1",
+      "characterId": "9d533237-c2ad-5660-89a6-e5d2ad45059b",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 12,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+8DD1.json"
+    },
+    {
+      "glyph": "飞",
+      "unicodeSequence": "U+98DE",
+      "characterId": "27413d2a-60a9-5ca9-8b1e-0dc74054a816",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 3,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+98DE.json"
+    },
+    {
+      "glyph": "坐",
+      "unicodeSequence": "U+5750",
+      "characterId": "c42c3d11-4345-5b52-8df5-1588bce466fd",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 7,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+5750.json"
+    },
+    {
+      "glyph": "站",
+      "unicodeSequence": "U+7AD9",
+      "characterId": "ab724dd7-973b-5c00-8e22-ee7280e299bb",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 10,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+7AD9.json"
+    },
+    {
+      "glyph": "爱",
+      "unicodeSequence": "U+7231",
+      "characterId": "e031d8dd-1bf0-56e6-8e66-3cd41d26aa11",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 10,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+7231.json"
+    },
+    {
+      "glyph": "想",
+      "unicodeSequence": "U+60F3",
+      "characterId": "ee5394ad-f3d5-5db6-8ba4-7d2477e3a961",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 13,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+60F3.json"
+    },
+    {
+      "glyph": "知",
+      "unicodeSequence": "U+77E5",
+      "characterId": "7a822e38-eef9-5f07-84ff-81692d7a3a74",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 8,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+77E5.json"
+    },
+    {
+      "glyph": "道",
+      "unicodeSequence": "U+9053",
+      "characterId": "537bd219-b1d7-504a-8902-3a9052d6f315",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 12,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+9053.json"
+    },
+    {
+      "glyph": "的",
+      "unicodeSequence": "U+7684",
+      "characterId": "a8e18041-f914-5502-8392-d2b8b0322aad",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 8,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+7684.json"
+    },
+    {
+      "glyph": "了",
+      "unicodeSequence": "U+4E86",
+      "characterId": "29f37b69-80af-579a-8f28-af60745b4865",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 2,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+4E86.json"
+    },
+    {
+      "glyph": "不",
+      "unicodeSequence": "U+4E0D",
+      "characterId": "c1f7548b-cfdd-56ec-8269-a8a654820aa7",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 4,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+4E0D.json"
+    },
+    {
+      "glyph": "很",
+      "unicodeSequence": "U+5F88",
+      "characterId": "3361de57-a45a-5080-8f9b-06f2d7d1a63b",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 9,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+5F88.json"
+    },
+    {
+      "glyph": "也",
+      "unicodeSequence": "U+4E5F",
+      "characterId": "1437b778-0f1a-55c7-8677-a1a928db2934",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 3,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+4E5F.json"
+    },
+    {
+      "glyph": "和",
+      "unicodeSequence": "U+548C",
+      "characterId": "3fe004f4-3f1a-568b-8ebb-6da55beb8c78",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 8,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+548C.json"
+    },
+    {
+      "glyph": "这",
+      "unicodeSequence": "U+8FD9",
+      "characterId": "0e534c1d-6052-50a6-8058-6114c87b3cd1",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 7,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+8FD9.json"
+    },
+    {
+      "glyph": "那",
+      "unicodeSequence": "U+90A3",
+      "characterId": "2d47300d-952a-5d96-8390-5f0445a643c1",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 6,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+90A3.json"
+    },
+    {
+      "glyph": "什",
+      "unicodeSequence": "U+4EC0",
+      "characterId": "cc0acc94-b0e4-512b-8b16-8a45d18f8b18",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 4,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+4EC0.json"
+    },
+    {
+      "glyph": "么",
+      "unicodeSequence": "U+4E48",
+      "characterId": "b476da9b-97df-53fc-86f2-7e36d138c337",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 3,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+4E48.json"
+    },
+    {
+      "glyph": "哪",
+      "unicodeSequence": "U+54EA",
+      "characterId": "ad1f1a23-5211-50f4-8431-841e852a4a2f",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 9,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+54EA.json"
+    },
+    {
+      "glyph": "谁",
+      "unicodeSequence": "U+8C01",
+      "characterId": "038e89ea-ab33-52e9-8bc6-a98758733e56",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 10,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+8C01.json"
+    },
+    {
+      "glyph": "几",
+      "unicodeSequence": "U+51E0",
+      "characterId": "686677f3-df1f-5744-8c34-cfee36b8ce7f",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 2,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+51E0.json"
+    },
+    {
+      "glyph": "体",
+      "unicodeSequence": "U+4F53",
+      "characterId": "3faa451a-01b5-5d99-82f8-a637e6d20d86",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 7,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+4F53.json"
+    },
+    {
+      "glyph": "时",
+      "unicodeSequence": "U+65F6",
+      "characterId": "a0618af9-260f-5a2a-8c5e-5cf09ee698f5",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 7,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+65F6.json"
+    },
+    {
+      "glyph": "间",
+      "unicodeSequence": "U+95F4",
+      "characterId": "e317158c-01cc-5a33-8fc5-ecbd378429a0",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 7,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+95F4.json"
+    },
+    {
+      "glyph": "年",
+      "unicodeSequence": "U+5E74",
+      "characterId": "c8d82359-f4af-5f0a-8e40-0bd0702d11d5",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 6,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+5E74.json"
+    },
+    {
+      "glyph": "今",
+      "unicodeSequence": "U+4ECA",
+      "characterId": "dd254a2f-4f5c-5f48-8f85-00aa649f3903",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 4,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+4ECA.json"
+    },
+    {
+      "glyph": "明",
+      "unicodeSequence": "U+660E",
+      "characterId": "e8bf27c7-8fcc-5ef0-8f52-d96259af0c2b",
+      "scriptVariant": "CHINESE_SIMPLIFIED",
+      "writingStandard": "GB_standard",
+      "strokeCount": 8,
+      "qualityStatus": "REVIEWED",
+      "path": "simplified/U+660E.json"
+    },
+    {
+      "glyph": "國",
+      "unicodeSequence": "U+570B",
+      "characterId": "14a0741f-970d-5238-85f2-a49a7fe755f3",
+      "scriptVariant": "CHINESE_TRADITIONAL",
+      "writingStandard": "BIG5_standard",
+      "strokeCount": 11,
+      "qualityStatus": "REVIEWED",
+      "path": "traditional/U+570B.json"
+    },
+    {
+      "glyph": "學",
+      "unicodeSequence": "U+5B78",
+      "characterId": "1b36ae21-523f-5b62-838b-bc98a11d0d0d",
+      "scriptVariant": "CHINESE_TRADITIONAL",
+      "writingStandard": "BIG5_standard",
+      "strokeCount": 16,
+      "qualityStatus": "REVIEWED",
+      "path": "traditional/U+5B78.json"
+    },
+    {
+      "glyph": "體",
+      "unicodeSequence": "U+9AD4",
+      "characterId": "4f9b3ca7-cc62-5dd0-88ee-f24270eeff0b",
+      "scriptVariant": "CHINESE_TRADITIONAL",
+      "writingStandard": "BIG5_standard",
+      "strokeCount": 23,
+      "qualityStatus": "REVIEWED",
+      "path": "traditional/U+9AD4.json"
+    },
+    {
+      "glyph": "們",
+      "unicodeSequence": "U+5011",
+      "characterId": "0efedc3e-1103-5375-87e8-9c5b6c208a62",
+      "scriptVariant": "CHINESE_TRADITIONAL",
+      "writingStandard": "BIG5_standard",
+      "strokeCount": 10,
+      "qualityStatus": "REVIEWED",
+      "path": "traditional/U+5011.json"
+    },
+    {
+      "glyph": "來",
+      "unicodeSequence": "U+4F86",
+      "characterId": "1fe271f1-9e17-57b2-8854-97e8e5166cdd",
+      "scriptVariant": "CHINESE_TRADITIONAL",
+      "writingStandard": "BIG5_standard",
+      "strokeCount": 8,
+      "qualityStatus": "REVIEWED",
+      "path": "traditional/U+4F86.json"
+    },
+    {
+      "glyph": "書",
+      "unicodeSequence": "U+66F8",
+      "characterId": "3a35a6a3-0846-5174-8544-589e282872af",
+      "scriptVariant": "CHINESE_TRADITIONAL",
+      "writingStandard": "BIG5_standard",
+      "strokeCount": 10,
+      "qualityStatus": "REVIEWED",
+      "path": "traditional/U+66F8.json"
+    },
+    {
+      "glyph": "車",
+      "unicodeSequence": "U+8ECA",
+      "characterId": "9ea2ac1a-24ad-5c99-86d0-7d3724cf3c86",
+      "scriptVariant": "CHINESE_TRADITIONAL",
+      "writingStandard": "BIG5_standard",
+      "strokeCount": 7,
+      "qualityStatus": "REVIEWED",
+      "path": "traditional/U+8ECA.json"
+    },
+    {
+      "glyph": "門",
+      "unicodeSequence": "U+9580",
+      "characterId": "b5adc7fb-1d6b-565c-859e-9d16cae72c17",
+      "scriptVariant": "CHINESE_TRADITIONAL",
+      "writingStandard": "BIG5_standard",
+      "strokeCount": 8,
+      "qualityStatus": "REVIEWED",
+      "path": "traditional/U+9580.json"
+    },
+    {
+      "glyph": "風",
+      "unicodeSequence": "U+98A8",
+      "characterId": "42c2df9d-3560-5026-8b0d-ac9469d23451",
+      "scriptVariant": "CHINESE_TRADITIONAL",
+      "writingStandard": "BIG5_standard",
+      "strokeCount": 9,
+      "qualityStatus": "REVIEWED",
+      "path": "traditional/U+98A8.json"
+    },
+    {
+      "glyph": "雲",
+      "unicodeSequence": "U+96F2",
+      "characterId": "f073fdd6-2eca-597d-8e77-6173e0560fea",
+      "scriptVariant": "CHINESE_TRADITIONAL",
+      "writingStandard": "BIG5_standard",
+      "strokeCount": 12,
+      "qualityStatus": "REVIEWED",
+      "path": "traditional/U+96F2.json"
+    }
+  ]
+}

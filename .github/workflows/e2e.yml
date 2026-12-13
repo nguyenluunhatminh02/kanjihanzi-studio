@@ -1,0 +1,108 @@
+# Optional E2E workflow (PRD section 28.4, Playwright scenarios).
+#
+# Runs the Playwright suite in apps/web against a stacked API + PostgreSQL.
+# Not part of the required PR checks — trigger manually or when e2e files change.
+
+name: E2E
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "apps/web/e2e/**"
+      - "apps/web/playwright.config.ts"
+      - ".github/workflows/e2e.yml"
+
+concurrency:
+  group: e2e-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DATABASE_URL: postgresql://app:ci_password@127.0.0.1:5432/kanjihanzi
+  TEST_DATABASE_URL: postgresql://app:ci_password@127.0.0.1:5432/kanjihanzi
+  SESSION_SECRET: kanjihanzi-ci-session-secret-0123456789abcdef
+  API_URL: http://127.0.0.1:4000
+  NEXT_PUBLIC_API_URL: http://127.0.0.1:4000/api/v1
+  API_PUBLIC_URL: http://127.0.0.1:4000/api/v1
+
+jobs:
+  e2e:
+    name: Playwright
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: ci_password
+          POSTGRES_DB: kanjihanzi
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npm run db:generate --workspace=@kanjihanzi/db
+
+      - name: Push schema
+        run: npm run db:push --workspace=@kanjihanzi/db
+
+      - name: Seed database
+        run: npm run db:seed --workspace=@kanjihanzi/db
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+
+      - name: Build web
+        run: npm run build --workspace=@kanjihanzi/web
+
+      - name: Start API and web servers
+        run: |
+          npm run start:prod --workspace=@kanjihanzi/api &
+          echo $! > /tmp/api.pid
+          npm run start --workspace=@kanjihanzi/web &
+          echo $! > /tmp/web.pid
+          # Wait until both respond.
+          for i in $(seq 1 60); do
+            curl -sf http://127.0.0.1:4000/health >/dev/null 2>&1 && \
+            curl -sf http://127.0.0.1:3000 >/dev/null 2>&1 && break
+            sleep 2
+          done
+          curl -sf http://127.0.0.1:4000/health
+          curl -sf -o /dev/null http://127.0.0.1:3000
+
+      - name: Run Playwright tests
+        run: npm run test:e2e --workspace=@kanjihanzi/web
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report/
+          retention-days: 7
+
+      - name: Stop servers
+        if: always()
+        run: |
+          kill "$(cat /tmp/api.pid)" 2>/dev/null || true
+          kill "$(cat /tmp/web.pid)" 2>/dev/null || true

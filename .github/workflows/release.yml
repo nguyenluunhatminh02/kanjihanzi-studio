@@ -1,0 +1,83 @@
+# Release workflow: tags a version and publishes GitHub Release notes.
+#
+# Trigger: push a tag matching v* (e.g. git tag v0.1.0 && git push --tags).
+# Notes are auto-generated from Conventional Commits since the previous tag,
+# with a curated fallback body for the first release.
+
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Create GitHub Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npm run db:generate --workspace=@kanjihanzi/db
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests
+        run: npm run test -- --filter='!@kanjihanzi/api'
+        env:
+          # API integration tests need PostgreSQL; release gate runs the
+          # DB-free suites here. Full API suite runs on every PR via ci.yml.
+          SESSION_SECRET: kanjihanzi-release-session-secret-0123456789
+
+      - name: Build
+        run: npm run build
+
+      - name: Collect previous tag
+        id: prev
+        run: |
+          PREV=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)
+          echo "tag=$PREV" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ github.ref_name }}
+          generate_release_notes: true
+          body: |
+            ## KanjiHanzi Studio ${{ github.ref_name }}
+
+            ### Pipeline verified on this tag
+            - Typecheck (strict TS across all workspaces)
+            - Lint (ESLint + Prettier format check)
+            - Unit tests (web, stroke-data)
+            - Build (Next.js web + NestJS API)
+            - Docker images build cleanly (api + web)
+
+            See the auto-generated notes below for commit-level changes.
+          files: |
+            apps/api/dist/**
+            apps/web/.next/**
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

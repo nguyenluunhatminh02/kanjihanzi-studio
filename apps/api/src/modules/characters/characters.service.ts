@@ -1,0 +1,402 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import type {
+  CharacterDetail,
+  CharacterMeaning,
+  CharacterReadingsGroup,
+  CharacterReading,
+  CharacterSummary,
+  LanguageCode,
+  PaginatedApiSuccess,
+  RelatedCharacterItem,
+  ScriptVariant,
+} from '@kanjihanzi/shared';
+import { PrismaService } from '../../prisma/prisma.service';
+import type { ListCharactersQueryDto } from './dto/list-characters.query';
+
+/** Default / maximum page sizes for the dictionary grid (PRD 20.10). */
+const DEFAULT_LIMIT = 20;
+const MAX_LIMIT = 100;
+
+/** Reading categories grouped for compact list rendering. */
+type ReadingGroupKey = keyof CharacterReadingsGroup;
+
+const READING_GROUP_BY_TYPE: Record<string, ReadingGroupKey> = {
+  ONYOMI: 'onyomi',
+  KUNYOMI: 'kunyomi',
+  PINYIN: 'pinyin',
+  ZHUYIN: 'zhuyin',
+};
+
+/**
+ * Characters service (PRD sections 20.4, 20.10).
+ * Public dictionary reads: cursor-paginated search/filter plus full detail.
+ * Character pages are guest-accessible (PRD section 8.3).
+ */
+@Injectable()
+export class CharactersService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  /**
+   * GET /characters — cursor-paginated search/filter.
+   * Ordering is (languageCode, unicodeSequence, id) so the keyset cursor is
+   * stable across pages and matches the dictionary's grouped display order.
+   */
+  async findAll(
+    query: ListCharactersQueryDto,
+  ): Promise<PaginatedApiSuccess<CharacterSummary>> {
+    const limit = Math.min(
+      Math.max(query.limit ?? DEFAULT_LIMIT, 1),
+      MAX_LIMIT,
+    );
+    const cursor = query.cursor ? this.decodeCursor(query.cursor) : undefined;
+
+    const where = {
+      ...(query.language ? { languageCode: query.language } : {}),
+      ...(query.scriptVariant ? { scriptVariant: query.scriptVariant } : {}),
+      ...(query.level
+        ? { curriculumMappings: { some: { level: { code: query.level } } } }
+        : {}),
+      ...(query.q
+        ? {
+            OR: [
+              { glyph: { contains: query.q, mode: 'insensitive' as const } },
+              {
+                meanings: {
+                  some: {
+                    meaning: { contains: query.q, mode: 'insensitive' as const },
+                  },
+                },
+              },
+              {
+                readings: {
+                  some: {
+                    reading: { contains: query.q, mode: 'insensitive' as const },
+                  },
+                },
+              },
+            ],
+          }
+        : {}),
+      ...(cursor
+        ? {
+            OR: [
+              { languageCode: { gt: cursor.languageCode } },
+              {
+                languageCode: cursor.languageCode,
+                unicodeSequence: { gt: cursor.unicodeSequence },
+              },
+              {
+                languageCode: cursor.languageCode,
+                unicodeSequence: cursor.unicodeSequence,
+                id: { gt: cursor.id },
+              },
+            ],
+          }
+        : {}),
+    };
+
+    const rows = await this.prisma.character.findMany({
+      where,
+      orderBy: [
+        { languageCode: 'asc' },
+        { unicodeSequence: 'asc' },
+        { id: 'asc' },
+      ],
+      take: limit + 1,
+      select: {
+        id: true,
+        glyph: true,
+        languageCode: true,
+        scriptVariant: true,
+        strokeCount: true,
+        unicodeSequence: true,
+        meanings: {
+          orderBy: { sortOrder: 'asc' },
+          select: { meaning: true },
+        },
+        readings: {
+          orderBy: [{ readingType: 'asc' }, { sortOrder: 'asc' }],
+          select: { readingType: true, reading: true },
+        },
+      },
+    });
+
+    const hasMore = rows.length > limit;
+    const page = hasMore ? rows.slice(0, limit) : rows;
+    const last = page[page.length - 1];
+    const nextCursor =
+      hasMore && last
+        ? this.encodeCursor({
+            languageCode: last.languageCode,
+            unicodeSequence: last.unicodeSequence,
+            id: last.id,
+          })
+        : null;
+
+    return {
+      data: page.map((row) => this.toSummary(row)),
+      page: { limit, nextCursor },
+    };
+  }
+
+  /**
+   * GET /characters/:id — full detail payload (PRD 20.4).
+   * Includes ordered meanings and readings plus the latest writing standard
+   * when a stroke asset has been published for the character.
+   */
+  async findOne(id: string): Promise<CharacterDetail> {
+    const character = await this.prisma.character.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        glyph: true,
+        unicodeSequence: true,
+        languageCode: true,
+        scriptVariant: true,
+        strokeCount: true,
+        radical: true,
+        meaningSummary: true,
+        meanings: {
+          orderBy: { sortOrder: 'asc' },
+          select: {
+            id: true,
+            characterId: true,
+            meaning: true,
+            language: true,
+            sortOrder: true,
+          },
+        },
+        readings: {
+          orderBy: [{ readingType: 'asc' }, { sortOrder: 'asc' }],
+          select: {
+            id: true,
+            characterId: true,
+            readingType: true,
+            reading: true,
+            sortOrder: true,
+            notes: true,
+          },
+        },
+        strokeSets: {
+          where: { qualityStatus: 'VERIFIED' },
+          orderBy: { createdAt: 'desc' },
+          take: 1,
+          select: { writingStandard: true },
+        },
+      },
+    });
+
+    if (!character) {
+      throw new NotFoundException({
+        code: 'CHARACTER_NOT_FOUND',
+        message: 'Character not found',
+      });
+    }
+
+    const writingStandard = character.strokeSets[0]?.writingStandard;
+
+    return {
+      id: character.id,
+      glyph: character.glyph,
+      unicodeSequence: character.unicodeSequence,
+      language: toLanguageCode(character.languageCode),
+      scriptVariant: character.scriptVariant as ScriptVariant,
+      strokeCount: character.strokeCount,
+      ...(character.radical ? { radical: character.radical } : {}),
+      ...(character.meaningSummary
+        ? { meaningSummary: character.meaningSummary }
+        : {}),
+      ...(writingStandard ? { writingStandard } : {}),
+      meanings: character.meanings.map(
+        (m): CharacterMeaning => ({
+          id: m.id,
+          characterId: m.characterId,
+          meaning: m.meaning,
+          language: m.language,
+          sortOrder: m.sortOrder,
+        }),
+      ),
+      readings: character.readings.map(
+        (r): CharacterReading => ({
+          id: r.id,
+          characterId: r.characterId,
+          type: r.readingType as CharacterReading['type'],
+          value: r.reading,
+          sortOrder: r.sortOrder,
+          ...(r.notes ? { notes: r.notes } : {}),
+        }),
+      ),
+    };
+  }
+
+  /** Map a database row onto the shared CharacterSummary contract. */
+  private toSummary(row: {
+    id: string;
+    glyph: string;
+    languageCode: string;
+    scriptVariant: string;
+    strokeCount: number;
+    meanings: { meaning: string }[];
+    readings: { readingType: string; reading: string }[];
+  }): CharacterSummary {
+    const grouped: CharacterReadingsGroup = {};
+    for (const reading of row.readings) {
+      const key = READING_GROUP_BY_TYPE[reading.readingType];
+      if (!key) continue;
+      (grouped[key] ??= []).push(reading.reading);
+    }
+    return {
+      id: row.id,
+      glyph: row.glyph,
+      language: toLanguageCode(row.languageCode),
+      scriptVariant: row.scriptVariant as ScriptVariant,
+      strokeCount: row.strokeCount,
+      meanings: row.meanings.map((m) => m.meaning),
+      readings: grouped,
+    };
+  }
+
+  /**
+   * GET /characters/:id/related — related characters (PRD 20.4).
+   * Returns characters that share the same radical or curriculum level,
+   * limited to 10 results. Excludes the character itself.
+   */
+  async findRelated(characterId: string): Promise<RelatedCharacterItem[]> {
+    // First, get the target character to find its radical and curriculum levels
+    const character = await this.prisma.character.findUnique({
+      where: { id: characterId },
+      select: {
+        id: true,
+        radical: true,
+        curriculumMappings: {
+          select: {
+            levelId: true,
+            trackId: true,
+          },
+        },
+      },
+    });
+
+    if (!character) {
+      throw new NotFoundException({
+        code: 'CHARACTER_NOT_FOUND',
+        message: 'Character not found',
+      });
+    }
+
+    const levelIds = character.curriculumMappings.map((m) => m.levelId);
+    const trackIds = character.curriculumMappings.map((m) => m.trackId);
+
+    // Find related characters: same radical OR shared curriculum level
+    const relatedCharacters = await this.prisma.character.findMany({
+      where: {
+        id: { not: characterId }, // Exclude self
+        OR: [
+          // Same radical (if character has a radical)
+          ...(character.radical
+            ? [{ radical: character.radical }]
+            : []),
+          // Shared curriculum level
+          ...(levelIds.length > 0
+            ? [
+                {
+                  curriculumMappings: {
+                    some: {
+                      levelId: { in: levelIds },
+                    },
+                  },
+                },
+              ]
+            : []),
+        ],
+      },
+      select: {
+        id: true,
+        glyph: true,
+        languageCode: true,
+        scriptVariant: true,
+        radical: true,
+        curriculumMappings: {
+          where: {
+            OR: [
+              ...(levelIds.length > 0 ? [{ levelId: { in: levelIds } }] : []),
+              ...(trackIds.length > 0 ? [{ trackId: { in: trackIds } }] : []),
+            ],
+          },
+          select: {
+            levelId: true,
+            trackId: true,
+          },
+        },
+      },
+      take: 10,
+      orderBy: [{ languageCode: 'asc' }, { glyph: 'asc' }],
+    });
+
+    // Map to RelatedCharacterItem with relation type
+    return relatedCharacters.map((related) => {
+      // Determine relation type
+      let relation = 'CURRICULUM_LEVEL';
+      if (character.radical && related.radical === character.radical) {
+        relation = 'SAME_RADICAL';
+      } else if (
+        related.curriculumMappings.some((m) => levelIds.includes(m.levelId))
+      ) {
+        relation = 'CURRICULUM_LEVEL';
+      }
+
+      return {
+        id: related.id,
+        glyph: related.glyph,
+        language: toLanguageCode(related.languageCode),
+        scriptVariant: related.scriptVariant as ScriptVariant,
+        relation,
+      };
+    });
+  }
+
+  /** Encode the keyset cursor as an opaque base64url token. */
+  private encodeCursor(cursor: {
+    languageCode: string;
+    unicodeSequence: string;
+    id: string;
+  }): string {
+    return Buffer.from(JSON.stringify(cursor), 'utf8').toString('base64url');
+  }
+
+  /** Decode the keyset cursor; malformed cursors are treated as page one. */
+  private decodeCursor(raw: string): {
+    languageCode: string;
+    unicodeSequence: string;
+    id: string;
+  } | undefined {
+    try {
+      const parsed = JSON.parse(
+        Buffer.from(raw, 'base64url').toString('utf8'),
+      ) as {
+        languageCode?: unknown;
+        unicodeSequence?: unknown;
+        id?: unknown;
+      };
+      if (
+        typeof parsed.languageCode === 'string' &&
+        typeof parsed.unicodeSequence === 'string' &&
+        typeof parsed.id === 'string'
+      ) {
+        return {
+          languageCode: parsed.languageCode,
+          unicodeSequence: parsed.unicodeSequence,
+          id: parsed.id,
+        };
+      }
+      return undefined;
+    } catch {
+      return undefined;
+    }
+  }
+}
+
+/** Narrow the character language column to the shared contract. */
+function toLanguageCode(code: string): LanguageCode {
+  return code === 'zh' ? 'zh' : 'ja';
+}

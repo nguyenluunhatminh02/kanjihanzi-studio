@@ -1,0 +1,170 @@
+{
+  "characterId": "d84e74b6-d269-50dd-87bb-8d532293044a",
+  "glyph": "少",
+  "unicodeSequence": "U+5C11",
+  "languageCode": "zh",
+  "scriptVariant": "CHINESE_SIMPLIFIED",
+  "writingStandard": "GB_standard",
+  "datasetVersion": "hanziwriter-2.0.1",
+  "coordinateSystem": {
+    "width": 1024,
+    "height": 1024
+  },
+  "strokeCount": 4,
+  "strokes": [
+    {
+      "index": 0,
+      "centerline": [
+        {
+          "x": 0.459,
+          "y": 0.7725
+        },
+        {
+          "x": 0.4775,
+          "y": 0.7627
+        },
+        {
+          "x": 0.5059,
+          "y": 0.7275
+        },
+        {
+          "x": 0.4932,
+          "y": 0.4668
+        },
+        {
+          "x": 0.4971,
+          "y": 0.3379
+        }
+      ],
+      "startAnchor": {
+        "x": 0.459,
+        "y": 0.7725
+      },
+      "endAnchor": {
+        "x": 0.4971,
+        "y": 0.3379
+      },
+      "outlinePath": "M 460 783 Q 502 714 482 443 Q 473 374 489 351 Q 489 348 492 344 Q 502 326 519 336 Q 529 345 531 420 Q 522 519 543 673 Q 544 704 564 743 Q 571 753 558 768 Q 501 816 468 804 Q 453 800 460 783 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    },
+    {
+      "index": 1,
+      "centerline": [
+        {
+          "x": 0.2979,
+          "y": 0.5684
+        },
+        {
+          "x": 0.2803,
+          "y": 0.4902
+        },
+        {
+          "x": 0.2217,
+          "y": 0.3652
+        }
+      ],
+      "startAnchor": {
+        "x": 0.2979,
+        "y": 0.5684
+      },
+      "endAnchor": {
+        "x": 0.2217,
+        "y": 0.3652
+      },
+      "outlinePath": "M 292 583 Q 261 510 217 446 Q 193 406 212 371 Q 219 350 244 364 Q 269 382 286 417 Q 314 469 319 517 Q 326 554 318 582 Q 314 592 306 593 Q 296 592 292 583 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    },
+    {
+      "index": 2,
+      "centerline": [
+        {
+          "x": 0.6816,
+          "y": 0.5938
+        },
+        {
+          "x": 0.7793,
+          "y": 0.5273
+        },
+        {
+          "x": 0.8018,
+          "y": 0.502
+        },
+        {
+          "x": 0.8213,
+          "y": 0.4551
+        }
+      ],
+      "startAnchor": {
+        "x": 0.6816,
+        "y": 0.5938
+      },
+      "endAnchor": {
+        "x": 0.8213,
+        "y": 0.4551
+      },
+      "outlinePath": "M 698 588 Q 747 542 807 475 Q 823 454 840 449 Q 849 448 857 459 Q 870 472 857 519 Q 848 561 773 593 Q 725 612 699 620 Q 689 626 687 613 Q 687 598 698 588 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    },
+    {
+      "index": 3,
+      "centerline": [
+        {
+          "x": 0.6465,
+          "y": 0.46
+        },
+        {
+          "x": 0.6621,
+          "y": 0.4258
+        },
+        {
+          "x": 0.6631,
+          "y": 0.4072
+        },
+        {
+          "x": 0.5908,
+          "y": 0.2773
+        },
+        {
+          "x": 0.501,
+          "y": 0.168
+        },
+        {
+          "x": 0.4287,
+          "y": 0.1045
+        },
+        {
+          "x": 0.3662,
+          "y": 0.0625
+        },
+        {
+          "x": 0.2637,
+          "y": 0.0078
+        },
+        {
+          "x": 0.1748,
+          "y": 0
+        }
+      ],
+      "startAnchor": {
+        "x": 0.6465,
+        "y": 0.46
+      },
+      "endAnchor": {
+        "x": 0.1748,
+        "y": 0
+      },
+      "outlinePath": "M 643 470 Q 625 293 421 130 Q 405 120 388 107 Q 325 58 176 -19 Q 166 -26 172 -31 Q 181 -35 195 -33 Q 292 -11 382 38 Q 538 117 674 338 Q 698 374 726 407 Q 738 416 734 430 Q 728 443 696 471 Q 674 490 661 490 Q 645 489 643 470 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    }
+  ],
+  "source": {
+    "name": "hanzi-writer-data",
+    "url": "https://github.com/chanind/hanzi-writer-data",
+    "license": "Arphic Public License (APL)",
+    "notes": "Stroke data extracted from Arphic Technology fonts by the Make Me A Hanzi project. Medians are directional centerlines authored in stroke order. See packages/stroke-data/sources/hanziwriter/SOURCES.md and NOTICE for full attribution."
+  }
+}
