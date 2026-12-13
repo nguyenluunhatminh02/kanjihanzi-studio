@@ -235,6 +235,12 @@ model Character {
   // Example vocabulary for GET /characters/:id/vocabulary (PRD 20.4).
   // Shape: [{ "term": "日本", "reading": "にほん", "meaning": "Japan" }, ...]
   vocabulary      Json          @default("[]")
+  // Example sentences for GET /characters/:id detail (optional).
+  // Shape: [{ "text": "今日はいい天気です。", "reading": "きょうは いい てんきです。", "meaning": "The weather is nice today.", "language": "en" }, ...]
+  sentences       Json?
+  // Optional mnemonic/story hint shown on the character detail page.
+  // Short memorable English story helping learners recall the glyph.
+  mnemonic        String?       @db.Text
   createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz()
   updatedAt       DateTime      @updatedAt @map("updated_at") @db.Timestamptz()
 

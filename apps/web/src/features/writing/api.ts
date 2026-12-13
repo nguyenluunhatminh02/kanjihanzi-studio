@@ -50,6 +50,8 @@ interface StrokeAssetPayload {
   strokeCount?: number;
   coordinateSystem?: CharacterStrokeData['coordinateSystem'];
   datasetVersion?: string;
+  /** Seed assets carry their own provenance block (source name). */
+  source?: { name?: string };
 }
 
 function toCharacterStrokeData(
@@ -66,6 +68,9 @@ function toCharacterStrokeData(
       metadata.coordinateSystem ?? { width: 1, height: 1 },
     strokeCount: asset.strokeCount ?? metadata.strokeCount ?? strokes.length,
     strokes,
+    // Provenance for the practice-surface badge (API metadata first, seed asset fallback).
+    sourceName: metadata.sourceName || asset.source?.name,
+    qualityStatus: metadata.qualityStatus,
   };
 }
 

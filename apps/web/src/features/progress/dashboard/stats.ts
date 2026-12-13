@@ -10,6 +10,11 @@ import type { LanguageCode, LessonSummary } from '@kanjihanzi/shared';
 import { groupByCharacter, mergeRecordsForCharacter } from '../guest/mergeLogic';
 import type { GuestProgressRecordWithSync } from '../guest/types';
 import type {
+  ActivityDay,
+  ActivityEvent,
+  ActivityHeatmapData,
+  ActivityLevel,
+  ActivityStreak,
   CurriculumTrackNode,
   DashboardLessonRef,
   GuestDashboardStats,
@@ -275,4 +280,144 @@ export function trackNameForLanguage(
 export function completionPercent(completed: number, total: number): number {
   if (total <= 0) return 0;
   return Math.min(100, Math.max(0, Math.round((completed / total) * 100)));
+}
+
+// ---------------------------------------------------------------------------
+// Activity heatmap (GitHub-style, last 12 weeks) — PRD dashboard enhancement
+// ---------------------------------------------------------------------------
+
+/** Number of week columns rendered in the heatmap. */
+export const HEATMAP_WEEKS = 12;
+
+/** Total cells (weeks * 7 days), Sunday-first within each column. */
+export const HEATMAP_DAYS = HEATMAP_WEEKS * 7;
+
+/**
+ * Inclusive upper bounds for intensity levels 1-3; anything above level 3's
+ * bound is level 4. Level 0 is always "no activity".
+ */
+export const ACTIVITY_LEVEL_UPPER_BOUNDS = [2, 5, 9] as const;
+
+/** Map a weighted daily count to a 0-4 intensity bucket. */
+export function activityLevel(count: number): ActivityLevel {
+  if (count <= 0) return 0;
+  if (count <= ACTIVITY_LEVEL_UPPER_BOUNDS[0]) return 1;
+  if (count <= ACTIVITY_LEVEL_UPPER_BOUNDS[1]) return 2;
+  if (count <= ACTIVITY_LEVEL_UPPER_BOUNDS[2]) return 3;
+  return 4;
+}
+
+/** Local calendar day key (YYYY-MM-DD) for grouping and comparisons. */
+export function toDateKey(date: Date): string {
+  const year = date.getFullYear();
+  const month = `${date.getMonth() + 1}`.padStart(2, '0');
+  const day = `${date.getDate()}`.padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+/**
+ * Local midnight of the Sunday that starts the 12-week window
+ * (the week containing today, minus 11 full weeks).
+ */
+export function heatmapWindowStart(now: Date = new Date()): Date {
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  start.setDate(start.getDate() - (HEATMAP_WEEKS - 1) * 7);
+  // Back up to Sunday (getDay(): 0 = Sunday).
+  start.setDate(start.getDate() - start.getDay());
+  return start;
+}
+
+/** Normalize raw practice events into the heatmap view model. */
+export function buildActivityHeatmap(
+  events: readonly ActivityEvent[],
+  options: { now?: Date } = {},
+): ActivityHeatmapData {
+  const now = options.now ?? new Date();
+  const start = heatmapWindowStart(now);
+  const todayKey = toDateKey(now);
+
+  const counts = new Map<string, number>();
+  for (const event of events) {
+    const ts = Date.parse(event.at);
+    if (!Number.isFinite(ts)) continue;
+    const occurred = new Date(ts);
+    if (occurred.getTime() < start.getTime()) continue;
+
+    const key = toDateKey(occurred);
+    const weight =
+      Number.isFinite(event.weight) && event.weight! > 0 ? Math.floor(event.weight!) : 1;
+    counts.set(key, (counts.get(key) ?? 0) + weight);
+  }
+
+  const days: ActivityDay[] = [];
+  const cursor = new Date(start);
+  for (let i = 0; i < HEATMAP_DAYS; i++) {
+    const date = toDateKey(cursor);
+    const count = counts.get(date) ?? 0;
+    days.push({
+      date,
+      count,
+      level: activityLevel(count),
+      isFuture: date > todayKey,
+    });
+    cursor.setDate(cursor.getDate() + 1);
+  }
+
+  return {
+    days,
+    streak: computeActivityStreaks(days),
+    totalActivities: days.reduce((sum, day) => sum + day.count, 0),
+  };
+}
+
+/**
+ * Consecutive-day streaks over past (non-future) cells.
+ * Current streak survives an empty "today" as long as yesterday was active
+ * (same rule GitHub uses before the day's first contribution).
+ */
+export function computeActivityStreaks(days: readonly ActivityDay[]): ActivityStreak {
+  let longest = 0;
+  let run = 0;
+  for (const day of days) {
+    if (day.isFuture) break;
+    if (day.count > 0) {
+      run += 1;
+      if (run > longest) longest = run;
+    } else {
+      run = 0;
+    }
+  }
+
+  let current = 0;
+  let index = -1;
+  for (let i = days.length - 1; i >= 0; i--) {
+    if (!days[i].isFuture) {
+      index = i;
+      break;
+    }
+  }
+  if (index >= 0 && days[index].count === 0) {
+    index -= 1;
+  }
+  while (index >= 0 && days[index].count > 0) {
+    current += 1;
+    index -= 1;
+  }
+
+  return { current, longest };
+}
+
+/** Map guest IndexedDB rows onto heatmap events (count on lastPracticedAt day). */
+export function activityEventsFromGuestRecords(
+  records: readonly Pick<GuestStatsRecord, 'lastPracticedAt' | 'practiceCount'>[],
+): ActivityEvent[] {
+  return records.map((record) => ({
+    at: record.lastPracticedAt,
+    weight: record.practiceCount,
+  }));
+}
+
+/** Map attempt timestamps (GET /practice/attempts) onto heatmap events. */
+export function activityEventsFromTimestamps(timestamps: readonly string[]): ActivityEvent[] {
+  return timestamps.map((at) => ({ at }));
 }

@@ -201,6 +201,8 @@ export class StrokeDataService {
       coordinateSystem: strokeSet.coordinateSystem as unknown as StrokeCoordinateSystem,
       assetUrl,
       checksum: strokeSet.checksum,
+      // Provenance badge on the practice surface (source · version · status).
+      sourceName: strokeSet.source?.name,
     };
   }
 

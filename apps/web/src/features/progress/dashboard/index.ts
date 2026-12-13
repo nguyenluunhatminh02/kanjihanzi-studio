@@ -21,3 +21,4 @@ export { ContinueLearningCard } from './components/ContinueLearningCard';
 export { ReviewCard } from './components/ReviewCard';
 export { RecentlyPracticedRow } from './components/RecentlyPracticedRow';
 export { DashboardSkeleton } from './components/DashboardSkeleton';
+export { ActivityHeatmap } from './components/ActivityHeatmap';

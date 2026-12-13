@@ -7,6 +7,7 @@
  * Guests compute stats locally from IndexedDB records.
  */
 
+import * as React from 'react';
 import { useQuery, useQueries } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api/client';
 import { queryKeys } from '@/lib/api/hooks/queryKeys';
@@ -14,6 +15,8 @@ import { useSession } from '@/features/auth/useSession';
 import { useGuestProgress } from '../guest/hooks';
 import type {
   ApiSuccess,
+  PaginatedApiSuccess,
+  PracticeAttemptRecord,
   ProgressSummary,
   TrackSummary,
   LevelSummary,
@@ -24,8 +27,56 @@ import {
   recommendNextLesson,
   countLessonsByLanguage,
   buildLessonLanguageMap,
+  buildActivityHeatmap,
+  activityEventsFromGuestRecords,
+  activityEventsFromTimestamps,
+  heatmapWindowStart,
 } from './stats';
-import type { CurriculumTrackNode, GuestDashboardStats } from './types';
+import type {
+  ActivityEvent,
+  ActivityHeatmapData,
+  CurriculumTrackNode,
+  GuestDashboardStats,
+} from './types';
+
+/** Attempts page size (API max is 100). */
+const ACTIVITY_PAGE_SIZE = 100;
+
+/** Safety cap so a heavy account cannot fan out unbounded pages. */
+const ACTIVITY_MAX_PAGES = 12;
+
+/** Dedicated cache key for the 12-week activity window. */
+const activityHeatmapKey = [...queryKeys.practice.all, 'heatmap12w'] as const;
+
+/**
+ * Page through GET /practice/attempts (newest first) until the window
+ * start is reached or the page cap is hit. Returns attempt timestamps.
+ */
+async function fetchAttemptTimestampsSince(sinceIso: string): Promise<string[]> {
+  const timestamps: string[] = [];
+  let cursor: string | undefined;
+
+  for (let page = 0; page < ACTIVITY_MAX_PAGES; page++) {
+    const params = new URLSearchParams({ limit: String(ACTIVITY_PAGE_SIZE) });
+    if (cursor) params.set('cursor', cursor);
+
+    const response = await apiClient.get<PaginatedApiSuccess<PracticeAttemptRecord>>(
+      `/practice/attempts?${params.toString()}`,
+    );
+
+    for (const attempt of response.data) {
+      if (attempt.createdAt < sinceIso) {
+        return timestamps;
+      }
+      timestamps.push(attempt.createdAt);
+    }
+
+    if (!response.page.nextCursor) break;
+    cursor = response.page.nextCursor;
+  }
+
+  return timestamps;
+}
 
 /**
  * Fetch progress summary for authenticated users (PRD 20.7).
@@ -190,5 +241,42 @@ export function useGuestDashboardData() {
     curriculum: curriculumQuery.tree,
     isLoading: recordsLoading || curriculumQuery.isLoading,
     isError: curriculumQuery.isError,
+  };
+}
+
+/**
+ * 12-week practice activity for the dashboard heatmap.
+ *
+ * - Authenticated: pages GET /practice/attempts back to the window start.
+ * - Guest: local IndexedDB records bucketed by lastPracticedAt.
+ */
+export function useActivityHeatmap(): {
+  data: ActivityHeatmapData | null;
+  isLoading: boolean;
+  isError: boolean;
+} {
+  const { isAuthenticated } = useSession();
+  const { records, isLoading: guestLoading } = useGuestProgress();
+
+  const attemptsQuery = useQuery({
+    queryKey: activityHeatmapKey,
+    queryFn: () => fetchAttemptTimestampsSince(heatmapWindowStart().toISOString()),
+    enabled: isAuthenticated,
+    staleTime: 60_000,
+  });
+
+  const data = React.useMemo<ActivityHeatmapData | null>(() => {
+    if (isAuthenticated) {
+      if (!attemptsQuery.data) return null;
+      const events: ActivityEvent[] = activityEventsFromTimestamps(attemptsQuery.data);
+      return buildActivityHeatmap(events);
+    }
+    return buildActivityHeatmap(activityEventsFromGuestRecords(records));
+  }, [isAuthenticated, attemptsQuery.data, records]);
+
+  return {
+    data,
+    isLoading: isAuthenticated ? attemptsQuery.isLoading : guestLoading,
+    isError: isAuthenticated ? attemptsQuery.isError : false,
   };
 }

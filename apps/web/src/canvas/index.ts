@@ -7,6 +7,14 @@
 // Main component
 export { WritingCanvas, default as WritingCanvasDefault } from './WritingCanvas';
 
+// Provenance badge (source · version · validation status)
+export {
+  StrokeProvenanceBadge,
+  resolveSourceName,
+  resolveQualityStatus,
+} from './StrokeProvenanceBadge';
+export type { StrokeProvenanceBadgeProps } from './StrokeProvenanceBadge';
+
 // Types
 export type {
   CanvasMode,

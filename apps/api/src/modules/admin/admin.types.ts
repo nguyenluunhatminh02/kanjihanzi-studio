@@ -7,6 +7,7 @@
 import type {
   CharacterMeaning,
   CharacterReading,
+  CharacterSentence,
   CharacterSummary,
   ContentStatus,
   LanguageCode,
@@ -71,6 +72,8 @@ export interface AdminCharacterDetail {
   strokeCount: number;
   meaningSummary?: string;
   radical?: string;
+  /** Optional mnemonic/story hint (shared with public CharacterDetail). */
+  mnemonic?: string;
   status: ContentStatus;
   readings: Array<{
     id?: string;
@@ -94,6 +97,8 @@ export interface AdminCharacterDetail {
     trackName?: string;
     levelName?: string;
   }>;
+  /** Example sentences (characters.sentences JSONB); empty array when none. */
+  sentences: CharacterSentence[];
   /** ISO-8601 UTC. */
   updatedAt: string;
 }

@@ -12,6 +12,14 @@ export interface ZhSeedVocabulary {
   meaning: string;
 }
 
+/** Optional example sentence: { text, reading?, meaning, language }. */
+export interface ZhSeedSentence {
+  text: string;
+  reading?: string;
+  meaning: string;
+  language: string;
+}
+
 export interface ZhSeedCharacter {
   glyph: string;
   unicodeSequence: string;
@@ -21,6 +29,8 @@ export interface ZhSeedCharacter {
   meanings: string[];
   readings: ZhSeedReading[];
   vocabulary: ZhSeedVocabulary[];
+  /** Optional example sentences (FEW examples only). */
+  sentences?: ZhSeedSentence[];
 }
 
 export const zhSeedCharacters: ZhSeedCharacter[] = [
@@ -37,6 +47,14 @@ export const zhSeedCharacters: ZhSeedCharacter[] = [
       { term: '你的', reading: 'nǐ de', meaning: 'your; yours' },
       { term: '目的', reading: 'mùdì', meaning: 'purpose; goal' },
       { term: '别的', reading: 'bié de', meaning: 'other; another' },
+    ],
+    sentences: [
+      {
+        text: '这是我的书。',
+        reading: 'zhè shì wǒ de shū。',
+        meaning: 'This is my book.',
+        language: 'en',
+      },
     ],
   },
   {

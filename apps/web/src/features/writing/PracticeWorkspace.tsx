@@ -16,6 +16,8 @@ import Link from 'next/link';
 import { useCallback, useMemo } from 'react';
 import type { CharacterStrokeData } from '@kanjihanzi/shared';
 import type { AttemptEvaluation } from '@/canvas/evaluators';
+import { getStrokeErrorTip, primaryError } from '@/canvas/feedback';
+import { StrokeProvenanceBadge } from '@/canvas/StrokeProvenanceBadge';
 import type { FeedbackOverlay, UserStroke } from '@/canvas/types';
 import { Skeleton } from '@/components/ui';
 import { PracticeControls } from './PracticeControls';
@@ -162,12 +164,28 @@ export function PracticeWorkspace({
 
   const feedbackOverlay = useMemo<FeedbackOverlay | null>(() => {
     if (!evaluation) return null;
+    // On failure, surface a teachable one-sentence tip from the shared
+    // errorCopy map (stroke number + glyph interpolated) on the canvas
+    // overlay; otherwise show the overall attempt message.
+    const firstFailed = evaluation.strokes.find((stroke) => !stroke.passed);
+    const primary = firstFailed ? primaryError(firstFailed.errors) : undefined;
+    const message =
+      !evaluation.passed && firstFailed && primary
+        ? getStrokeErrorTip(primary, {
+            strokeNumber: firstFailed.strokeIndex + 1,
+            glyph,
+            expectedNextNumber:
+              evaluation.order.expectedNextIndex !== undefined
+                ? evaluation.order.expectedNextIndex + 1
+                : undefined,
+          })
+        : evaluation.feedback;
     return {
       evaluations: evaluation.strokes,
       overallPassed: evaluation.passed,
-      message: evaluation.feedback,
+      message,
     };
-  }, [evaluation]);
+  }, [evaluation, glyph]);
 
   if (errorMessage) {
     return (
@@ -283,6 +301,20 @@ export function PracticeWorkspace({
             />
           </div>
         ) : null}
+
+        {/* Provenance chip: source · version · validation status.
+            Absolute top-right of the writing surface so it shows for
+            ANIMATION, TRACE and FREEHAND alike. pointer-events-none (set
+            on the chip) keeps it from blocking drawing input. */}
+        <div className="pointer-events-none absolute top-2 right-2 z-10">
+          <StrokeProvenanceBadge strokeData={strokeData} />
+        </div>
+      </div>
+
+      {/* Provenance also readable under the canvas (small screens / a11y
+          where the top-right chip could crowd the stroke counter). */}
+      <div className="mx-auto mt-1.5 flex w-full max-w-[500px] justify-end sm:hidden">
+        <StrokeProvenanceBadge strokeData={strokeData} />
       </div>
 
       {/* Non-canvas stroke order inspection (PRD 13: "offer a non-canvas way

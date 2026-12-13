@@ -21,10 +21,45 @@ import type { ListAdminLessonsQueryDto } from './dto/list-admin-lessons.query';
 import type { ListAdminStrokeDataQueryDto } from './dto/list-admin-stroke-data.query';
 import type { ListAdminUsersQueryDto } from './dto/list-admin-users.query';
 import type { UpdateAdminUserDto } from './dto/update-admin-user.dto';
-import type { PaginatedApiSuccess } from '@kanjihanzi/shared';
+import type { PaginatedApiSuccess, CharacterSentence } from '@kanjihanzi/shared';
 
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
+
+/**
+ * Parse the characters.sentences JSONB column into the shared sentence shape.
+ * Malformed rows are skipped so a bad payload never breaks the edit form.
+ */
+function normalizeSentencesForAdmin(raw: unknown): CharacterSentence[] {
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+  const items: CharacterSentence[] = [];
+  for (const entry of raw) {
+    if (typeof entry !== 'object' || entry === null) {
+      continue;
+    }
+    const candidate = entry as Partial<CharacterSentence>;
+    if (typeof candidate.text !== 'string' || candidate.text.length === 0) {
+      continue;
+    }
+    if (typeof candidate.meaning !== 'string' || candidate.meaning.length === 0) {
+      continue;
+    }
+    items.push({
+      text: candidate.text,
+      ...(typeof candidate.reading === 'string' && candidate.reading.length > 0
+        ? { reading: candidate.reading }
+        : {}),
+      meaning: candidate.meaning,
+      language:
+        typeof candidate.language === 'string' && candidate.language.length > 0
+          ? candidate.language
+          : 'en',
+    });
+  }
+  return items;
+}
 
 interface CharacterCursor {
   languageCode: string;
@@ -81,6 +116,8 @@ export class AdminService {
             strokeCount: dto.strokeCount,
             meaningSummary: dto.meaningSummary ?? '',
             radical: dto.radical,
+            // Example sentences JSONB (optional; [] when not provided).
+            sentences: (dto.sentences ?? []) as unknown as Prisma.InputJsonValue,
           },
         });
 
@@ -169,6 +206,11 @@ export class AdminService {
         if (dto.strokeCount !== undefined) updateData.strokeCount = dto.strokeCount;
         if (dto.meaningSummary !== undefined) updateData.meaningSummary = dto.meaningSummary;
         if (dto.radical !== undefined) updateData.radical = dto.radical;
+        // Replace the sentences JSONB set when the collection is present
+        // (empty array clears it); absent leaves existing sentences intact.
+        if (dto.sentences !== undefined) {
+          updateData.sentences = dto.sentences as unknown as Prisma.InputJsonValue;
+        }
 
         if (Object.keys(updateData).length > 0) {
           await tx.character.update({
@@ -572,6 +614,7 @@ export class AdminService {
         trackName: cm.track.name,
         levelName: cm.level.name,
       })),
+      sentences: normalizeSentencesForAdmin(character.sentences),
       updatedAt: character.updatedAt.toISOString(),
     };
   }

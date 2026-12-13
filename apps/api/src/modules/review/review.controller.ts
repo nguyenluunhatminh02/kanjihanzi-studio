@@ -17,12 +17,13 @@ import type {
   ReviewStats,
   PaginatedApiSuccess,
 } from '@kanjihanzi/shared';
-import { ReviewService } from './review.service';
+import { ReviewService, type ReviewDueCount } from './review.service';
 import { SessionAuthGuard } from '../auth/session-auth.guard';
 
 /**
  * Review controller (PRD section 20.8).
  * - GET /review/due: list due characters
+ * - GET /review/due-count: due counter for the dashboard obligation UI
  * - POST /review/complete: submit review result
  * - GET /review/stats: review statistics
  */
@@ -67,6 +68,19 @@ export class ReviewController {
       limit: limit ? Number(limit) : undefined,
       cursor,
     });
+  }
+
+  /**
+   * GET /review/due-count
+   * Lightweight due counter for the dashboard daily obligation UI.
+   * Same count as GET /review/stats.dueCount without the extra aggregates.
+   */
+  @Get('due-count')
+  @ApiOperation({ summary: 'Count characters currently due for review' })
+  @ApiResponse({ status: 200, description: 'Due count payload ({ due, streak? })' })
+  @ApiResponse({ status: 401, description: 'Authentication required' })
+  async getDueCount(@Req() req: { user: { id: string } }): Promise<{ data: ReviewDueCount }> {
+    return { data: await this.reviewService.getDueCount(req.user.id) };
   }
 
   /**

@@ -83,3 +83,42 @@ export type GuestStatsRecord = Pick<
   | 'lessonCompleted'
   | 'lessonId'
 >;
+
+/** One practice event that can land on a heatmap day. */
+export interface ActivityEvent {
+  /** ISO-8601 timestamp of the practice action. */
+  at: string;
+  /** How many practice actions this event represents (defaults to 1). */
+  weight?: number;
+}
+
+/** Heatmap intensity bucket: 0 = none, 4 = busiest. */
+export type ActivityLevel = 0 | 1 | 2 | 3 | 4;
+
+/** A single cell in the 12-week activity heatmap. */
+export interface ActivityDay {
+  /** Local calendar day key (YYYY-MM-DD). */
+  date: string;
+  /** Weighted practice count for that day. */
+  count: number;
+  level: ActivityLevel;
+  /** True for calendar days after "today" (padding in the final week). */
+  isFuture: boolean;
+}
+
+/** Current and longest consecutive-day practice streaks. */
+export interface ActivityStreak {
+  /** Consecutive active days ending today (or yesterday if today is empty). */
+  current: number;
+  /** Longest run inside the visible window. */
+  longest: number;
+}
+
+/** View model consumed by ActivityHeatmap. */
+export interface ActivityHeatmapData {
+  /** Chronological list of HEATMAP_WEEKS * 7 days (Sunday-first columns). */
+  days: ActivityDay[];
+  streak: ActivityStreak;
+  /** Sum of day counts across the window. */
+  totalActivities: number;
+}

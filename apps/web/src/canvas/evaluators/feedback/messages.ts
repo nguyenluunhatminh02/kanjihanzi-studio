@@ -12,26 +12,16 @@
 
 import type { StrokeErrorCode } from '@kanjihanzi/shared';
 import type { AttemptFeedbackInput, StrokeFeedbackContext } from './types';
+import { STROKE_ERROR_TIPS, getStrokeErrorTip } from '../../feedback/errorCopy';
 
 /**
  * Message for each evaluation error code (PRD section 17.10).
  * All strings are English per the repository language rule.
+ *
+ * @deprecated Use STROKE_ERROR_TIPS from errorCopy.ts instead.
+ * Kept for backward compatibility.
  */
-export const STROKE_ERROR_MESSAGES: Record<StrokeErrorCode, string> = {
-  WRONG_ORDER: 'This stroke was drawn out of order. Follow the numbered stroke sequence.',
-  WRONG_DIRECTION:
-    'The stroke was drawn in the opposite direction. Start from the other end and follow the arrow.',
-  START_POINT_MISMATCH:
-    'This stroke starts in the wrong place. Begin at the marked starting point.',
-  END_POINT_MISMATCH: 'The stroke is close, but its ending position needs improvement.',
-  SHAPE_MISMATCH:
-    'The stroke shape does not match the reference. Try to follow the guide path more closely.',
-  STROKE_TOO_SHORT: 'The stroke is too short. Extend it until it reaches the expected end point.',
-  STROKE_TOO_LONG:
-    'The stroke is too long. Stop at the expected end point instead of continuing past it.',
-  INSUFFICIENT_COVERAGE:
-    'The stroke covers too little of the expected path. Draw along the full reference line.',
-};
+export const STROKE_ERROR_MESSAGES: Record<StrokeErrorCode, string> = STROKE_ERROR_TIPS;
 
 /**
  * Order in which errors are surfaced when a stroke reports several.
@@ -74,9 +64,7 @@ export function primaryError(errors: readonly StrokeErrorCode[]): StrokeErrorCod
  *
  * - Missing stroke: dedicated message regardless of error codes.
  * - No errors: PASS_FEEDBACK.
- * - WRONG_ORDER: personalized with the expected next stroke number when
- *   the caller provides it (PRD 17.8: helpful hint, not just a label).
- * - Otherwise: message of the highest-priority error.
+ * - Otherwise: teachable tip from errorCopy, enriched with stroke context.
  */
 export function formatStrokeFeedback(
   errors: readonly StrokeErrorCode[],
@@ -95,14 +83,10 @@ export function formatStrokeFeedback(
     return PASS_FEEDBACK;
   }
 
-  if (primary === 'WRONG_ORDER' && context.expectedNextNumber !== undefined) {
-    return (
-      `This stroke was drawn out of order. ` +
-      `Stroke ${context.expectedNextNumber} comes next — draw it first, then return to this one.`
-    );
-  }
-
-  return STROKE_ERROR_MESSAGES[primary];
+  return getStrokeErrorTip(primary, {
+    strokeNumber: context.strokeNumber,
+    expectedNextNumber: context.expectedNextNumber,
+  });
 }
 
 /**

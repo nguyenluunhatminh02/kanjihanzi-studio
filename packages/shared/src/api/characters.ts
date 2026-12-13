@@ -42,6 +42,21 @@ export interface ListCharactersQuery {
   cursor?: string;
 }
 
+/**
+ * One example sentence stored in characters.sentences (JSONB).
+ * Coordinate shape shared by API payloads, seed data and the admin editor:
+ * - `text`: the sentence itself, written in the character's language.
+ * - `reading`: optional kana/pinyin/zhuyin-style reading of `text`.
+ * - `meaning`: English translation of `text`.
+ * - `language`: gloss language code of `meaning` (e.g. "en").
+ */
+export interface CharacterSentence {
+  text: string;
+  reading?: string;
+  meaning: string;
+  language: string;
+}
+
 /** Full character detail for GET /characters/:id. */
 export interface CharacterDetail {
   id: string;
@@ -53,8 +68,12 @@ export interface CharacterDetail {
   radical?: string;
   meaningSummary?: string;
   writingStandard?: string;
+  /** Optional mnemonic/story hint shown on the character detail page. */
+  mnemonic?: string;
   meanings: CharacterMeaning[];
   readings: CharacterReading[];
+  /** Example sentences; empty array when the character has none. */
+  sentences: CharacterSentence[];
 }
 
 /** Stroke-asset metadata response (PRD section 20.5 example). */
@@ -71,6 +90,11 @@ export interface StrokeDataResponse {
   assetUrl: string;
   /** Content hash, e.g. "sha256:...". */
   checksum: string;
+  /**
+   * Provenance: name of the dataset source (e.g. "KanjiVG", "hanzi-writer-data").
+   * Optional for backward compatibility with older API responses.
+   */
+  sourceName?: string;
 }
 
 /** Vocabulary item linked from a character (PRD section 20.4). */

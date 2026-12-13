@@ -74,6 +74,70 @@ export const curriculumMappingInputSchema = z.object({
 
 export type CurriculumMappingInput = z.infer<typeof curriculumMappingInputSchema>;
 
+/** One example-sentence row validated by the admin editor. */
+export const characterSentenceInputSchema = z.object({
+  text: z
+    .string()
+    .trim()
+    .min(1, 'Sentence text is required')
+    .max(500, 'Sentence must be at most 500 characters'),
+  reading: z
+    .string()
+    .trim()
+    .max(500, 'Reading must be at most 500 characters')
+    .optional()
+    .or(z.literal('')),
+  meaning: z
+    .string()
+    .trim()
+    .min(1, 'Meaning is required')
+    .max(500, 'Meaning must be at most 500 characters'),
+  language: z
+    .string()
+    .trim()
+    .min(2, 'Language code is required')
+    .max(10, 'Language code must be at most 10 characters'),
+});
+
+export type CharacterSentenceInput = z.infer<typeof characterSentenceInputSchema>;
+
+/**
+ * Raw JSON textarea value for the sentences editor (empty string = none).
+ * Parses into a validated sentence array; malformed JSON fails with a
+ * field-level error so it maps onto the textarea.
+ */
+export const characterSentencesJsonSchema = z
+  .string()
+  .superRefine((raw, ctx) => {
+    const trimmed = raw.trim();
+    if (trimmed === '') return;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(trimmed);
+    } catch {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Sentences must be valid JSON (an array of sentence objects)',
+      });
+      return;
+    }
+    const result = z.array(characterSentenceInputSchema).max(20).safeParse(parsed);
+    if (!result.success) {
+      for (const issue of result.error.issues) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: issue.path,
+          message: issue.message,
+        });
+      }
+    }
+  })
+  .transform((raw) => {
+    const trimmed = raw.trim();
+    if (trimmed === '') return [] as CharacterSentenceInput[];
+    return z.array(characterSentenceInputSchema).max(20).parse(JSON.parse(trimmed));
+  });
+
 /**
  * Create-character form values.
  * `strokeCount` is a string in the form state (HTML number input) and is
@@ -107,6 +171,12 @@ export const createCharacterFormSchema = z.object({
     .max(2000, 'Summary must be at most 2000 characters')
     .optional()
     .or(z.literal('')),
+  mnemonic: z
+    .string()
+    .trim()
+    .max(2000, 'Mnemonic must be at most 2000 characters')
+    .optional()
+    .or(z.literal('')),
   radical: z
     .string()
     .trim()
@@ -131,6 +201,8 @@ export const createCharacterFormSchema = z.object({
   curriculumMappings: z
     .array(curriculumMappingInputSchema)
     .max(20, 'At most 20 curriculum mappings'),
+  /** Raw JSON textarea for example sentences; transformed to a validated array. */
+  sentencesJson: characterSentencesJsonSchema,
 });
 
 export type CreateCharacterFormValues = z.input<typeof createCharacterFormSchema>;

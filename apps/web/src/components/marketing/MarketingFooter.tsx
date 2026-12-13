@@ -18,6 +18,7 @@ const accountLinks = [
 
 const resourceLinks = [
   { href: '/about', label: 'About' },
+  { href: '/pricing', label: 'Pricing' },
   { href: '/privacy', label: 'Privacy' },
   { href: '/terms', label: 'Terms' },
   { href: '/contact', label: 'Contact' },

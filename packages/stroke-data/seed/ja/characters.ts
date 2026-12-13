@@ -12,6 +12,14 @@ export interface JaSeedVocabulary {
   meaning: string;
 }
 
+/** Optional example sentence: { text, reading?, meaning, language }. */
+export interface JaSeedSentence {
+  text: string;
+  reading?: string;
+  meaning: string;
+  language: string;
+}
+
 export interface JaSeedCharacter {
   glyph: string;
   unicodeSequence: string;
@@ -21,6 +29,8 @@ export interface JaSeedCharacter {
   meanings: string[];
   readings: JaSeedReading[];
   vocabulary: JaSeedVocabulary[];
+  /** Optional example sentences (FEW examples only). */
+  sentences?: JaSeedSentence[];
 }
 
 export const jaSeedCharacters: JaSeedCharacter[] = [
@@ -38,6 +48,14 @@ export const jaSeedCharacters: JaSeedCharacter[] = [
       { type: 'KUNYOMI', reading: 'か', sortOrder: 3 },
     ],
     vocabulary: [],
+    sentences: [
+      {
+        text: '今日はいい天気です。',
+        reading: 'きょうは いい てんきです。',
+        meaning: 'The weather is nice today.',
+        language: 'en',
+      },
+    ],
   },
   {
     glyph: '月',

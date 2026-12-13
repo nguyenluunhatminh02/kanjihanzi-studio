@@ -5,6 +5,7 @@
 
 import type { ContentStatus, LanguageCode, ReadingType, ScriptVariant } from '../domain/types';
 import type { ReferenceStroke, StrokeCoordinateSystem } from '../domain/stroke';
+import type { CharacterSentence } from './characters';
 
 /** Reading row accepted when creating or replacing character readings. */
 export interface AdminCharacterReadingInput {
@@ -49,6 +50,12 @@ export interface CreateCharacterRequest {
   readings?: AdminCharacterReadingInput[];
   meanings?: AdminCharacterMeaningInput[];
   curriculumMappings?: AdminCurriculumMappingInput[];
+  /**
+   * Example sentences stored on the character (JSONB). Present on create and
+   * on PATCH when the collection should be replaced (empty array clears it);
+   * omitting it on PATCH leaves the existing sentences unchanged.
+   */
+  sentences?: CharacterSentence[];
 }
 
 /** PATCH /admin/characters/:id request body; all fields optional. */
@@ -88,10 +95,14 @@ export interface AdminCharacterDetail {
   meaningSummary?: string;
   radical?: string;
   writingStandard?: string;
+  /** Optional mnemonic/story hint (shared with public CharacterDetail). */
+  mnemonic?: string;
   status: ContentStatus;
   readings: AdminCharacterReadingRow[];
   meanings: AdminCharacterMeaningRow[];
   curriculumMappings: AdminCurriculumMappingRow[];
+  /** Example sentences (JSONB); empty array when none are set. */
+  sentences: CharacterSentence[];
   /** ISO-8601 UTC. */
   updatedAt: string;
 }

@@ -15,6 +15,7 @@ import { ContinueLearningCard } from '@/features/progress/dashboard/components/C
 import { ReviewCard } from '@/features/progress/dashboard/components/ReviewCard';
 import { RecentlyPracticedRow } from '@/features/progress/dashboard/components/RecentlyPracticedRow';
 import { DashboardSkeleton } from '@/features/progress/dashboard/components/DashboardSkeleton';
+import { ActivityHeatmap } from '@/features/progress/dashboard/components/ActivityHeatmap';
 import { trackNameForLanguage } from '@/features/progress/dashboard/stats';
 
 export default function DashboardPage() {
@@ -77,6 +78,9 @@ function AuthenticatedDashboard() {
         <ProgressCard language="zh" stats={summary.chinese} trackName={chineseTrackName} />
       </div>
 
+      {/* 12-week activity heatmap + streak */}
+      <ActivityHeatmap />
+
       {/* Continue Learning */}
       <ContinueLearningCard nextLesson={nextLesson} />
 
@@ -115,6 +119,9 @@ function GuestDashboard() {
         <ProgressCard language="ja" stats={stats.japanese} />
         <ProgressCard language="zh" stats={stats.chinese} />
       </div>
+
+      {/* 12-week activity heatmap + streak */}
+      <ActivityHeatmap />
 
       {/* Continue Learning */}
       <ContinueLearningCard nextLesson={nextLesson} />

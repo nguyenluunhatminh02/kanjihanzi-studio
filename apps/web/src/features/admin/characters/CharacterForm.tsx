@@ -63,6 +63,8 @@ export interface CharacterFormState {
   readings: CharacterReadingInput[];
   meanings: CharacterMeaningInput[];
   curriculumMappings: CurriculumMappingInput[];
+  /** Raw JSON textarea for example sentences (validated by Zod on submit). */
+  sentencesJson: string;
 }
 
 const EMPTY_READING: CharacterReadingInput = {
@@ -90,6 +92,7 @@ function createEmptyState(): CharacterFormState {
     readings: [{ ...EMPTY_READING }],
     meanings: [{ ...EMPTY_MEANING }],
     curriculumMappings: [],
+    sentencesJson: '',
   };
 }
 
@@ -125,6 +128,10 @@ function stateFromDetail(detail: AdminCharacterDetail): CharacterFormState {
       curriculumVersion: c.curriculumVersion,
       classification: c.classification,
     })),
+    sentencesJson:
+      detail.sentences && detail.sentences.length > 0
+        ? JSON.stringify(detail.sentences, null, 2)
+        : '',
   };
 }
 
@@ -342,6 +349,8 @@ export function CharacterForm({ detail }: CharacterFormProps) {
         sortOrder: index,
       })),
       curriculumMappings: parsed.data.curriculumMappings,
+      // Parsed by characterSentencesJsonSchema: [] when the textarea is blank.
+      sentences: parsed.data.sentencesJson,
     };
 
     try {
@@ -777,6 +786,39 @@ export function CharacterForm({ detail }: CharacterFormProps) {
               canRemove
             />
           ))}
+        </CardContent>
+      </Card>
+
+      {/* Example sentences (JSON editor) */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Example sentences</CardTitle>
+          <CardDescription>
+            Optional JSON array of{' '}
+            <code className="text-xs">
+              {'{ "text": "...", "reading": "...", "meaning": "...", "language": "en" }'}
+            </code>{' '}
+            objects. Leave empty for no sentences.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <FormField
+            label="Sentences (JSON)"
+            htmlFor="sentencesJson"
+            error={fieldErrors.sentencesJson}
+            className="sm:col-span-2"
+          >
+            <Textarea
+              id="sentencesJson"
+              value={values.sentencesJson}
+              onChange={(e) => patch('sentencesJson', e.target.value)}
+              aria-invalid={!!fieldErrors.sentencesJson}
+              aria-describedby={fieldErrors.sentencesJson ? 'sentencesJson-error' : undefined}
+              rows={8}
+              spellCheck={false}
+              placeholder='[{"text": "今日はいい天気です。", "reading": "きょうはいいてんきです。", "meaning": "The weather is nice today.", "language": "en"}]'
+            />
+          </FormField>
         </CardContent>
       </Card>
 

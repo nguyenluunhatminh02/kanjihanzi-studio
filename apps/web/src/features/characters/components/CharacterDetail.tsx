@@ -13,7 +13,11 @@
 'use client';
 
 import Link from 'next/link';
-import type { CharacterReading, CharacterVocabularyItem } from '@kanjihanzi/shared';
+import type {
+  CharacterReading,
+  CharacterSentence,
+  CharacterVocabularyItem,
+} from '@kanjihanzi/shared';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -27,6 +31,7 @@ import {
 } from '@/features/characters/api/queries';
 import { Furigana, VocabularyTerm } from '@/features/characters/components/Furigana';
 import { scriptVariantLabel } from '@/features/characters/components/CharacterCard';
+import { RadicalComponentChips } from '@/lib/hanzi/RadicalComponentChips';
 
 const buttonSizes = {
   default: 'h-10 px-4 py-2 text-sm',
@@ -67,6 +72,8 @@ export function CharacterDetail({ characterId }: CharacterDetailProps) {
   const readingGroups = groupReadings(character.readings);
   const primaryMeaning =
     character.meaningSummary ?? character.meanings[0]?.meaning ?? character.glyph;
+  // Render at most three example sentences on the detail page.
+  const sentences = (character.sentences ?? []).slice(0, 3);
 
   return (
     <div className="space-y-8">
@@ -94,10 +101,16 @@ export function CharacterDetail({ characterId }: CharacterDetailProps) {
         <Badge variant="secondary">
           {character.strokeCount} stroke{character.strokeCount === 1 ? '' : 's'}
         </Badge>
-        {character.radical && <Badge variant="outline">Radical: {character.radical}</Badge>}
         <Badge variant="outline">{scriptVariantLabel(character.scriptVariant)}</Badge>
         {character.writingStandard && <Badge variant="outline">{character.writingStandard}</Badge>}
       </section>
+
+      {/* Radical & component chips */}
+      <RadicalComponentChips
+        glyph={character.glyph}
+        apiRadical={character.radical}
+        className="flex flex-col items-center"
+      />
 
       {/* Readings */}
       {readingGroups.length > 0 && (
@@ -132,6 +145,18 @@ export function CharacterDetail({ characterId }: CharacterDetailProps) {
           )}
         </CardContent>
       </Card>
+
+      {/* Example sentences (hidden when the character has none) */}
+      {sentences.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Example sentences</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <SentenceList items={sentences} />
+          </CardContent>
+        </Card>
+      )}
 
       <Separator />
 
@@ -193,6 +218,23 @@ function VocabularyList({ items }: { items: CharacterVocabularyItem[] }) {
             )}
           </div>
           <span className="text-right text-sm text-muted-foreground">{item.meaning}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Up to three example sentences: text, reading (when present) and meaning. */
+function SentenceList({ items }: { items: CharacterSentence[] }) {
+  return (
+    <ul className="divide-y divide-border">
+      {items.map((sentence, index) => (
+        <li key={`${sentence.text}-${index}`} className="py-3 first:pt-0 last:pb-0">
+          <p className="text-base">{sentence.text}</p>
+          {sentence.reading && (
+            <p className="mt-0.5 text-sm text-muted-foreground">{sentence.reading}</p>
+          )}
+          <p className="mt-0.5 text-sm text-muted-foreground">{sentence.meaning}</p>
         </li>
       ))}
     </ul>

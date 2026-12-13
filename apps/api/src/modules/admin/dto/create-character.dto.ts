@@ -68,8 +68,46 @@ export class CharacterMeaningDto {
 }
 
 /**
+ * Example-sentence row DTO for character create/update.
+ * Maps onto one entry of the characters.sentences JSONB array:
+ * { text, reading?, meaning, language }.
+ */
+export class CharacterSentenceDto {
+  @ApiProperty({
+    description: 'Sentence text in the character language',
+    example: '今日はいい天気です。',
+  })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(500)
+  text!: string;
+
+  @ApiPropertyOptional({ description: 'Optional reading (kana/pinyin) of the sentence' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  reading?: string;
+
+  @ApiProperty({
+    description: 'English meaning of the sentence',
+    example: 'The weather is nice today.',
+  })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(500)
+  meaning!: string;
+
+  @ApiProperty({ description: 'Gloss language code of the meaning', example: 'en' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(10)
+  language!: string;
+}
+
+/**
  * POST /admin/characters body (PRD sections 20.9, 29.1).
- * Creates character metadata plus optional readings and meanings.
+ * Creates character metadata plus optional readings, meanings and
+ * example sentences.
  * writingStandard is accepted per the shared contract but not persisted
  * until a characters.writing_standard column exists (TODO: schema).
  */
@@ -108,6 +146,14 @@ export class CreateCharacterDto {
   @MaxLength(2000)
   meaningSummary?: string;
 
+  @ApiPropertyOptional({
+    description: 'Optional mnemonic/story hint shown on the character detail page',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  mnemonic?: string;
+
   @ApiPropertyOptional({ description: 'Radical glyph or name' })
   @IsOptional()
   @IsString()
@@ -140,4 +186,14 @@ export class CreateCharacterDto {
   @IsArray()
   @ValidateNested({ each: true })
   meanings?: CharacterMeaningDto[];
+
+  @ApiPropertyOptional({
+    description:
+      'Example sentences stored as JSONB on the character; replaces any existing set when provided',
+    type: [CharacterSentenceDto],
+  })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  sentences?: CharacterSentenceDto[];
 }

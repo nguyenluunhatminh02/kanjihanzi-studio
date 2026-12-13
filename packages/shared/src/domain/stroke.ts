@@ -59,6 +59,10 @@ export interface CharacterStrokeData {
   coordinateSystem: StrokeCoordinateSystem;
   strokeCount: number;
   strokes: ReferenceStroke[];
+  /** Provenance: dataset source name (e.g. "KanjiVG", "hanzi-writer-data"). */
+  sourceName?: string;
+  /** Provenance: set-level validation status of the stroke dataset. */
+  qualityStatus?: StrokeQualityStatus;
 }
 
 /** Stroke-level evaluation error codes (PRD section 17.10). */

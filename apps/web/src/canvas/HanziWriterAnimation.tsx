@@ -37,13 +37,24 @@ export interface HanziWriterAnimationProps {
   onReady?: () => void;
 }
 
+/** In-memory cache for character JSON — avoids refetch when switching characters. */
+const charDataCache = new Map<string, Promise<CharacterJson>>();
+
 /** Fetch character JSON from the local public copy. */
 async function loadCharData(char: string): Promise<CharacterJson> {
-  const res = await fetch(`/hanzi-data/${encodeURIComponent(char)}.json`);
-  if (!res.ok) {
-    throw new Error(`hanzi-writer data not found for "${char}" (${res.status})`);
-  }
-  return (await res.json()) as CharacterJson;
+  const cached = charDataCache.get(char);
+  if (cached) return cached;
+
+  const promise = (async () => {
+    const res = await fetch(`/hanzi-data/${encodeURIComponent(char)}.json`);
+    if (!res.ok) {
+      throw new Error(`hanzi-writer data not found for "${char}" (${res.status})`);
+    }
+    return (await res.json()) as CharacterJson;
+  })();
+
+  charDataCache.set(char, promise);
+  return promise;
 }
 
 export const HanziWriterAnimation = forwardRef<

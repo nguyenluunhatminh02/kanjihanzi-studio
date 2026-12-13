@@ -21,3 +21,6 @@ export type {
   StrokeFeedback,
   StrokeFeedbackContext,
 } from '../evaluators/feedback';
+
+export { STROKE_ERROR_TIPS, getStrokeErrorTip } from './errorCopy';
+export type { StrokeErrorTipContext } from './errorCopy';

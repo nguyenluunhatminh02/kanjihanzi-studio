@@ -17,6 +17,16 @@ const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
 
 /**
+ * Payload for GET /review/due-count — lightweight counter for the
+ * dashboard daily obligation UI (no scheduling aggregates).
+ * `streak` stays optional until consecutive-day streak tracking exists.
+ */
+export interface ReviewDueCount {
+  due: number;
+  streak?: number;
+}
+
+/**
  * Review service (PRD sections 18.3, 20.8, 24.3-24.4).
  * Orchestrates spaced repetition scheduling and review management.
  */
@@ -84,6 +94,16 @@ export class ReviewService {
         nextCursor: nextCursor ? this.encodeCursor(nextCursor) : null,
       },
     };
+  }
+
+  /**
+   * Count review items due now for a user (dashboard daily obligation).
+   * Same source of truth as GET /review/stats.dueCount, without the extra
+   * aggregates, so the dashboard can poll it cheaply.
+   */
+  async getDueCount(userId: string): Promise<ReviewDueCount> {
+    const due = await this.repository.countDue(userId);
+    return { due };
   }
 
   /**

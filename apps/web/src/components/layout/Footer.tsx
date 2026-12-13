@@ -10,6 +10,7 @@ const productLinks = [
   { label: 'Learn Chinese', href: '/learn/chinese' },
   { label: 'Character Dictionary', href: '/characters' },
   { label: 'Radicals', href: '/radicals' },
+  { label: 'Pricing', href: '/pricing' },
 ] as const;
 
 const practiceLinks = [

@@ -36,6 +36,10 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { jaSeedCharacters } from '../../stroke-data/seed/ja/characters';
 import { zhSeedCharacters } from '../../stroke-data/seed/zh/characters';
+import { jaSeedMnemonics } from '../../stroke-data/seed/ja/mnemonics';
+import { zhSeedMnemonics } from '../../stroke-data/seed/zh/mnemonics';
+import { JA_SEED_SENTENCES } from '../../stroke-data/seed/ja/sentences';
+import { ZH_SEED_SENTENCES } from '../../stroke-data/seed/zh/sentences';
 
 const prisma = new PrismaClient();
 
@@ -139,6 +143,84 @@ interface SeedVocabularyEntry {
   reading?: string;
   meaning: string;
 }
+
+/** One example sentence stored in characters.sentences (JSONB). */
+interface SeedSentenceEntry {
+  text: string;
+  reading?: string;
+  meaning: string;
+  language: string;
+}
+
+/**
+ * Example sentences per glyph for GET /characters/:id detail.
+ * Keyed by glyph; applied to both JA and ZH characters when present.
+ * Kept deliberately small (FEW examples only) — extend as content grows.
+ * Synthetic seed data (CC0).
+ */
+const SEED_SENTENCES: Record<string, SeedSentenceEntry[]> = {
+  日: [
+    {
+      text: '今日はいい天気です。',
+      reading: 'きょうは いい てんきです。',
+      meaning: 'The weather is nice today.',
+      language: 'en',
+    },
+    {
+      text: '日本は美しい国です。',
+      reading: 'にほんは うつくしい くにです。',
+      meaning: 'Japan is a beautiful country.',
+      language: 'en',
+    },
+  ],
+  月: [
+    {
+      text: '今月は忙しいです。',
+      reading: 'こんげつは いそがしいです。',
+      meaning: 'I am busy this month.',
+      language: 'en',
+    },
+  ],
+  水: [
+    {
+      text: '水を飲みます。',
+      reading: 'みずを のみます。',
+      meaning: 'I drink water.',
+      language: 'en',
+    },
+  ],
+  // ZH examples (pinyin readings)
+  的: [
+    {
+      text: '这是我的书。',
+      reading: 'zhè shì wǒ de shū。',
+      meaning: 'This is my book.',
+      language: 'en',
+    },
+  ],
+  好: [
+    {
+      text: '你好吗？',
+      reading: 'nǐ hǎo ma?',
+      meaning: 'How are you?',
+      language: 'en',
+    },
+    {
+      text: '今天天气很好。',
+      reading: 'jīntiān tiānqì hěn hǎo。',
+      meaning: 'The weather is very good today.',
+      language: 'en',
+    },
+  ],
+  我: [
+    {
+      text: '我是学生。',
+      reading: 'wǒ shì xuéshēng。',
+      meaning: 'I am a student.',
+      language: 'en',
+    },
+  ],
+};
 
 /**
  * Example vocabulary per glyph for GET /characters/:id/vocabulary.
@@ -772,6 +854,7 @@ export async function seed(client: PrismaClient = prisma): Promise<void> {
       })),
       meanings: ch.meanings.map((m, i) => ({ meaning: m, language: 'en', sortOrder: i })),
       vocabulary: ch.vocabulary?.length ? ch.vocabulary : (SEED_VOCABULARY[ch.glyph] ?? []),
+      sentences: ch.sentences?.length ? ch.sentences : (JA_SEED_SENTENCES[ch.glyph] ?? []),
     });
     jaCharMap.set(ch.glyph, char.id);
   }
@@ -793,6 +876,7 @@ export async function seed(client: PrismaClient = prisma): Promise<void> {
       })),
       meanings: ch.meanings.map((m, i) => ({ meaning: m, language: 'en', sortOrder: i })),
       vocabulary: ch.vocabulary?.length ? ch.vocabulary : (SEED_VOCABULARY[ch.glyph] ?? []),
+      sentences: ch.sentences?.length ? ch.sentences : (ZH_SEED_SENTENCES[ch.glyph] ?? []),
     });
     zhCharMap.set(ch.glyph, char.id);
   }
@@ -1059,6 +1143,8 @@ async function upsertCharacter(
     readings: SeedReading[];
     meanings: { meaning: string; language: string; sortOrder: number }[];
     vocabulary?: SeedVocabularyEntry[];
+    sentences?: SeedSentenceEntry[];
+    mnemonic?: string | null;
   },
 ) {
   const existing = await client.character.findFirst({
@@ -1079,6 +1165,8 @@ async function upsertCharacter(
         radical: data.radical,
         strokeCount: data.strokeCount,
         vocabulary: (data.vocabulary ?? []) as unknown as Prisma.InputJsonValue,
+        sentences: (data.sentences ?? []) as unknown as Prisma.InputJsonValue,
+        mnemonic: data.mnemonic ?? null,
         status: ContentStatus.PUBLISHED,
       },
     });
@@ -1122,6 +1210,8 @@ async function upsertCharacter(
       radical: data.radical,
       strokeCount: data.strokeCount,
       vocabulary: (data.vocabulary ?? []) as unknown as Prisma.InputJsonValue,
+      sentences: (data.sentences ?? []) as unknown as Prisma.InputJsonValue,
+      mnemonic: data.mnemonic ?? null,
       status: ContentStatus.PUBLISHED,
       readings: {
         create: data.readings.map((r) => ({

@@ -107,6 +107,24 @@ describe('review (due queue and scheduling)', () => {
     expect(res.body.data.dueCount).toBeGreaterThanOrEqual(1);
   });
 
+  it('GET /review/due-count returns { due } for authenticated users', async () => {
+    const res = await agent.get(`${API}/review/due-count`);
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({
+      data: {
+        due: expect.any(Number),
+      },
+    });
+    // The seeded overdue schedule from beforeAll must be counted.
+    expect(res.body.data.due).toBeGreaterThanOrEqual(1);
+  });
+
+  it('GET /review/due-count requires authentication', async () => {
+    const res = await agentFor(app).get(`${API}/review/due-count`);
+    expect(res.status).toBe(401);
+  });
+
   it('completes a review and pushes the next due date into the future', async () => {
     const res = await agent.post(`${API}/review/complete`).send({
       characterId,

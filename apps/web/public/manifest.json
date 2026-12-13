@@ -1,0 +1,27 @@
+{
+  "name": "KanjiHanzi Studio",
+  "short_name": "KanjiHanzi",
+  "description": "Learn Japanese Kanji and Chinese Hanzi through interactive stroke practice with real-time feedback.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#2563eb",
+  "background_color": "#ffffff",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

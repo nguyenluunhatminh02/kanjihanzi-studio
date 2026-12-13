@@ -11,12 +11,16 @@ import {
   ValidateNested,
 } from 'class-validator';
 import type { LanguageCode, ScriptVariant } from '@kanjihanzi/shared';
-import { CharacterMeaningDto, CharacterReadingDto } from './create-character.dto';
+import {
+  CharacterMeaningDto,
+  CharacterReadingDto,
+  CharacterSentenceDto,
+} from './create-character.dto';
 
 /**
  * PATCH /admin/characters/:id body (PRD sections 20.9, 29.1).
- * All fields optional. When `readings` or `meanings` is present the
- * corresponding row set is replaced wholesale (empty array clears it);
+ * All fields optional. When `readings`, `meanings` or `sentences` is present
+ * the corresponding row set is replaced wholesale (empty array clears it);
  * when absent the existing rows are left untouched.
  */
 export class UpdateCharacterDto {
@@ -59,6 +63,14 @@ export class UpdateCharacterDto {
   @MaxLength(2000)
   meaningSummary?: string;
 
+  @ApiPropertyOptional({
+    description: 'Optional mnemonic/story hint shown on the character detail page',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  mnemonic?: string;
+
   @ApiPropertyOptional({ description: 'Radical glyph or name' })
   @IsOptional()
   @IsString()
@@ -91,6 +103,16 @@ export class UpdateCharacterDto {
   @IsArray()
   @ValidateNested({ each: true })
   meanings?: CharacterMeaningDto[];
+
+  @ApiPropertyOptional({
+    description:
+      'Full replacement set of example sentences (JSONB); empty array clears all sentences',
+    type: [CharacterSentenceDto],
+  })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  sentences?: CharacterSentenceDto[];
 
   @ApiPropertyOptional({
     description: 'Optional change note recorded in the audit log (PRD 29.3)',

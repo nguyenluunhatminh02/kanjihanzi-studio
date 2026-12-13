@@ -24,6 +24,11 @@ export const metadata: Metadata = {
     default: 'KanjiHanzi Studio — Master Every Stroke',
     template: '%s | KanjiHanzi Studio',
   },
+  manifest: '/manifest.json',
+  icons: {
+    icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
+    apple: '/icon.svg',
+  },
   description:
     'Learn Japanese Kanji and Chinese Hanzi from beginner to advanced. Watch stroke order, trace, write freehand, and get stroke-level feedback — no account required to start.',
   keywords: [

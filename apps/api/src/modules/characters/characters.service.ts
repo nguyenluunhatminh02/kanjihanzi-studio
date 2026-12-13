@@ -4,6 +4,7 @@ import type {
   CharacterMeaning,
   CharacterReadingsGroup,
   CharacterReading,
+  CharacterSentence,
   CharacterSummary,
   LanguageCode,
   PaginatedApiSuccess,
@@ -134,7 +135,8 @@ export class CharactersService {
   /**
    * GET /characters/:id — full detail payload (PRD 20.4).
    * Includes ordered meanings and readings plus the latest writing standard
-   * when a stroke asset has been published for the character.
+   * when a stroke asset has been published for the character, and the
+   * optional example-sentence list from the characters.sentences JSONB column.
    */
   async findOne(id: string): Promise<CharacterDetail> {
     const character = await this.prisma.character.findUnique({
@@ -148,6 +150,7 @@ export class CharactersService {
         strokeCount: true,
         radical: true,
         meaningSummary: true,
+        sentences: true,
         meanings: {
           orderBy: { sortOrder: 'asc' },
           select: {
@@ -212,6 +215,7 @@ export class CharactersService {
         sortOrder: r.sortOrder,
         ...(r.notes ? { notes: r.notes } : {}),
       })),
+      sentences: normalizeSentences(character.sentences, character.languageCode),
     };
   }
 
@@ -381,4 +385,41 @@ export class CharactersService {
 /** Narrow the character language column to the shared contract. */
 function toLanguageCode(code: string): LanguageCode {
   return code === 'zh' ? 'zh' : 'ja';
+}
+
+/**
+ * Parse and validate the characters.sentences JSONB payload.
+ * Malformed rows are skipped rather than failing the whole response, and
+ * entries whose `language` is missing fall back to the character language.
+ */
+function normalizeSentences(raw: unknown, languageCode: string): CharacterSentence[] {
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+  const fallbackLanguage = toLanguageCode(languageCode);
+  const items: CharacterSentence[] = [];
+  for (const entry of raw) {
+    if (typeof entry !== 'object' || entry === null) {
+      continue;
+    }
+    const candidate = entry as Partial<CharacterSentence>;
+    if (typeof candidate.text !== 'string' || candidate.text.length === 0) {
+      continue;
+    }
+    if (typeof candidate.meaning !== 'string' || candidate.meaning.length === 0) {
+      continue;
+    }
+    items.push({
+      text: candidate.text,
+      ...(typeof candidate.reading === 'string' && candidate.reading.length > 0
+        ? { reading: candidate.reading }
+        : {}),
+      meaning: candidate.meaning,
+      language:
+        typeof candidate.language === 'string' && candidate.language.length > 0
+          ? candidate.language
+          : fallbackLanguage,
+    });
+  }
+  return items;
 }

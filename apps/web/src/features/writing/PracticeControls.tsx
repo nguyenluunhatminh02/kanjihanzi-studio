@@ -67,7 +67,7 @@ export function PracticeControls({
       {/* Mode toggle (PRD 10.5: Mode: [Trace] [Freehand]) */}
       <div className="mb-4 flex items-center gap-2" role="group" aria-label="Practice mode">
         <span className="text-sm font-medium text-muted-foreground">Mode:</span>
-        <div className="flex rounded-md border" role="radiogroup">
+        <div className="flex rounded-md border" role="radiogroup" aria-label="Practice mode">
           <button
             type="button"
             role="radio"

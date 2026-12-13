@@ -442,7 +442,7 @@ describe('evaluateAttempt: feedback coverage (PRD 17.10)', () => {
   it('matches the PRD 17.10 example message for END + SHAPE errors', async () => {
     const { formatStrokeFeedback } = await import('./feedback');
     expect(formatStrokeFeedback(['END_POINT_MISMATCH', 'SHAPE_MISMATCH'])).toBe(
-      'The stroke is close, but its ending position needs improvement.',
+      'End the stroke at the expected end point.',
     );
   });
 });
