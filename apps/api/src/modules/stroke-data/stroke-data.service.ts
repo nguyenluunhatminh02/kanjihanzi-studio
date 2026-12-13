@@ -158,6 +158,24 @@ export class StrokeDataService {
    * (e.g. "http://localhost:4000"); it is used to build absolute asset URLs
    * when PUBLIC_ASSET_BASE_URL is not configured.
    */
+  /**
+   * Resolve the character's scriptVariant then return published stroke data.
+   */
+  async getPublishedStrokeDataForCharacter(
+    characterId: string,
+    requestOrigin?: string,
+  ): Promise<StrokeDataResponse | null> {
+    const character = await this.repository.findCharacterScriptVariant(characterId);
+    if (!character) {
+      return null;
+    }
+    return this.getPublishedStrokeData(
+      characterId,
+      character.scriptVariant as string,
+      requestOrigin,
+    );
+  }
+
   async getPublishedStrokeData(
     characterId: string,
     scriptVariant: string,

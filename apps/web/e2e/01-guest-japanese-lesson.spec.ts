@@ -5,20 +5,21 @@ test.describe('PRD 28.4 Scenario 1: Guest selects Japanese and opens beginner le
     await page.goto('/');
     await waitForPageLoad(page);
 
-    await page.click('text=Learn');
-    await page.click('text=Japanese');
+    // DesktopNav: accessible name is "Learn (menu closed)" via sr-only suffix.
+    await page.getByRole('button', { name: /^Learn\b/ }).click();
+    await page.getByRole('menuitem', { name: 'Japanese', exact: true }).click();
     await waitForPageLoad(page);
 
     await expect(page.locator('h1')).toContainText('Japanese Kanji');
-    await expect(page.locator('text=N5 Beginner')).toBeVisible();
+    await expect(page.locator('h3', { hasText: 'N5 Beginner' })).toBeVisible();
 
-    await page.click('text=N5 Beginner');
+    await page.locator('h3', { hasText: 'N5 Beginner' }).click();
     await waitForPageLoad(page);
 
     await expect(page.locator('h1')).toContainText('N5 Beginner');
-    await expect(page.locator('text=Lesson 01')).toBeVisible();
+    await expect(page.locator('text=Lesson 01').first()).toBeVisible();
 
-    await page.click('text=Lesson 01');
+    await page.locator('text=Lesson 01').first().click();
     await waitForPageLoad(page);
 
     await expect(page.locator('h1')).toContainText('Lesson 01');

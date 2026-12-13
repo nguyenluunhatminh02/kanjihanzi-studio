@@ -37,6 +37,7 @@ export default function PracticeCharacterPage() {
   const searchParams = useSearchParams();
   const characterId = params.characterId;
   const lessonId = searchParams.get('lessonId');
+  const modeParam = searchParams.get('mode');
 
   const strokeQuery = usePracticeStrokeData(characterId);
   const characterQuery = usePracticeCharacter(characterId);
@@ -50,6 +51,7 @@ export default function PracticeCharacterPage() {
     characterId,
     lessonId: lessonId ?? undefined,
     strokeData,
+    initialMode: modeParam === 'animation' ? 'ANIMATION' : 'TRACE',
   });
 
   // Character position within the lesson (PRD 10.5 "Character 1/5").

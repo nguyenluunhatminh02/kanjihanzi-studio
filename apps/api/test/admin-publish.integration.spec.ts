@@ -39,8 +39,47 @@ describe('admin stroke-data publish flow', () => {
   });
 
   afterAll(async () => {
-    await app?.close();
-    await closeDb();
+    try {
+      // This suite runs against the shared dev database. Publish supersedes
+      // the previous VERIFIED set, so without cleanup every run leaves a
+      // synthetic `it-*` asset as the character's published stroke data and
+      // the public endpoint serves an assetUrl with no file on disk (E2E
+      // canvas never mounts). Remove everything this suite created and put
+      // the seed asset back as VERIFIED.
+      await getDb().characterStrokeSet.deleteMany({
+        where: { source: { name: { startsWith: 'integration-test-source-' } } },
+      });
+      await getDb().datasetSource.deleteMany({
+        where: { name: { startsWith: 'integration-test-source-' } },
+      });
+
+      const seedSet = await getDb().characterStrokeSet.findFirst({
+        where: {
+          characterId,
+          datasetVersion: { not: { startsWith: 'it-' } },
+          NOT: { datasetVersion: { startsWith: 'unvalidated-' } },
+          assetKey: { not: { startsWith: '/strokes/' } },
+        },
+        orderBy: { createdAt: 'asc' },
+      });
+      if (seedSet && seedSet.qualityStatus !== 'VERIFIED') {
+        await getDb().characterStrokeSet.update({
+          where: { id: seedSet.id },
+          data: { qualityStatus: 'VERIFIED' },
+        });
+        await getDb().characterStrokeSet.updateMany({
+          where: {
+            characterId,
+            id: { not: seedSet.id },
+            qualityStatus: 'VERIFIED',
+          },
+          data: { qualityStatus: 'REVIEWED' },
+        });
+      }
+    } finally {
+      await app?.close();
+      await closeDb();
+    }
   });
 
   function buildImportPayload(datasetVersion: string) {

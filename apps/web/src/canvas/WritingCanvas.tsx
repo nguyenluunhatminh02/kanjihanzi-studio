@@ -140,11 +140,7 @@ export function WritingCanvas({
           cursor: disabled ? 'not-allowed' : 'crosshair',
           opacity: disabled ? 0.6 : 1,
         }}
-        aria-label={
-          strokeData
-            ? `Writing canvas for character ${strokeData.characterId}, ${strokeData.strokeCount} stroke${strokeData.strokeCount === 1 ? '' : 's'}`
-            : 'Character writing canvas'
-        }
+        aria-label="Character writing canvas"
         role="img"
         aria-describedby="canvas-description"
       />

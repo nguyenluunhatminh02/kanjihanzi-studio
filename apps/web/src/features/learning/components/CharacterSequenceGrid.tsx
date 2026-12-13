@@ -106,7 +106,8 @@ interface CharacterTileProps {
 function CharacterTile({ characterId, glyph, index }: CharacterTileProps) {
   return (
     <Link
-      href={`/characters?highlight=${characterId}`}
+      href={`/characters/${characterId}`}
+      data-testid="character-tile"
       className={cn(
         'group relative flex aspect-square flex-col items-center justify-center gap-1',
         'rounded-xl border border-border bg-card',

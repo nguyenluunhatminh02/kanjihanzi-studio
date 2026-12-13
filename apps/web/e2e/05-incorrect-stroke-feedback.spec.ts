@@ -6,10 +6,14 @@ import {
   waitForPageLoad,
 } from './helpers/fixtures';
 
+// Single-stroke 一: one wrong stroke → NEEDS_IMPROVEMENT (not INCOMPLETE).
+const SINGLE_STROKE_ID = 'adf34c05-219d-441a-a7e0-95283d86bafd';
+
 test.describe('PRD 28.4 Scenario 5: Result feedback identifies incorrect stroke', () => {
   test('guest draws wrong stroke and sees error feedback', async ({ page }) => {
-    await navigateToCharacterPractice(page);
+    await navigateToCharacterPractice(page, SINGLE_STROKE_ID);
 
+    // Wrong direction for horizontal stroke 一 (right-to-left).
     await drawStroke(page, 0.8, 0.5, 0.2, 0.5);
     await page.waitForTimeout(500);
 
@@ -17,9 +21,15 @@ test.describe('PRD 28.4 Scenario 5: Result feedback identifies incorrect stroke'
     await waitForPageLoad(page);
 
     await expect(page.locator('text=Practice Result')).toBeVisible();
-    await expect(page.locator('text=Needs Improvement')).toBeVisible();
+    // Result badge only (per-stroke cells also say "Needs Improvement").
+    await expect(
+      page
+        .locator('section span')
+        .filter({ hasText: /^Needs Improvement$/ })
+        .first(),
+    ).toBeVisible();
 
-    await expect(page.locator('table')).toBeVisible();
+    await expect(page.locator('table').first()).toBeVisible();
     await expect(page.locator('text=Stroke Direction')).toBeVisible();
   });
 });

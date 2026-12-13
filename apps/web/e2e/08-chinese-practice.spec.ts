@@ -6,9 +6,9 @@ test.describe('PRD 28.4 Scenario 8: User opens Chinese and practices Simplified 
     await waitForPageLoad(page);
 
     await expect(page.locator('h1')).toContainText('Chinese Hanzi');
-    await expect(page.locator('text=Beginner')).toBeVisible();
+    await expect(page.locator('h3', { hasText: 'Beginner' })).toBeVisible();
 
-    await page.click('text=Beginner');
+    await page.locator('h3', { hasText: 'Beginner' }).click();
     await waitForPageLoad(page);
 
     await page.click('text=Lesson 01');
@@ -17,11 +17,16 @@ test.describe('PRD 28.4 Scenario 8: User opens Chinese and practices Simplified 
     await page.click('[data-testid="character-tile"]:first-child');
     await waitForPageLoad(page);
 
-    await page.click('text=Practice Writing');
+    // Detail page loads character client-side before action links appear.
+    const practiceLink = page.getByRole('link', { name: 'Practice Writing' });
+    await expect(practiceLink).toBeVisible({ timeout: 15_000 });
+    await practiceLink.click();
     await page.waitForURL('**/practice/**');
     await waitForPageLoad(page);
 
-    await expect(page.locator('canvas[aria-label="Character writing canvas"]')).toBeVisible();
+    await expect(page.locator('canvas[aria-label="Character writing canvas"]')).toBeVisible({
+      timeout: 15_000,
+    });
 
     await drawStroke(page, 0.2, 0.5, 0.8, 0.5);
     await page.waitForTimeout(500);

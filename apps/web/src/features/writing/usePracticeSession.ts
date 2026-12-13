@@ -37,7 +37,7 @@ import {
 } from './analytics';
 
 /** Practice modes exposed by the workspace toggle (PRD 10.5, 16.7). */
-export type WorkspaceMode = 'TRACE' | 'FREEHAND';
+export type WorkspaceMode = 'TRACE' | 'FREEHAND' | 'ANIMATION';
 
 /** Lifecycle of the workspace view. */
 export type WorkspacePhase = 'drawing' | 'result';
@@ -61,6 +61,8 @@ export interface UsePracticeSessionOptions {
   characterId: string;
   lessonId?: string;
   strokeData: CharacterStrokeData | null;
+  /** Initial workspace mode (e.g. ANIMATION from ?mode=animation). */
+  initialMode?: WorkspaceMode;
 }
 
 export interface UsePracticeSessionResult extends PracticeSessionState {
@@ -97,11 +99,13 @@ function buildAttemptPayload(input: {
   durationMs: number;
   idempotencyKey: string;
 }): CreateAttemptRequest {
+  // API PracticeMode does not include ANIMATION; map animation submissions to TRACE.
+  const apiMode = input.mode === 'ANIMATION' ? 'TRACE' : input.mode;
   return {
     idempotencyKey: input.idempotencyKey,
     characterId: input.characterId,
     lessonId: input.lessonId,
-    mode: input.mode,
+    mode: apiMode,
     datasetVersion: input.strokeData.datasetVersion,
     algorithmVersion: input.evaluation.algorithmVersion,
     totalStrokes: input.evaluation.totalStrokes,
@@ -115,12 +119,12 @@ function buildAttemptPayload(input: {
 }
 
 export function usePracticeSession(options: UsePracticeSessionOptions): UsePracticeSessionResult {
-  const { characterId, lessonId, strokeData } = options;
+  const { characterId, lessonId, strokeData, initialMode = 'TRACE' } = options;
 
   const { isAuthenticated, isLoading: isSessionLoading } = useSession();
 
-  const [mode, setModeState] = useState<WorkspaceMode>('TRACE');
-  const [showGuide, setShowGuide] = useState(true);
+  const [mode, setModeState] = useState<WorkspaceMode>(initialMode);
+  const [showGuide, setShowGuide] = useState(initialMode !== 'ANIMATION');
   const [phase, setPhase] = useState<WorkspacePhase>('drawing');
   const [strokes, setStrokes] = useState<UserStroke[]>([]);
   const [evaluation, setEvaluation] = useState<AttemptEvaluation | null>(null);
@@ -133,8 +137,8 @@ export function usePracticeSession(options: UsePracticeSessionOptions): UsePract
 
   // Reset the session when the learner navigates to another character.
   useEffect(() => {
-    setModeState('TRACE');
-    setShowGuide(true);
+    setModeState(initialMode);
+    setShowGuide(initialMode !== 'ANIMATION');
     setPhase('drawing');
     setStrokes([]);
     setEvaluation(null);
@@ -142,7 +146,7 @@ export function usePracticeSession(options: UsePracticeSessionOptions): UsePract
     setSaveError(null);
     setIsSubmitting(false);
     attemptStartedAtRef.current = Date.now();
-  }, [characterId]);
+  }, [characterId, initialMode]);
 
   // Analytics: character_opened once per character load (PRD 4.4).
   useEffect(() => {
@@ -157,9 +161,12 @@ export function usePracticeSession(options: UsePracticeSessionOptions): UsePract
       if (next === 'TRACE') {
         trackTraceStarted();
         setShowGuide(true);
-      } else {
+      } else if (next === 'FREEHAND') {
         trackFreehandStarted();
         // Freehand hides the reference by default (PRD 16.7 Mode C).
+        setShowGuide(false);
+      } else {
+        // ANIMATION: autoplay reference; no guide overlay.
         setShowGuide(false);
       }
       return next;

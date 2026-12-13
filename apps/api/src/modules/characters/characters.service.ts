@@ -46,6 +46,9 @@ export class CharactersService {
     const cursor = query.cursor ? this.decodeCursor(query.cursor) : undefined;
 
     const where = {
+      // Public dictionary only shows PUBLISHED characters (PRD 8.3, 20.4).
+      // DRAFT/ARCHIVED characters are internal or in-progress content.
+      status: 'PUBLISHED' as const,
       ...(query.language ? { languageCode: query.language } : {}),
       ...(query.scriptVariant ? { scriptVariant: query.scriptVariant } : {}),
       ...(query.level ? { curriculumMappings: { some: { level: { code: query.level } } } } : {}),

@@ -32,12 +32,8 @@ export class StrokeDataController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ): Promise<{ data: StrokeDataResponse }> {
-    // Default to JAPANESE_KANJI for now; in production, this would come from query param
-    const scriptVariant = 'JAPANESE_KANJI';
-
-    const strokeData = await this.strokeDataService.getPublishedStrokeData(
+    const strokeData = await this.strokeDataService.getPublishedStrokeDataForCharacter(
       characterId,
-      scriptVariant,
       this.resolveRequestOrigin(req),
     );
 

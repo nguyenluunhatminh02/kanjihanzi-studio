@@ -779,6 +779,7 @@ async function upsertCharacter(
         radical: data.radical,
         strokeCount: data.strokeCount,
         vocabulary: (data.vocabulary ?? []) as unknown as Prisma.InputJsonValue,
+        status: ContentStatus.PUBLISHED,
       },
     });
 
@@ -821,6 +822,7 @@ async function upsertCharacter(
       radical: data.radical,
       strokeCount: data.strokeCount,
       vocabulary: (data.vocabulary ?? []) as unknown as Prisma.InputJsonValue,
+      status: ContentStatus.PUBLISHED,
       readings: {
         create: data.readings.map((r) => ({
           readingType: r.type,
@@ -913,7 +915,17 @@ async function upsertAdminUser(client: PrismaClient) {
     return existing;
   }
 
-  const passwordHash = await hash('ChangeMe123!', {
+  // Default credentials are for local/CI seeding only. Production must supply
+  // SEED_ADMIN_PASSWORD explicitly (CWE-798 hard-coded credentials).
+  const devDefaultPassword = 'ChangeMe123!';
+  const password = process.env.SEED_ADMIN_PASSWORD ?? devDefaultPassword;
+  if (process.env.NODE_ENV === 'production' && !process.env.SEED_ADMIN_PASSWORD) {
+    throw new Error(
+      'SEED_ADMIN_PASSWORD must be set when seeding in production (refusing default admin credentials)',
+    );
+  }
+
+  const passwordHash = await hash(password, {
     algorithm: 2, // Argon2id
     memoryCost: 19456, // 19 MiB
     timeCost: 2,

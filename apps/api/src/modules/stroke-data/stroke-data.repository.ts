@@ -70,6 +70,13 @@ export class StrokeDataRepository {
    * Find published stroke set for a character.
    * Returns the latest VERIFIED version for the given script variant.
    */
+  async findCharacterScriptVariant(characterId: string) {
+    return this.prisma.character.findUnique({
+      where: { id: characterId },
+      select: { scriptVariant: true },
+    });
+  }
+
   async findPublishedStrokeSet(characterId: string, scriptVariant: string) {
     return this.prisma.characterStrokeSet.findFirst({
       where: {

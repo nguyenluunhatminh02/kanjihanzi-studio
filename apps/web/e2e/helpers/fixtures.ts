@@ -21,7 +21,10 @@ export const test = base.extend<{
 });
 
 export async function waitForPageLoad(page: Page) {
-  await page.waitForLoadState('networkidle');
+  // Prefer load over networkidle: the app keeps background queries/polling
+  // alive, so networkidle often never settles within the test timeout.
+  await page.waitForLoadState('load');
+  await page.waitForLoadState('domcontentloaded');
 }
 
 export async function navigateToJapaneseTrack(page: Page) {
@@ -31,9 +34,9 @@ export async function navigateToJapaneseTrack(page: Page) {
 
 export async function navigateToFirstLesson(page: Page) {
   await navigateToJapaneseTrack(page);
-  await page.click('text=N5 Beginner');
+  await page.locator('h3', { hasText: 'N5 Beginner' }).click();
   await waitForPageLoad(page);
-  await page.click('text=Lesson 01');
+  await page.locator('text=Lesson 01').first().click();
   await waitForPageLoad(page);
 }
 
@@ -41,10 +44,19 @@ export async function navigateToCharacterPractice(page: Page, characterId?: stri
   if (characterId) {
     await page.goto(`/practice/${characterId}`);
   } else {
+    // Lesson tiles open character detail (/characters/:id); start writing from there.
     await navigateToFirstLesson(page);
-    await page.click('[data-testid="character-tile"]:first-child');
+    const tile = page.locator('[data-testid="character-tile"]').first();
+    const href = await tile.getAttribute('href');
+    const id = href?.split('/').filter(Boolean).pop();
+    if (!id) throw new Error('character-tile missing href');
+    await page.goto(`/practice/${id}`);
   }
   await waitForPageLoad(page);
+  // Canvas mounts after stroke-data loads (client fetch).
+  await expect(page.locator('canvas[aria-label="Character writing canvas"]')).toBeVisible({
+    timeout: 15_000,
+  });
 }
 
 export async function drawStroke(
@@ -55,6 +67,7 @@ export async function drawStroke(
   endY: number,
 ) {
   const canvas = page.locator('canvas[aria-label="Character writing canvas"]');
+  await expect(canvas).toBeVisible({ timeout: 15_000 });
   const box = await canvas.boundingBox();
   if (!box) throw new Error('Canvas not found');
 

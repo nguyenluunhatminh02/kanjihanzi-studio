@@ -20,6 +20,7 @@ export function CharacterCard({ character, className }: CharacterCardProps) {
   return (
     <Link
       href={`/characters/${character.id}`}
+      data-testid="character-card"
       className={cn(
         'group flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-colors',
         'hover:border-primary/40 hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',

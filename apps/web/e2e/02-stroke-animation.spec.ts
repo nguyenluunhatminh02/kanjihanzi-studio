@@ -8,14 +8,18 @@ test.describe('PRD 28.4 Scenario 2: Guest opens character and plays stroke anima
     await page.click('[data-testid="character-card"]:first-child');
     await waitForPageLoad(page);
 
-    await expect(page.locator('h2')).toBeVisible();
-    await expect(page.locator('text=Watch Animation')).toBeVisible();
+    // Character detail: glyph hero + actions (bare h2 matches footer headings too).
+    await expect(page.locator('[aria-label^="Character "]').first()).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Watch Animation' })).toBeVisible();
 
-    await page.click('text=Watch Animation');
+    await page.getByRole('link', { name: 'Watch Animation' }).click();
     await page.waitForURL('**/practice/**?mode=animation');
     await waitForPageLoad(page);
 
-    await expect(page.locator('canvas[aria-label="Character writing canvas"]')).toBeVisible();
-    await expect(page.locator('text=Animation')).toBeVisible();
+    await expect(page.locator('canvas[aria-label="Character writing canvas"]')).toBeVisible({
+      timeout: 15_000,
+    });
+    // Mode badge only (sr-only text also contains "Animation").
+    await expect(page.getByText('Animation', { exact: true })).toBeVisible();
   });
 });

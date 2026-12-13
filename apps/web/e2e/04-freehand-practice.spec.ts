@@ -11,7 +11,7 @@ test.describe('PRD 28.4 Scenario 4: Guest completes freehand practice', () => {
     await navigateToCharacterPractice(page);
 
     await page.click('button:has-text("Freehand")');
-    await expect(page.locator('button[aria-pressed="true"]:has-text("Freehand")')).toBeVisible();
+    await expect(page.locator('button[aria-checked="true"]:has-text("Freehand")')).toBeVisible();
 
     await drawStroke(page, 0.2, 0.5, 0.8, 0.5);
     await page.waitForTimeout(500);

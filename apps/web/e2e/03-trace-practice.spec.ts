@@ -10,8 +10,9 @@ test.describe('PRD 28.4 Scenario 3: Guest completes trace practice', () => {
   test('guest draws strokes in trace mode and submits', async ({ page }) => {
     await navigateToCharacterPractice(page);
 
-    await expect(page.locator('text=Trace')).toBeVisible();
-    await expect(page.locator('button[aria-pressed="true"]:has-text("Trace")')).toBeVisible();
+    // Mode badge + radio button both contain "Trace"; target the radio specifically.
+    await expect(page.getByRole('radio', { name: 'Trace' })).toBeVisible();
+    await expect(page.getByRole('radio', { name: 'Trace', checked: true })).toBeVisible();
 
     await drawStroke(page, 0.2, 0.5, 0.8, 0.5);
     await page.waitForTimeout(500);

@@ -1,0 +1,35 @@
+THIRD-PARTY NOTICES
+===================
+
+This directory contains derivative stroke data from third-party works.
+Attribution is required when redistributing these assets.
+
+KanjiVG (Japanese Kanji)
+-------------------------
+Name:        KanjiVG
+Project:     https://kanjivg.tagaini.net/
+Source:      https://github.com/KanjiVG/kanjivg
+Release:     r20260714
+License:     CC BY-SA 3.0
+License URL: https://creativecommons.org/licenses/by-sa/3.0/
+Copyright:   Copyright (C) 2009/2010/2011 Ulrich Appel
+
+Attribution text:
+  KanjiVG by Ulrich Appel — https://kanjivg.tagaini.net/
+  Licensed under CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0/
+  Copyright (C) 2009/2010/2011 Ulrich Appel
+
+hanzi-writer-data (Chinese Hanzi)
+----------------------------------
+Name:        hanzi-writer-data
+Project:     https://github.com/chanind/hanzi-writer-data
+License:     Arphic Public License (APL)
+License URL: https://github.com/chanind/hanzi-writer-data/blob/master/ARPHICPL.TXT
+Copyright:   Copyright (C) 1999 Arphic Technology Co., Ltd.
+
+Stroke data extracted by Make Me A Hanzi:
+  https://github.com/skishore/makemeahanzi
+
+Full source records:
+- packages/stroke-data/sources/kanjivg/SOURCES.md
+- packages/stroke-data/sources/hanziwriter/SOURCES.md

@@ -1,7 +1,7 @@
-import { Controller, Get, Header, Param, NotFoundException, Res } from '@nestjs/common';
-import type { Response } from 'express';
+import { Controller, Get, Header, Req, NotFoundException, Res } from '@nestjs/common';
+import type { Request, Response } from 'express';
 import { createReadStream, existsSync, statSync } from 'node:fs';
-import { normalize, resolve } from 'node:path';
+import { isAbsolute, normalize, resolve, sep } from 'node:path';
 import { ApiExcludeEndpoint } from '@nestjs/swagger';
 
 /**
@@ -28,14 +28,32 @@ export class StrokeAssetController {
   @Get('*path')
   @ApiExcludeEndpoint()
   @Header('Cache-Control', 'public, max-age=31536000, immutable')
-  async serveAsset(
-    @Param('path') assetPath: string,
-    @Res({ passthrough: true }) res: Response,
-  ): Promise<void> {
+  async serveAsset(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<void> {
+    // Express 5 / Nest param shape for wildcards is unreliable across segment
+    // counts; parse the path from the request URL after the controller prefix.
+    const original = req.originalUrl || req.url || '';
+    const marker = '/strokes/';
+    const idx = original.indexOf(marker);
+    let rawPath = idx >= 0 ? original.slice(idx + marker.length) : '';
+    // Strip query/hash if present
+    rawPath = rawPath.split('?')[0].split('#')[0];
+    try {
+      rawPath = decodeURIComponent(rawPath);
+    } catch {
+      // keep raw if malformed percent-encoding
+    }
+
     // Guard against path traversal — reject anything that escapes the root.
-    const safePath = normalize(assetPath).replace(/^(\.\.(\/|\\|$))+/, '');
+    if (!rawPath || isAbsolute(rawPath)) {
+      throw new NotFoundException('Asset not found');
+    }
+    const safePath = normalize(rawPath).replace(/^(\.\.(\/|\\|$))+/, '');
+    if (safePath.startsWith('..')) {
+      throw new NotFoundException('Asset not found');
+    }
     const absolute = resolve(this.assetsRoot, safePath);
-    if (!absolute.startsWith(this.assetsRoot)) {
+    // Prefix check must include the separator so `/root-sibling` cannot match `/root`.
+    if (absolute !== this.assetsRoot && !absolute.startsWith(this.assetsRoot + sep)) {
       throw new NotFoundException('Asset not found');
     }
     if (!existsSync(absolute) || !statSync(absolute).isFile()) {

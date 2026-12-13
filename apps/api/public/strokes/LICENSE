@@ -1,0 +1,37 @@
+THIRD-PARTY STROKE DATA LICENSES
+=================================
+
+This directory contains stroke data assets derived from third-party sources.
+Each subdirectory contains assets for a specific script variant.
+
+JAPANESE_KANJI/
+---------------
+Source: KanjiVG (https://kanjivg.tagaini.net/)
+License: Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0)
+License URL: https://creativecommons.org/licenses/by-sa/3.0/
+Copyright: Copyright (C) 2009/2010/2011 Ulrich Apel
+
+Attribution:
+  KanjiVG by Ulrich Appel — https://kanjivg.tagaini.net/
+  Licensed under CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0/
+  Copyright (C) 2009/2010/2011 Ulrich Appel
+
+Share-alike: Adaptations must be distributed under CC BY-SA 3.0 or compatible.
+
+CHINESE_SIMPLIFIED/
+-------------------
+Source: hanzi-writer-data (https://github.com/chanind/hanzi-writer-data)
+License: Arphic Public License (APL)
+License URL: https://github.com/chanind/hanzi-writer-data/blob/master/ARPHICPL.TXT
+Copyright: Copyright (C) 1999 Arphic Technology Co., Ltd. (original fonts)
+
+Stroke data extracted by Make Me A Hanzi (https://github.com/skishore/makemeahanzi).
+Packaged as hanzi-writer-data by https://github.com/chanind/hanzi-writer-data.
+
+Note: The Hanzi Writer application library is separately licensed under MIT;
+that license does not apply to this stroke data.
+
+For full source details, see:
+- packages/stroke-data/sources/kanjivg/SOURCES.md
+- packages/stroke-data/sources/hanziwriter/SOURCES.md
+- packages/stroke-data/NOTICE

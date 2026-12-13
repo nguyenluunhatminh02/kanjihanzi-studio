@@ -1,0 +1,36 @@
+{
+  "version": "1.0.0",
+  "generated": "2026-12-13",
+  "description": "Stroke data assets for KanjiHanzi Studio",
+  "sources": [
+    {
+      "name": "KanjiVG",
+      "version": "r20260714",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://github.com/KanjiVG/kanjivg",
+      "scriptVariants": ["JAPANESE_KANJI"]
+    },
+    {
+      "name": "hanzi-writer-data",
+      "version": "2.0.1",
+      "license": "Arphic Public License (APL)",
+      "licenseUrl": "https://github.com/chanind/hanzi-writer-data/blob/master/ARPHICPL.TXT",
+      "sourceUrl": "https://github.com/chanind/hanzi-writer-data",
+      "scriptVariants": ["CHINESE_SIMPLIFIED"]
+    }
+  ],
+  "directoryStructure": {
+    "JAPANESE_KANJI": {
+      "description": "Japanese Kanji stroke data from KanjiVG",
+      "coordinateSystem": { "width": 109, "height": 109 },
+      "fileFormat": "JSON with stroke paths"
+    },
+    "CHINESE_SIMPLIFIED": {
+      "description": "Simplified Chinese Hanzi stroke data from hanzi-writer-data",
+      "coordinateSystem": { "width": 1000, "height": 1000 },
+      "fileFormat": "JSON with stroke paths"
+    }
+  },
+  "attribution": "See LICENSE and NOTICE files for full attribution requirements"
+}
