@@ -1,0 +1,306 @@
+import { Injectable } from '@nestjs/common';
+import type { Prisma } from '@prisma/client';
+import { PrismaService } from '../../prisma/prisma.service';
+
+/** Glyph resolution result for one analyzed token. */
+export interface ResolvedGlyph {
+  glyph: string;
+  characterId: string | null;
+  strokeCount: number | null;
+  strokeDataStatus: 'AVAILABLE' | 'MISSING' | 'UNVERIFIED';
+}
+
+/** Rows needed to build a session detail response. */
+export interface SessionBundle {
+  session: NonNullable<Awaited<ReturnType<SentencePracticeRepository['findSessionById']>>>;
+  characters: Awaited<ReturnType<SentencePracticeRepository['listCharacters']>>;
+  attempts: Awaited<ReturnType<SentencePracticeRepository['listAttempts']>>;
+}
+
+/**
+ * Repository for sentence-practice persistence.
+ * Owns sentence_practice_sessions / _characters / __attempts.
+ */
+@Injectable()
+export class SentencePracticeRepository {
+  constructor(private prisma: PrismaService) {}
+
+  /**
+   * Resolve published characters by glyph + language in one query.
+   * Stroke availability: VERIFIED CharacterStrokeSet => AVAILABLE,
+   * other sets only => UNVERIFIED, none => MISSING (public stroke endpoint
+   * only serves VERIFIED assets).
+   */
+  async resolvePublishedGlyphs(
+    glyphs: string[],
+    languageCode: string,
+  ): Promise<Map<string, ResolvedGlyph>> {
+    const unique = [...new Set(glyphs)];
+    const result = new Map<string, ResolvedGlyph>();
+    if (unique.length === 0) {
+      return result;
+    }
+
+    const rows = await this.prisma.character.findMany({
+      where: {
+        glyph: { in: unique },
+        languageCode,
+        status: 'PUBLISHED',
+      },
+      select: {
+        id: true,
+        glyph: true,
+        strokeCount: true,
+        strokeSets: {
+          select: { qualityStatus: true, strokeCount: true, createdAt: true },
+        },
+      },
+    });
+
+    const byGlyph = new Map(rows.map((row) => [row.glyph, row]));
+    for (const glyph of unique) {
+      const row = byGlyph.get(glyph);
+      if (!row) {
+        result.set(glyph, {
+          glyph,
+          characterId: null,
+          strokeCount: null,
+          strokeDataStatus: 'MISSING',
+        });
+        continue;
+      }
+
+      const verified = row.strokeSets
+        .filter((set) => set.qualityStatus === 'VERIFIED')
+        .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+      const hasAny = row.strokeSets.length > 0;
+      const strokeDataStatus: ResolvedGlyph['strokeDataStatus'] = verified.length
+        ? 'AVAILABLE'
+        : hasAny
+          ? 'UNVERIFIED'
+          : 'MISSING';
+
+      result.set(glyph, {
+        glyph,
+        characterId: row.id,
+        strokeCount: verified[0]?.strokeCount ?? row.strokeCount,
+        strokeDataStatus,
+      });
+    }
+    return result;
+  }
+
+  /** Create session + character rows atomically. */
+  async createSessionWithCharacters(input: {
+    userId: string | null;
+    originalText: string;
+    normalizedText: string;
+    language: string;
+    scriptVariant: string;
+    status?: string;
+    characters: Array<{
+      character: string;
+      position: number;
+      tokenIndex: number;
+      characterId: string | null;
+      practiceStatus: string;
+      strokeDataStatus: string;
+    }>;
+  }) {
+    return this.prisma.$transaction(async (tx) => {
+      const session = await tx.sentencePracticeSession.create({
+        data: {
+          userId: input.userId,
+          originalText: input.originalText,
+          normalizedText: input.normalizedText,
+          language: input.language,
+          scriptVariant: input.scriptVariant,
+          status: input.status ?? 'READY',
+        },
+      });
+
+      if (input.characters.length > 0) {
+        await tx.sentencePracticeCharacter.createMany({
+          data: input.characters.map((row) => ({
+            sessionId: session.id,
+            character: row.character,
+            position: row.position,
+            tokenIndex: row.tokenIndex,
+            characterId: row.characterId,
+            practiceStatus: row.practiceStatus,
+            strokeDataStatus: row.strokeDataStatus,
+          })),
+        });
+      }
+
+      return session;
+    });
+  }
+
+  /** Create an empty session (no character rows). */
+  async createSession(input: {
+    userId: string | null;
+    originalText: string;
+    normalizedText: string;
+    language: string;
+    scriptVariant: string;
+    status?: string;
+  }) {
+    return this.prisma.sentencePracticeSession.create({
+      data: { ...input, status: input.status ?? 'READY' },
+    });
+  }
+
+  async findSessionById(sessionId: string) {
+    return this.prisma.sentencePracticeSession.findUnique({
+      where: { id: sessionId },
+    });
+  }
+
+  async listCharacters(sessionId: string) {
+    return this.prisma.sentencePracticeCharacter.findMany({
+      where: { sessionId },
+      orderBy: { position: 'asc' },
+    });
+  }
+
+  async listAttempts(sessionId: string) {
+    return this.prisma.sentencePracticeAttempt.findMany({
+      where: { sessionId },
+      orderBy: { createdAt: 'asc' },
+    });
+  }
+
+  async findCharacterAtPosition(sessionId: string, position: number) {
+    return this.prisma.sentencePracticeCharacter.findUnique({
+      where: { sessionId_position: { sessionId, position } },
+    });
+  }
+
+  /**
+   * Mark one character COMPLETED and record an attempt in one transaction.
+   * Optionally links writingAttemptId when the client already saved a ledger row.
+   */
+  async completeCharacter(input: {
+    sessionId: string;
+    sentenceCharacterId: string;
+    characterId: string | null;
+    writingAttemptId?: string;
+  }) {
+    return this.prisma.$transaction(async (tx) => {
+      const updated = await tx.sentencePracticeCharacter.update({
+        where: { id: input.sentenceCharacterId },
+        data: { practiceStatus: 'COMPLETED' },
+      });
+
+      const attempt = await tx.sentencePracticeAttempt.create({
+        data: {
+          sessionId: input.sessionId,
+          sentenceCharacterId: input.sentenceCharacterId,
+          characterId: input.characterId,
+          writingAttemptId: input.writingAttemptId ?? null,
+          completedAt: new Date(),
+        },
+      });
+
+      // Flip session lifecycle once the first character is completed.
+      const session = await tx.sentencePracticeSession.findUnique({
+        where: { id: input.sessionId },
+        select: { status: true },
+      });
+      if (session && session.status === 'READY') {
+        await tx.sentencePracticeSession.update({
+          where: { id: input.sessionId },
+          data: { status: 'IN_PROGRESS' },
+        });
+      }
+
+      return { character: updated, attempt };
+    });
+  }
+
+  /** Adopt a guest session for the signed-in user (sync). */
+  async adoptSession(sessionId: string, userId: string) {
+    return this.prisma.sentencePracticeSession.update({
+      where: { id: sessionId },
+      data: { userId },
+    });
+  }
+
+  /** Optional bulk status updates from a complete payload. */
+  async applyCharacterStatuses(
+    sessionId: string,
+    statuses: Array<{ position: number; practiceStatus: string }>,
+  ): Promise<void> {
+    if (statuses.length === 0) return;
+    await this.prisma.$transaction(
+      statuses.map((entry) =>
+        this.prisma.sentencePracticeCharacter.updateMany({
+          where: { sessionId, position: entry.position },
+          data: { practiceStatus: entry.practiceStatus },
+        }),
+      ),
+    );
+  }
+
+  /** Progress counters for a session. */
+  async computeProgress(sessionId: string): Promise<{
+    completed: number;
+    total: number;
+    practiceable: number;
+    percent: number;
+  }> {
+    const rows = await this.prisma.sentencePracticeCharacter.groupBy({
+      by: ['practiceStatus'],
+      where: { sessionId },
+      _count: { _all: true },
+    });
+
+    const practiceable = await this.prisma.sentencePracticeCharacter.count({
+      where: { sessionId, characterId: { not: null } },
+    });
+
+    let total = 0;
+    let completed = 0;
+    for (const row of rows) {
+      total += row._count._all;
+      if (row.practiceStatus === 'COMPLETED') {
+        completed += row._count._all;
+      }
+    }
+
+    const percent = practiceable > 0 ? Math.round((completed / practiceable) * 100) : 0;
+    return { completed, total, practiceable, percent };
+  }
+
+  /** True when every practiceable character is COMPLETED. */
+  async allPracticeableCompleted(sessionId: string): Promise<boolean> {
+    const remaining = await this.prisma.sentencePracticeCharacter.count({
+      where: {
+        sessionId,
+        characterId: { not: null },
+        practiceStatus: { not: 'COMPLETED' },
+      },
+    });
+    return remaining === 0;
+  }
+
+  async markSessionStatus(sessionId: string, status: string): Promise<void> {
+    await this.prisma.sentencePracticeSession.update({
+      where: { id: sessionId },
+      data: { status },
+    });
+  }
+
+  /** Validate writingAttemptId exists when provided (optional link). */
+  async writingAttemptExists(id: string): Promise<boolean> {
+    const row = await this.prisma.writingAttempt.findUnique({
+      where: { id },
+      select: { id: true },
+    });
+    return row !== null;
+  }
+}
+
+/** Re-export Prisma transaction type helpers for service use. */
+export type SentenceTx = Prisma.TransactionClient;

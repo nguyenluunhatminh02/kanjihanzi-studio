@@ -15,6 +15,7 @@ const productLinks = [
 
 const practiceLinks = [
   { label: 'Writing Practice', href: '/practice' },
+  { label: 'Sentence Practice', href: '/practice/sentence' },
   { label: 'Review Queue', href: '/review' },
   { label: 'Dashboard', href: '/dashboard' },
   { label: 'Profile', href: '/profile' },

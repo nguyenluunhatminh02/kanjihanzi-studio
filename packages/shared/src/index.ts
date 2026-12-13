@@ -27,9 +27,14 @@ export * from './api/review';
 export * from './api/admin';
 export * from './api/analytics';
 
+// Sentence-to-Handwriting
+export * from './sentence-practice';
+export * from './sentence';
+
 // Zod schemas
 export * from './schemas/auth.schema';
 export * from './schemas/practice.schema';
 export * from './schemas/progress.schema';
 export * from './schemas/analytics.schema';
 export * from './schemas/admin.schema';
+export * from './schemas/sentence-practice.schema';

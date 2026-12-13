@@ -16,6 +16,7 @@ import { VocabularyModule } from './modules/vocabulary/vocabulary.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { CharactersModule } from './modules/characters/characters.module';
 import { ProgressModule } from './modules/progress/progress.module';
+import { SentencePracticeModule } from './modules/sentence-practice/sentence-practice.module';
 
 /**
  * Root application module.
@@ -48,6 +49,7 @@ import { ProgressModule } from './modules/progress/progress.module';
     AdminModule,
     CharactersModule,
     ProgressModule,
+    SentencePracticeModule,
   ],
 })
 export class AppModule {}

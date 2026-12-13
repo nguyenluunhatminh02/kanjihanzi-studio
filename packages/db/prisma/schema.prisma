@@ -111,6 +111,7 @@ model User {
   reviewSchedules      ReviewSchedule[]
   lessonCompletions    UserLessonCompletion[]
   progressSyncRecords  ProgressSyncRecord[]
+  sentencePracticeSessions SentencePracticeSession[]
 
   @@map("users")
 }
@@ -252,6 +253,8 @@ model Character {
   userProgress         UserCharacterProgress[]
   writingAttempts      WritingAttempt[]
   reviewSchedules      ReviewSchedule[]
+  sentencePracticeCharacters SentencePracticeCharacter[]
+  sentencePracticeAttempts   SentencePracticeAttempt[]
 
   @@unique([languageCode, scriptVariant, unicodeSequence])
   @@index([languageCode, scriptVariant])
@@ -430,7 +433,8 @@ model WritingAttempt {
   character Character @relation(fields: [characterId], references: [id])
   lesson    Lesson?   @relation(fields: [lessonId], references: [id])
 
-  strokes WritingAttemptStroke[]
+  strokes                 WritingAttemptStroke[]
+  sentencePracticeAttempts SentencePracticeAttempt[]
 
   @@unique([userId, idempotencyKey])
   @@index([userId, createdAt(sort: Desc)])
@@ -561,4 +565,80 @@ model AdminAuditLog {
   @@index([action])
   @@index([createdAt(sort: Desc)])
   @@map("admin_audit_logs")
+}
+
+// ---------------------------------------------------------------------------
+// sentence_practice_sessions (Sentence-to-Handwriting foundation)
+// One row per analyzed sentence/practice request. `status` is a plain string
+// (READY/ANALYZING/IN_PROGRESS/COMPLETED/FAILED) so the API can evolve the
+// lifecycle without a Prisma enum migration; validated in shared types.
+// ---------------------------------------------------------------------------
+
+model SentencePracticeSession {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String?  @map("user_id") @db.Uuid
+  originalText   String   @map("original_text") @db.Text
+  normalizedText String   @map("normalized_text") @db.Text
+  language       String   @db.VarChar(10)
+  scriptVariant  String   @map("script_variant") @db.VarChar(40)
+  status         String   @default("READY") @db.VarChar(20)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz()
+
+  user       User?                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  characters SentencePracticeCharacter[]
+  attempts   SentencePracticeAttempt[]
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([status])
+  @@map("sentence_practice_sessions")
+}
+
+// ---------------------------------------------------------------------------
+// sentence_practice_characters (one row per token position in the sentence)
+// UNIQUE(session_id, position) keeps positions stable across retries.
+// ---------------------------------------------------------------------------
+
+model SentencePracticeCharacter {
+  id               String  @id @default(uuid()) @db.Uuid
+  sessionId        String  @map("session_id") @db.Uuid
+  characterId      String? @map("character_id") @db.Uuid
+  character        String  @db.VarChar(16)
+  position         Int
+  tokenIndex       Int?    @map("token_index")
+  practiceStatus   String  @default("NOT_STARTED") @map("practice_status") @db.VarChar(20)
+  strokeDataStatus String  @default("UNKNOWN") @map("stroke_data_status") @db.VarChar(20)
+
+  session   SentencePracticeSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  // Named characterRecord (not "character") because `character` is the glyph column.
+  characterRecord Character?        @relation(fields: [characterId], references: [id], onDelete: SetNull)
+  attempts  SentencePracticeAttempt[]
+
+  @@unique([sessionId, position])
+  @@index([characterId])
+  @@map("sentence_practice_characters")
+}
+
+// ---------------------------------------------------------------------------
+// sentence_practice_attempts (per-character practice outcome within a session)
+// Links back to the generic writing_attempts ledger when one exists.
+// ---------------------------------------------------------------------------
+
+model SentencePracticeAttempt {
+  id                  String    @id @default(uuid()) @db.Uuid
+  sessionId           String    @map("session_id") @db.Uuid
+  sentenceCharacterId String    @map("sentence_character_id") @db.Uuid
+  characterId         String?   @map("character_id") @db.Uuid
+  writingAttemptId    String?   @map("writing_attempt_id") @db.Uuid
+  completedAt         DateTime? @map("completed_at") @db.Timestamptz()
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+
+  session           SentencePracticeSession   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  sentenceCharacter SentencePracticeCharacter @relation(fields: [sentenceCharacterId], references: [id], onDelete: Cascade)
+  character         Character?               @relation(fields: [characterId], references: [id], onDelete: SetNull)
+  writingAttempt    WritingAttempt?          @relation(fields: [writingAttemptId], references: [id], onDelete: SetNull)
+
+  @@index([sessionId])
+  @@index([sentenceCharacterId])
+  @@map("sentence_practice_attempts")
 }

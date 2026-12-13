@@ -1,0 +1,442 @@
+'use client';
+
+/**
+ * Guided writing workspace for sentence practice sessions.
+ *
+ * Desktop layout: left sidebar (sentence + character sequence), center (canvas),
+ * right panel (glyph info + controls).
+ * Mobile layout: stacked vertically.
+ *
+ * Reuses WritingCanvas from features/writing (dynamic import ssr:false).
+ * Does NOT fork the evaluator — uses existing canvas engine as-is.
+ */
+
+import dynamic from 'next/dynamic';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useCallback, useMemo } from 'react';
+import type { CharacterStrokeData } from '@kanjihanzi/shared';
+import type { UserStroke } from '@kanjihanzi/shared';
+import type { WorkspaceMode } from '@/features/writing';
+import { Skeleton } from '@/components/ui';
+import { PracticeControls } from '@/features/writing/PracticeControls';
+import { PracticeProgress } from './PracticeProgress';
+import { StrokeFeedback } from './StrokeFeedback';
+import { StrokeInstruction } from './StrokeInstruction';
+import { dispatchCanvasCommand } from '../hooks/usePracticeSessionSentence';
+
+// Canvas Engine is practice-only; keep it out of the shared bundle.
+const WritingCanvas = dynamic(() => import('@/canvas/WritingCanvas'), {
+  ssr: false,
+  loading: () => (
+    <div
+      className="w-full aspect-square max-w-[500px] mx-auto rounded-lg bg-muted animate-pulse"
+      aria-hidden="true"
+    />
+  ),
+});
+
+// Polished stroke-order animation (hanzi-writer) for mode === 'ANIMATION'.
+const HanziWriterAnimation = dynamic(
+  () => import('@/canvas/HanziWriterAnimation').then((m) => m.HanziWriterAnimation),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        className="w-full aspect-square max-w-[500px] mx-auto rounded-lg bg-muted animate-pulse"
+        aria-hidden="true"
+      />
+    ),
+  },
+);
+
+export interface SentenceCharacter {
+  position: number;
+  character: string;
+  characterId?: string | null;
+  practiceStatus: string;
+  strokeDataStatus: string;
+}
+
+export interface PracticeWorkspaceProps {
+  sessionId: string;
+  /** Original sentence text. */
+  originalText: string;
+  /** All characters in the session. */
+  characters: SentenceCharacter[];
+  /** Current character position (zero-based). */
+  currentPosition: number;
+  /** Current character row. */
+  currentCharacter: SentenceCharacter | null;
+  /** Resolved characterId for stroke data loading. */
+  characterId: string | null;
+  /** True when the character is unsupported (no stroke data). */
+  isUnsupported: boolean;
+  /** Stroke geometry for the current character. */
+  strokeData: CharacterStrokeData | null;
+  /** Loading state. */
+  isLoading: boolean;
+  /** Error message. */
+  errorMessage: string | null;
+  /** Current canvas mode. */
+  mode: WorkspaceMode;
+  setMode: (mode: WorkspaceMode) => void;
+  /** Show guide overlay. */
+  showGuide: boolean;
+  toggleGuide: () => void;
+  showHint: () => void;
+  replayAnimation: () => void;
+  /** Completed user strokes. */
+  strokes: UserStroke[];
+  onStrokesChange: (strokes: UserStroke[]) => void;
+  /** Stroke count label. */
+  strokeCountLabel: { current: number; total: number };
+  /** Can submit the current character. */
+  canSubmit: boolean;
+  /** Completion state. */
+  isCompleting: boolean;
+  completeError: string | null;
+  markComplete: () => Promise<boolean>;
+  resetAttempt: () => void;
+  /** Auto-advance preference. */
+  autoAdvance: boolean;
+  setAutoAdvance: (value: boolean) => void;
+  /** Progress. */
+  progress: { completed: number; total: number; percent: number } | null;
+  /** Next practiceable position. */
+  nextPosition: number | null;
+  /** True when all practiceable characters are completed. */
+  isSentenceComplete: boolean;
+}
+
+export function PracticeWorkspace({
+  sessionId,
+  originalText,
+  characters,
+  currentPosition,
+  currentCharacter,
+  characterId,
+  isUnsupported,
+  strokeData,
+  isLoading,
+  errorMessage,
+  mode,
+  setMode,
+  showGuide,
+  toggleGuide,
+  showHint,
+  replayAnimation,
+  strokes,
+  onStrokesChange,
+  strokeCountLabel,
+  canSubmit,
+  isCompleting,
+  completeError,
+  markComplete,
+  resetAttempt,
+  autoAdvance,
+  setAutoAdvance,
+  progress,
+  nextPosition,
+  isSentenceComplete,
+}: PracticeWorkspaceProps) {
+  const router = useRouter();
+
+  const handleUndo = useCallback(() => {
+    dispatchCanvasCommand('undo');
+  }, []);
+
+  const handleClear = useCallback(() => {
+    dispatchCanvasCommand('clear');
+  }, []);
+
+  const handleSubmit = useCallback(async () => {
+    const success = await markComplete();
+    if (success && autoAdvance && nextPosition !== null) {
+      // Navigate to the next practiceable character.
+      router.push(`/practice/sentence/${sessionId}/character/${nextPosition}`);
+    }
+  }, [markComplete, autoAdvance, nextPosition, router, sessionId]);
+
+  const handleSkip = useCallback(() => {
+    if (nextPosition !== null) {
+      router.push(`/practice/sentence/${sessionId}/character/${nextPosition}`);
+    }
+  }, [nextPosition, router, sessionId]);
+
+  const currentStrokeIndex = strokes.length;
+
+  // Character sequence for the sidebar.
+  const characterSequence = useMemo(() => {
+    return characters.map((char, idx) => ({
+      ...char,
+      isCurrent: idx === currentPosition,
+      href: `/practice/sentence/${sessionId}/character/${char.position}`,
+    }));
+  }, [characters, currentPosition, sessionId]);
+
+  if (isLoading) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="grid gap-6 lg:grid-cols-[280px_1fr_320px]">
+          <div className="space-y-4">
+            <Skeleton className="h-8 w-full" />
+            <Skeleton className="h-64 w-full" />
+          </div>
+          <div className="space-y-4">
+            <Skeleton className="aspect-square w-full max-w-[500px] mx-auto" />
+            <Skeleton className="h-10 w-full" />
+          </div>
+          <div className="space-y-4">
+            <Skeleton className="h-32 w-full" />
+            <Skeleton className="h-48 w-full" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (errorMessage) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div
+          role="alert"
+          className="mx-auto max-w-2xl rounded-lg border border-destructive/30 bg-destructive/10 p-6 text-sm text-destructive"
+        >
+          <h2 className="mb-2 text-base font-semibold">Practice session unavailable</h2>
+          <p>{errorMessage}</p>
+          <p className="mt-2 text-muted-foreground">
+            Try again in a moment, or return to the sentence list.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (isSentenceComplete) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="mx-auto max-w-2xl rounded-lg border bg-card p-8 text-center">
+          <div className="mb-4 text-5xl">🎉</div>
+          <h2 className="mb-2 text-2xl font-bold">Sentence Complete!</h2>
+          <p className="mb-6 text-muted-foreground">
+            You have practiced all characters in this sentence.
+          </p>
+          <Link
+            href={`/practice/sentence?session=${sessionId}`}
+            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+          >
+            Back to Sentence
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (isUnsupported || !currentCharacter) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="mx-auto max-w-2xl rounded-lg border bg-card p-8 text-center">
+          <h2 className="mb-2 text-xl font-semibold">Unsupported Character</h2>
+          <p className="mb-6 text-muted-foreground">
+            This character does not have stroke data available for practice.
+          </p>
+          {nextPosition !== null ? (
+            <button
+              type="button"
+              onClick={handleSkip}
+              className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+            >
+              Skip to Next Character
+            </button>
+          ) : (
+            <Link
+              href={`/practice/sentence?session=${sessionId}`}
+              className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+            >
+              Back to Sentence
+            </Link>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto px-4 py-8">
+      <div className="grid gap-6 lg:grid-cols-[280px_1fr_320px]">
+        {/* Left sidebar: sentence + character sequence (desktop) */}
+        <aside className="space-y-4 lg:sticky lg:top-8 lg:self-start">
+          <div className="rounded-lg border bg-card p-4">
+            <h3 className="mb-2 text-sm font-medium text-muted-foreground">Sentence</h3>
+            <p
+              className="text-lg leading-relaxed"
+              lang={currentCharacter.character.length > 1 ? 'ja' : 'zh'}
+            >
+              {originalText}
+            </p>
+          </div>
+
+          <div className="rounded-lg border bg-card p-4">
+            <h3 className="mb-3 text-sm font-medium text-muted-foreground">Characters</h3>
+            <div className="flex flex-wrap gap-2">
+              {characterSequence.map((char) => (
+                <Link
+                  key={char.position}
+                  href={char.href}
+                  className={`flex h-10 w-10 items-center justify-center rounded-md border text-lg font-serif transition-colors ${
+                    char.isCurrent
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : char.practiceStatus === 'COMPLETED'
+                        ? 'border-green-500 bg-green-50 text-green-900 dark:bg-green-950 dark:text-green-100'
+                        : char.practiceStatus === 'UNSUPPORTED'
+                          ? 'border-muted bg-muted text-muted-foreground'
+                          : 'border-border bg-background hover:bg-muted'
+                  }`}
+                  aria-current={char.isCurrent ? 'step' : undefined}
+                  title={`Position ${char.position + 1}: ${char.character}`}
+                >
+                  {char.character}
+                </Link>
+              ))}
+            </div>
+            <div className="mt-3 flex gap-2">
+              {currentPosition > 0 && (
+                <Link
+                  href={`/practice/sentence/${sessionId}/character/${currentPosition - 1}`}
+                  className="flex-1 rounded-md border bg-background px-3 py-1.5 text-center text-sm hover:bg-muted"
+                >
+                  ← Prev
+                </Link>
+              )}
+              {nextPosition !== null && (
+                <Link
+                  href={`/practice/sentence/${sessionId}/character/${nextPosition}`}
+                  className="flex-1 rounded-md border bg-background px-3 py-1.5 text-center text-sm hover:bg-muted"
+                >
+                  Next →
+                </Link>
+              )}
+            </div>
+          </div>
+
+          {progress && <PracticeProgress {...progress} />}
+        </aside>
+
+        {/* Center: canvas */}
+        <main className="space-y-4">
+          <div data-canvas-root className="relative">
+            <WritingCanvas
+              strokeData={strokeData}
+              mode={mode}
+              showGuide={showGuide}
+              onStrokesChange={onStrokesChange}
+              className={mode === 'ANIMATION' ? 'pointer-events-none opacity-0' : ''}
+            />
+            {mode === 'ANIMATION' && currentCharacter.character ? (
+              <div className="absolute inset-0 flex items-center justify-center">
+                <HanziWriterAnimation
+                  glyph={currentCharacter.character}
+                  scriptVariant={strokeData?.scriptVariant ?? 'CHINESE_SIMPLIFIED'}
+                  width={480}
+                  height={480}
+                  autoPlay
+                />
+              </div>
+            ) : null}
+          </div>
+
+          <PracticeControls
+            mode={mode}
+            showGuide={showGuide}
+            strokeCurrent={strokeCountLabel.current}
+            strokeTotal={strokeCountLabel.total}
+            canUndo={strokes.length > 0}
+            canSubmit={canSubmit}
+            isSubmitting={isCompleting}
+            onModeChange={setMode}
+            onShowHint={showHint}
+            onReplay={replayAnimation}
+            onUndo={handleUndo}
+            onClear={handleClear}
+            onSubmit={() => void handleSubmit()}
+          />
+
+          <StrokeFeedback errorMessage={completeError} isCompleting={isCompleting} />
+
+          {/* Mobile: character sequence */}
+          <div className="lg:hidden">
+            <div className="rounded-lg border bg-card p-4">
+              <h3 className="mb-3 text-sm font-medium text-muted-foreground">Characters</h3>
+              <div className="flex gap-2 overflow-x-auto pb-2">
+                {characterSequence.map((char) => (
+                  <Link
+                    key={char.position}
+                    href={char.href}
+                    className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-md border text-lg font-serif transition-colors ${
+                      char.isCurrent
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : char.practiceStatus === 'COMPLETED'
+                          ? 'border-green-500 bg-green-50 text-green-900 dark:bg-green-950 dark:text-green-100'
+                          : char.practiceStatus === 'UNSUPPORTED'
+                            ? 'border-muted bg-muted text-muted-foreground'
+                            : 'border-border bg-background hover:bg-muted'
+                    }`}
+                    aria-current={char.isCurrent ? 'step' : undefined}
+                  >
+                    {char.character}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </main>
+
+        {/* Right panel: glyph info + stroke instruction (desktop) */}
+        <aside className="space-y-4 lg:sticky lg:top-8 lg:self-start">
+          <div className="rounded-lg border bg-card p-4">
+            <div className="mb-4 text-center">
+              <p className="text-5xl font-serif" aria-hidden="true">
+                {currentCharacter.character}
+              </p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Position {currentPosition + 1} of {characters.length}
+              </p>
+            </div>
+
+            {strokeData && (
+              <div className="space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Strokes:</span>
+                  <span className="font-medium tabular-nums">{strokeData.strokeCount}</span>
+                </div>
+                {strokeData.sourceName && (
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Source:</span>
+                    <span className="font-medium">{strokeData.sourceName}</span>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {strokeData && (
+            <StrokeInstruction strokeData={strokeData} currentStrokeIndex={currentStrokeIndex} />
+          )}
+
+          <div className="rounded-lg border bg-card p-4">
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={autoAdvance}
+                onChange={(e) => setAutoAdvance(e.target.checked)}
+                className="rounded border-border"
+              />
+              <span>Auto-advance to next character</span>
+            </label>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}

@@ -40,6 +40,7 @@ export const mainNavSections: NavSection[] = [
     label: 'Practice',
     children: [
       { label: 'Writing Practice', href: '/practice' },
+      { label: 'Sentence Practice', href: '/practice/sentence' },
       { label: 'Review Queue', href: '/review' },
     ],
   },

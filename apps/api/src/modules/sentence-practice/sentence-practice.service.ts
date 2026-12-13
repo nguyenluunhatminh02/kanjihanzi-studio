@@ -1,0 +1,399 @@
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
+import type {
+  AnalyzeSentenceRequest,
+  AnalyzeSentenceResponse,
+  CompleteSentencePracticeRequest,
+  CompleteSentencePracticeResponse,
+  SentenceAnalysisCharacter,
+  SentenceCharacterPracticeStatus,
+  SentencePracticeAttemptDto,
+  SentencePracticeCharacterDto,
+  SentencePracticeProgress,
+  SentencePracticeSessionDto,
+  SentencePracticeSessionResponse,
+  SentencePracticeSessionStatus,
+  SentenceStrokeDataStatus,
+} from '@kanjihanzi/shared';
+import {
+  analyzeSentenceRequestSchema,
+  completeSentencePracticeRequestSchema,
+  parseSentence,
+} from '@kanjihanzi/shared';
+import { SentencePracticeRepository } from './sentence-practice.repository';
+import type { AnalyzeSentenceDto } from './dto/analyze-sentence.dto';
+
+/** Token types that are never persisted as practice rows. */
+const SKIPPED_TOKEN_TYPES = new Set(['WHITESPACE', 'PUNCTUATION']);
+
+/**
+ * Sentence-to-Handwriting service.
+ * Parses sentences, resolves published characters + VERIFIED stroke data,
+ * and drives session lifecycle (analyze / read / complete / sync).
+ */
+@Injectable()
+export class SentencePracticeService {
+  private readonly logger = new Logger(SentencePracticeService.name);
+
+  constructor(private readonly repository: SentencePracticeRepository) {}
+
+  // ---------------------------------------------------------------------------
+  // POST /sentence-practice/analyze  (and optional POST /sessions create)
+  // ---------------------------------------------------------------------------
+
+  async analyze(
+    dto: AnalyzeSentenceDto | AnalyzeSentenceRequest,
+    userId: string | null,
+  ): Promise<{ data: AnalyzeSentenceResponse }> {
+    const parsed = analyzeSentenceRequestSchema.safeParse(dto);
+    if (!parsed.success) {
+      throw new BadRequestException({
+        code: 'VALIDATION_ERROR',
+        message: 'Analyze payload failed validation',
+        details: parsed.error.issues.map((issue) => ({
+          field: issue.path.join('.'),
+          message: issue.message,
+        })),
+      });
+    }
+
+    const request = parsed.data;
+    const { tokens, normalized } = parseSentence(request.text, request.language);
+    const languageCode = request.language;
+
+    // Resolve only non-whitespace / non-punctuation tokens (task contract).
+    const practiceTokens = tokens.filter((token) => !SKIPPED_TOKEN_TYPES.has(token.type));
+    const glyphs = practiceTokens.map((token) => token.character);
+    const resolved = await this.repository.resolvePublishedGlyphs(glyphs, languageCode);
+
+    const characterRows = practiceTokens.map((token) => {
+      const match = resolved.get(token.character);
+      const characterId = match?.characterId ?? null;
+      const strokeDataStatus: SentenceStrokeDataStatus = match?.strokeDataStatus ?? 'MISSING';
+      const practiceStatus: SentenceCharacterPracticeStatus = characterId
+        ? 'NOT_STARTED'
+        : 'UNSUPPORTED';
+
+      return {
+        character: token.character,
+        position: token.position,
+        tokenIndex: token.position,
+        characterId,
+        practiceStatus,
+        strokeDataStatus,
+        strokeCount: match?.strokeCount ?? null,
+        tokenType: token.type,
+      };
+    });
+
+    const session = await this.repository.createSessionWithCharacters({
+      userId,
+      originalText: request.text,
+      normalizedText: normalized,
+      language: request.language,
+      scriptVariant: request.scriptVariant,
+      status: 'READY',
+      characters: characterRows,
+    });
+
+    const analysisCharacters: SentenceAnalysisCharacter[] = characterRows.map((row) => ({
+      position: row.position,
+      character: row.character,
+      type: row.tokenType as SentenceAnalysisCharacter['type'],
+      ...(row.characterId ? { characterId: row.characterId } : {}),
+      ...(row.strokeCount !== null ? { strokeCount: row.strokeCount } : {}),
+      strokeDataAvailable: row.strokeDataStatus === 'AVAILABLE',
+      status: row.practiceStatus,
+    }));
+
+    const practiceableCharacters = characterRows.filter((row) => row.characterId !== null).length;
+    const unsupportedCharacters = characterRows.length - practiceableCharacters;
+
+    this.logger.debug(
+      `Analyzed session ${session.id}: ${characterRows.length} rows ` +
+        `(${practiceableCharacters} practiceable) for language=${request.language}`,
+    );
+
+    return {
+      data: {
+        sessionId: session.id,
+        originalText: session.originalText,
+        totalCharacters: characterRows.length,
+        practiceableCharacters,
+        unsupportedCharacters,
+        characters: analysisCharacters,
+      },
+    };
+  }
+
+  /** Optional create: same pipeline as analyze, returns full session payload. */
+  async createSession(
+    dto: AnalyzeSentenceDto | AnalyzeSentenceRequest,
+    userId: string | null,
+  ): Promise<{ data: SentencePracticeSessionResponse }> {
+    const analyzed = await this.analyze(dto, userId);
+    return this.getSession(analyzed.data.sessionId, userId);
+  }
+
+  // ---------------------------------------------------------------------------
+  // GET session / characters / progress
+  // ---------------------------------------------------------------------------
+
+  async getSession(
+    sessionId: string,
+    userId: string | null,
+  ): Promise<{ data: SentencePracticeSessionResponse }> {
+    const bundle = await this.loadSessionBundle(sessionId, userId);
+    return {
+      data: {
+        session: this.toSessionDto(bundle.session),
+        characters: bundle.characters.map((row) => this.toCharacterDto(row, bundle.characters)),
+        attempts: bundle.attempts.map((row) => this.toAttemptDto(row)),
+        progress: await this.repository.computeProgress(sessionId),
+      },
+    };
+  }
+
+  async listCharacters(
+    sessionId: string,
+    userId: string | null,
+  ): Promise<{ data: SentencePracticeCharacterDto[] }> {
+    const session = await this.loadSessionBundle(sessionId, userId);
+    return {
+      data: session.characters.map((row) => this.toCharacterDto(row, session.characters)),
+    };
+  }
+
+  async getProgress(
+    sessionId: string,
+    userId: string | null,
+  ): Promise<{ data: SentencePracticeProgress }> {
+    await this.loadSessionBundle(sessionId, userId);
+    return { data: await this.repository.computeProgress(sessionId) };
+  }
+
+  // ---------------------------------------------------------------------------
+  // POST complete one character
+  // ---------------------------------------------------------------------------
+
+  async completeCharacter(
+    sessionId: string,
+    characterPosition: number,
+    body: { writingAttemptId?: string } & CompleteSentencePracticeRequest,
+    userId: string | null,
+  ): Promise<{ data: CompleteSentencePracticeResponse }> {
+    if (!Number.isInteger(characterPosition) || characterPosition < 0) {
+      throw new BadRequestException({
+        code: 'VALIDATION_ERROR',
+        message: 'characterPosition must be a non-negative integer',
+      });
+    }
+
+    await this.loadSessionBundle(sessionId, userId);
+
+    const row = await this.repository.findCharacterAtPosition(sessionId, characterPosition);
+    if (!row) {
+      throw new NotFoundException({
+        code: 'NOT_FOUND',
+        message: `No character at position ${characterPosition} in session`,
+      });
+    }
+
+    // Optional bulk statuses from the shared complete contract.
+    if (body.characterStatuses?.length) {
+      const parsedStatuses = completeSentencePracticeRequestSchema.safeParse({
+        characterStatuses: body.characterStatuses,
+      });
+      if (!parsedStatuses.success) {
+        throw new BadRequestException({
+          code: 'VALIDATION_ERROR',
+          message: 'characterStatuses failed validation',
+          details: parsedStatuses.error.issues.map((issue) => ({
+            field: issue.path.join('.'),
+            message: issue.message,
+          })),
+        });
+      }
+      await this.repository.applyCharacterStatuses(
+        sessionId,
+        parsedStatuses.data.characterStatuses ?? [],
+      );
+    }
+
+    if (body.writingAttemptId) {
+      const exists = await this.repository.writingAttemptExists(body.writingAttemptId);
+      if (!exists) {
+        throw new BadRequestException({
+          code: 'VALIDATION_ERROR',
+          message: 'writingAttemptId does not reference an existing attempt',
+        });
+      }
+    }
+
+    await this.repository.completeCharacter({
+      sessionId,
+      sentenceCharacterId: row.id,
+      characterId: row.characterId,
+      writingAttemptId: body.writingAttemptId,
+    });
+
+    const progress = await this.repository.computeProgress(sessionId);
+    if (progress.practiceable > 0 && progress.completed >= progress.practiceable) {
+      await this.repository.markSessionStatus(sessionId, 'COMPLETED');
+    }
+
+    const refreshed = await this.repository.findSessionById(sessionId);
+    if (!refreshed) {
+      throw new NotFoundException({ code: 'NOT_FOUND', message: 'Session not found' });
+    }
+
+    this.logger.debug(`Completed character position=${characterPosition} in session ${sessionId}`);
+
+    return {
+      data: {
+        session: this.toSessionDto(refreshed),
+        progress: await this.repository.computeProgress(sessionId),
+      },
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // POST sync — adopt guest session for the signed-in user
+  // ---------------------------------------------------------------------------
+
+  async syncSession(
+    sessionId: string,
+    userId: string,
+  ): Promise<{ data: SentencePracticeSessionDto }> {
+    const session = await this.repository.findSessionById(sessionId);
+    if (!session) {
+      throw new NotFoundException({ code: 'NOT_FOUND', message: 'Session not found' });
+    }
+
+    if (session.userId && session.userId !== userId) {
+      throw new ForbiddenException({
+        code: 'FORBIDDEN',
+        message: 'Session belongs to another user',
+      });
+    }
+
+    // Already owned by this user — idempotent success.
+    if (session.userId === userId) {
+      return { data: this.toSessionDto(session) };
+    }
+
+    // Guest session (userId null): adopt it.
+    const adopted = await this.repository.adoptSession(sessionId, userId);
+    this.logger.log(`Adopted guest session ${sessionId} for user ${userId}`);
+    return { data: this.toSessionDto(adopted) };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Internals
+  // ---------------------------------------------------------------------------
+
+  /** Load session + enforce ownership when session.userId is set. */
+  private async loadSessionBundle(sessionId: string, userId: string | null) {
+    const session = await this.repository.findSessionById(sessionId);
+    if (!session) {
+      throw new NotFoundException({ code: 'NOT_FOUND', message: 'Session not found' });
+    }
+
+    // Ownership check only when the session is bound to a user.
+    if (session.userId && session.userId !== userId) {
+      throw new ForbiddenException({
+        code: 'FORBIDDEN',
+        message: 'Session belongs to another user',
+      });
+    }
+
+    const [characters, attempts] = await Promise.all([
+      this.repository.listCharacters(sessionId),
+      this.repository.listAttempts(sessionId),
+    ]);
+
+    return { session, characters, attempts };
+  }
+
+  private toSessionDto(row: {
+    id: string;
+    userId: string | null;
+    originalText: string;
+    normalizedText: string;
+    language: string;
+    scriptVariant: string;
+    status: string;
+    createdAt: Date;
+    updatedAt: Date;
+  }): SentencePracticeSessionDto {
+    return {
+      id: row.id,
+      userId: row.userId,
+      originalText: row.originalText,
+      normalizedText: row.normalizedText,
+      language: row.language as SentencePracticeSessionDto['language'],
+      scriptVariant: row.scriptVariant as SentencePracticeSessionDto['scriptVariant'],
+      status: row.status as SentencePracticeSessionStatus,
+      createdAt: row.createdAt.toISOString(),
+      updatedAt: row.updatedAt.toISOString(),
+    };
+  }
+
+  /**
+   * Map a character row to the shared DTO.
+   * `strokeCount` comes from the VERIFIED stroke set (or character fallback)
+   * resolved at analyze time; we re-derive it only when the row has a
+   * characterId and the stroke set was AVAILABLE at analysis.
+   */
+  private toCharacterDto(
+    row: {
+      id: string;
+      sessionId: string;
+      position: number;
+      character: string;
+      characterId: string | null;
+      tokenIndex: number | null;
+      practiceStatus: string;
+      strokeDataStatus: string;
+    },
+    _all: Array<{ characterId: string | null }>,
+  ): SentencePracticeCharacterDto {
+    return {
+      id: row.id,
+      sessionId: row.sessionId,
+      position: row.position,
+      character: row.character,
+      characterId: row.characterId,
+      tokenIndex: row.tokenIndex,
+      practiceStatus: row.practiceStatus as SentenceCharacterPracticeStatus,
+      strokeDataStatus: row.strokeDataStatus as SentenceStrokeDataStatus,
+      // strokeCount is not denormalized onto the row; clients fetch it via
+      // GET /characters/:id/stroke-data when strokeDataStatus === 'AVAILABLE'.
+    };
+  }
+
+  private toAttemptDto(row: {
+    id: string;
+    sessionId: string;
+    sentenceCharacterId: string;
+    characterId: string | null;
+    writingAttemptId: string | null;
+    completedAt: Date | null;
+    createdAt: Date;
+  }): SentencePracticeAttemptDto {
+    return {
+      id: row.id,
+      sessionId: row.sessionId,
+      sentenceCharacterId: row.sentenceCharacterId,
+      characterId: row.characterId,
+      writingAttemptId: row.writingAttemptId,
+      completedAt: row.completedAt?.toISOString() ?? null,
+      createdAt: row.createdAt.toISOString(),
+    };
+  }
+}
