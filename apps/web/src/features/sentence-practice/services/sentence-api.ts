@@ -11,9 +11,6 @@ import type {
   AnalyzeSentenceRequest,
   AnalyzeSentenceResponse,
   SentencePracticeSessionResponse,
-  ListSentencePracticeSessionsResponse,
-  CompleteSentencePracticeRequest,
-  CompleteSentencePracticeResponse,
 } from '../types';
 import type { ApiSuccess } from '@kanjihanzi/shared';
 import { setGuestToken, sessionHeadersFor } from './practice-session.service';
@@ -46,33 +43,6 @@ export async function getSentenceSession(
 ): Promise<SentencePracticeSessionResponse> {
   const response = await apiClient.get<ApiSuccess<SentencePracticeSessionResponse>>(
     `/sentence-practice/sessions/${encodeURIComponent(sessionId)}`,
-    { headers: sessionHeadersFor(sessionId) },
-  );
-  return response.data;
-}
-
-/**
- * GET /sentence-practice/sessions
- * List all sentence practice sessions for the current user.
- */
-export async function listSentenceSessions(): Promise<ListSentencePracticeSessionsResponse> {
-  const response = await apiClient.get<ApiSuccess<ListSentencePracticeSessionsResponse>>(
-    '/sentence-practice/sessions',
-  );
-  return response.data;
-}
-
-/**
- * POST /sentence-practice/sessions/:sessionId/complete
- * Mark a session as completed with optional final character statuses.
- */
-export async function completeSentenceSession(
-  sessionId: string,
-  request: CompleteSentencePracticeRequest = {},
-): Promise<CompleteSentencePracticeResponse> {
-  const response = await apiClient.post<ApiSuccess<CompleteSentencePracticeResponse>>(
-    `/sentence-practice/sessions/${encodeURIComponent(sessionId)}/complete`,
-    request,
     { headers: sessionHeadersFor(sessionId) },
   );
   return response.data;

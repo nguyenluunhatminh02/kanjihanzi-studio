@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -36,6 +37,7 @@ import { SentenceRateLimit } from './rate-limit.decorator';
  * - GET  /sentence-practice/sessions/:id/progress
  * - POST /sentence-practice/sessions/:id/characters/:pos/complete
  * - POST /sentence-practice/sessions/:id/sync  (auth required, adopt guest)
+ * - DELETE /sentence-practice/sessions/:id    (owner or guest token)
  */
 @ApiTags('sentence-practice')
 @Controller('sentence-practice')
@@ -174,6 +176,26 @@ export class SentencePracticeController {
     @Param('sessionId') sessionId: string,
   ): Promise<{ data: SentencePracticeSessionDto }> {
     return this.service.syncSession(sessionId, req.user.id, guestTokenFrom(req));
+  }
+
+  /**
+   * DELETE /sentence-practice/sessions/:sessionId
+   * Remove a session + dependents. Same access rules as GET: owner, or guest
+   * presenting the issued secret. Returns 204 No Content.
+   */
+  @Delete('sessions/:sessionId')
+  @SentenceRateLimit(30, 60_000)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Delete a practice session and its dependents' })
+  @ApiParam({ name: 'sessionId', format: 'uuid' })
+  @ApiResponse({ status: 204, description: 'Session deleted' })
+  @ApiResponse({ status: 403, description: 'Session belongs to another user or invalid guest token' })
+  @ApiResponse({ status: 404, description: 'Session not found' })
+  async deleteSession(
+    @Req() req: { user?: { id: string }; headers: Record<string, string | string[] | undefined> },
+    @Param('sessionId') sessionId: string,
+  ): Promise<void> {
+    await this.service.deleteSession(sessionId, req.user?.id ?? null, guestTokenFrom(req));
   }
 }
 

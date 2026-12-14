@@ -47,7 +47,11 @@ const STATUS_CONFIG = {
 
 export function CharacterCard({ character, onClick, disabled = false }: CharacterCardProps) {
   const { character: glyph, status, strokeDataAvailable, strokeCount, type } = character;
-  const config = STATUS_CONFIG[status];
+  const isUnsupportedKana =
+    status === 'UNSUPPORTED' && (type === 'HIRAGANA' || type === 'KATAKANA');
+  const config = isUnsupportedKana
+    ? { ...STATUS_CONFIG.UNSUPPORTED, label: 'Kana practice coming soon' }
+    : STATUS_CONFIG[status];
   const StatusIcon = config.icon;
 
   const isPracticeable = status !== 'UNSUPPORTED';

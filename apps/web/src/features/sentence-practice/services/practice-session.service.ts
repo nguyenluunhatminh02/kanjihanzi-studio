@@ -41,6 +41,16 @@ export function setGuestToken(sessionId: string, token: string): void {
   }
 }
 
+/** Remove the stored guest secret for a session (e.g. "New Sentence"). */
+export function clearGuestToken(sessionId: string): void {
+  if (typeof sessionStorage === 'undefined') return;
+  try {
+    sessionStorage.removeItem(guestTokenKey(sessionId));
+  } catch {
+    // ignore quota / private mode
+  }
+}
+
 /** Headers for session-scoped calls (guest token when present). */
 export function sessionHeadersFor(sessionId: string): Record<string, string> {
   const token = getGuestToken(sessionId);

@@ -6,7 +6,7 @@
  * guest-session adopt (sync) flow for authenticated users.
  */
 import type { INestApplication } from '@nestjs/common';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { createTestApp } from './support/app';
 import { assertDatabaseReachable, closeDb, getDb } from './support/db';
 import { API, agentFor, registerUser, TestAgent } from './support/fixtures';
@@ -14,6 +14,11 @@ import { API, agentFor, registerUser, TestAgent } from './support/fixtures';
 /** Sample Japanese sentence with seeded kanji + kana + punctuation. */
 const ZH_SAMPLE = '我是学生。';
 const JA_SAMPLE = '学生です。';
+
+/** SHA-256 hex of the raw guest secret (what the DB stores). */
+function sha256Hex(value: string): string {
+  return createHash('sha256').update(value).digest('hex');
+}
 
 describe('sentence practice (analyze / session / complete)', () => {
   let app: INestApplication;
@@ -61,7 +66,14 @@ describe('sentence practice (analyze / session / complete)', () => {
       expect(session).not.toBeNull();
       expect(session?.userId).toBeNull();
       expect(session?.language).toBe('zh');
-      expect(session?.guestToken).toBe(data.guestToken);
+      // Only the SHA-256 hash of the raw secret is persisted.
+      expect(session?.guestToken).toBe(sha256Hex(data.guestToken));
+      expect(session?.guestToken).not.toBe(data.guestToken);
+      // Guest sessions expire in ~30 days.
+      expect(session?.expiresAt).not.toBeNull();
+      const ttlMs = session!.expiresAt!.getTime() - Date.now();
+      expect(ttlMs).toBeGreaterThan(29 * 24 * 3600 * 1000);
+      expect(ttlMs).toBeLessThanOrEqual(30 * 24 * 3600 * 1000);
 
       // Character rows exist and cover non-punctuation tokens.
       const rows = await getDb().sentencePracticeCharacter.findMany({
@@ -133,6 +145,8 @@ describe('sentence practice (analyze / session / complete)', () => {
       });
       expect(session?.userId).toBe(userId);
       expect(session?.guestToken).toBeNull();
+      // Authed sessions never expire.
+      expect(session?.expiresAt).toBeNull();
     });
   });
 
@@ -220,6 +234,32 @@ describe('sentence practice (analyze / session / complete)', () => {
         `${API}/sentence-practice/sessions/00000000-0000-4000-8000-000000000000`,
       );
       expect(res.status).toBe(404);
+    });
+
+    it('403 SESSION_EXPIRED for an expired guest session (valid token)', async () => {
+      const res = await guest
+        .post(`${API}/sentence-practice/analyze`)
+        .send({ text: ZH_SAMPLE, language: 'zh', scriptVariant: 'CHINESE_SIMPLIFIED' });
+      const expiredId = res.body.data.sessionId;
+      const expiredToken = res.body.data.guestToken;
+
+      await getDb().sentencePracticeSession.update({
+        where: { id: expiredId },
+        data: { expiresAt: new Date(Date.now() - 1000) },
+      });
+
+      const read = await guest
+        .get(`${API}/sentence-practice/sessions/${expiredId}`)
+        .set('X-Sentence-Guest-Token', expiredToken);
+      expect(read.status).toBe(403);
+      expect(read.body).toMatchObject({ code: 'SESSION_EXPIRED' });
+
+      // Auth is checked before expiry: a wrong token still gets plain FORBIDDEN.
+      const wrong = await guest
+        .get(`${API}/sentence-practice/sessions/${expiredId}`)
+        .set('X-Sentence-Guest-Token', 'wrong-token');
+      expect(wrong.status).toBe(403);
+      expect(wrong.body).toMatchObject({ code: 'FORBIDDEN' });
     });
   });
 
@@ -547,6 +587,111 @@ describe('sentence practice (analyze / session / complete)', () => {
         practiceable: expect.any(Number),
         percent: 0,
       });
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // DELETE session
+  // ---------------------------------------------------------------------------
+
+  describe('DELETE /sentence-practice/sessions/:sessionId', () => {
+    /** Analyze a fresh session and return { sessionId, token | null }. */
+    async function createSession(agent: TestAgent) {
+      const res = await agent
+        .post(`${API}/sentence-practice/analyze`)
+        .send({ text: ZH_SAMPLE, language: 'zh', scriptVariant: 'CHINESE_SIMPLIFIED' });
+      expect(res.status).toBe(201);
+      return {
+        sessionId: res.body.data.sessionId as string,
+        token: (res.body.data.guestToken as string | undefined) ?? null,
+      };
+    }
+
+    async function sessionExists(sessionId: string): Promise<boolean> {
+      const row = await getDb().sentencePracticeSession.findUnique({
+        where: { id: sessionId },
+      });
+      return row !== null;
+    }
+
+    it('owner deletes their own session (204, dependents gone)', async () => {
+      const { sessionId } = await createSession(authed);
+
+      const res = await authed.delete(`${API}/sentence-practice/sessions/${sessionId}`);
+      expect(res.status).toBe(204);
+      expect(res.body ?? {}).toEqual({});
+
+      expect(await sessionExists(sessionId)).toBe(false);
+      const chars = await getDb().sentencePracticeCharacter.count({
+        where: { sessionId },
+      });
+      expect(chars).toBe(0);
+      const attempts = await getDb().sentencePracticeAttempt.count({
+        where: { sessionId },
+      });
+      expect(attempts).toBe(0);
+    });
+
+    it('guest deletes their own session with the issued token (204)', async () => {
+      const { sessionId, token } = await createSession(guest);
+      expect(token).toEqual(expect.any(String));
+
+      const res = await guest
+        .delete(`${API}/sentence-practice/sessions/${sessionId}`)
+        .set('X-Sentence-Guest-Token', token!);
+      expect(res.status).toBe(204);
+      expect(await sessionExists(sessionId)).toBe(false);
+    });
+
+    it('403s a guest delete with a wrong token', async () => {
+      const { sessionId } = await createSession(guest);
+
+      const res = await guest
+        .delete(`${API}/sentence-practice/sessions/${sessionId}`)
+        .set('X-Sentence-Guest-Token', 'wrong-token');
+      expect(res.status).toBe(403);
+      expect(res.body).toMatchObject({ code: 'FORBIDDEN' });
+      expect(await sessionExists(sessionId)).toBe(true);
+    });
+
+    it('403s a guest delete without the token', async () => {
+      const { sessionId } = await createSession(guest);
+
+      const res = await guest.delete(`${API}/sentence-practice/sessions/${sessionId}`);
+      expect(res.status).toBe(403);
+      expect(await sessionExists(sessionId)).toBe(true);
+    });
+
+    it('403s when another authenticated user tries to delete', async () => {
+      const { sessionId } = await createSession(authed);
+      const other = agentFor(app);
+      await registerUser(other);
+
+      const res = await other.delete(`${API}/sentence-practice/sessions/${sessionId}`);
+      expect(res.status).toBe(403);
+      expect(res.body).toMatchObject({ code: 'FORBIDDEN' });
+      expect(await sessionExists(sessionId)).toBe(true);
+    });
+
+    it('404s for an unknown session id', async () => {
+      const res = await authed.delete(
+        `${API}/sentence-practice/sessions/00000000-0000-4000-8000-000000000000`,
+      );
+      expect(res.status).toBe(404);
+    });
+
+    it('deleted sessions are gone for subsequent reads (404)', async () => {
+      const { sessionId, token } = await createSession(guest);
+
+      const del = await guest
+        .delete(`${API}/sentence-practice/sessions/${sessionId}`)
+        .set('X-Sentence-Guest-Token', token!);
+      expect(del.status).toBe(204);
+
+      const read = await guest
+        .get(`${API}/sentence-practice/sessions/${sessionId}`)
+        .set('X-Sentence-Guest-Token', token!);
+      expect(read.status).toBe(404);
     });
   });
 });

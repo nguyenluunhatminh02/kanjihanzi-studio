@@ -66,8 +66,8 @@ jobs:
       - name: Generate Prisma client
         run: npm run db:generate --workspace=@kanjihanzi/db
 
-      - name: Push schema
-        run: npm run db:push --workspace=@kanjihanzi/db
+      - name: Deploy migrations
+        run: npm run db:deploy --workspace=@kanjihanzi/db
 
       - name: Seed database
         run: npm run db:seed --workspace=@kanjihanzi/db

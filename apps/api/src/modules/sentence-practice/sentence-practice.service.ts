@@ -4,8 +4,10 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  OnModuleDestroy,
+  OnModuleInit,
 } from '@nestjs/common';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import type {
   AnalyzeSentenceRequest,
   AnalyzeSentenceResponse,
@@ -32,16 +34,77 @@ import type { AnalyzeSentenceDto } from './dto/analyze-sentence.dto';
 /** Token types that are never persisted as practice rows. */
 const SKIPPED_TOKEN_TYPES = new Set(['WHITESPACE', 'PUNCTUATION']);
 
+/** Guest sessions expire 30 days after create. */
+const GUEST_SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
+/** Hourly sweep interval for expired guest sessions. */
+const CLEANUP_INTERVAL_MS = 60 * 60 * 1000;
+
+/** SHA-256 hex digest of a value (used for guest-token storage). */
+function sha256Hex(value: string): string {
+  return createHash('sha256').update(value).digest('hex');
+}
+
+/**
+ * Constant-time comparison of a provided guest secret against the stored
+ * SHA-256 hex hash. Both sides are hashed to equal-length hex buffers so
+ * timingSafeEqual never throws on length mismatch.
+ */
+function guestTokenMatches(
+  storedHash: string | null | undefined,
+  provided: string | null | undefined,
+): boolean {
+  if (!storedHash || !provided) {
+    return false;
+  }
+  const a = Buffer.from(sha256Hex(provided), 'hex');
+  const b = Buffer.from(storedHash, 'hex');
+  if (a.length !== b.length) {
+    return false;
+  }
+  return timingSafeEqual(a, b);
+}
+
 /**
  * Sentence-to-Handwriting service.
  * Parses sentences, resolves published characters + VERIFIED stroke data,
- * and drives session lifecycle (analyze / read / complete / sync).
+ * and drives session lifecycle (analyze / read / complete / sync / delete).
  */
 @Injectable()
-export class SentencePracticeService {
+export class SentencePracticeService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(SentencePracticeService.name);
+  private cleanupTimer: NodeJS.Timeout | null = null;
 
   constructor(private readonly repository: SentencePracticeRepository) {}
+
+  onModuleInit(): void {
+    // Hourly sweep of expired guest sessions (unref'd so it never keeps the
+    // process alive). Children cascade via FK onDelete, so deleting the
+    // session row removes characters/attempts too.
+    this.cleanupTimer = setInterval(() => {
+      void this.cleanupExpiredGuestSessions();
+    }, CLEANUP_INTERVAL_MS);
+    this.cleanupTimer.unref();
+  }
+
+  onModuleDestroy(): void {
+    if (this.cleanupTimer) {
+      clearInterval(this.cleanupTimer);
+      this.cleanupTimer = null;
+    }
+  }
+
+  /** Delete guest sessions past expiresAt (hourly; errors are logged only). */
+  private async cleanupExpiredGuestSessions(): Promise<void> {
+    try {
+      const deleted = await this.repository.deleteExpiredGuestSessions(new Date());
+      if (deleted > 0) {
+        this.logger.log(`Cleaned up ${deleted} expired guest session(s)`);
+      }
+    } catch (error) {
+      this.logger.error('Expired guest session cleanup failed', error);
+    }
+  }
 
   // ---------------------------------------------------------------------------
   // POST /sentence-practice/analyze  (and optional POST /sessions create)
@@ -98,12 +161,16 @@ export class SentencePracticeService {
       };
     });
 
-    // Guest sessions get a secret token required for subsequent access.
+    // Guest sessions issue a raw secret; only its SHA-256 hash is persisted.
+    // The raw value is returned to the client exactly once (API contract).
     const guestToken = userId ? null : randomBytes(32).toString('hex');
+    const guestTokenHash = guestToken ? sha256Hex(guestToken) : null;
 
     const session = await this.repository.createSessionWithCharacters({
       userId,
-      guestToken,
+      guestToken: guestTokenHash,
+      // Guest sessions expire after 30 days; authed sessions never expire.
+      expiresAt: userId ? null : new Date(Date.now() + GUEST_SESSION_TTL_MS),
       originalText: request.text,
       normalizedText: normalized,
       language: request.language,
@@ -365,13 +432,16 @@ export class SentencePracticeService {
       return { data: this.toSessionDto(session) };
     }
 
-    // Guest session: require the guest secret before adoption.
-    if (!session.guestToken || !guestToken || session.guestToken !== guestToken) {
+    // Guest session: require the guest secret (hash comparison, constant time).
+    if (!guestTokenMatches(session.guestToken, guestToken)) {
       throw new ForbiddenException({
         code: 'FORBIDDEN',
         message: 'Invalid or missing guest token for this session',
       });
     }
+
+    // Expired guest sessions cannot be adopted (documented: 403 SESSION_EXPIRED).
+    this.assertNotExpired(session);
 
     const adopted = await this.repository.adoptSession(sessionId, userId);
     this.logger.log(`Adopted guest session ${sessionId} for user ${userId}`);
@@ -379,8 +449,61 @@ export class SentencePracticeService {
   }
 
   // ---------------------------------------------------------------------------
+  // DELETE session
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Delete a session + all dependents (characters, attempts) in one
+   * transaction. Same access rules as loadSessionBundle: owner, or guest
+   * presenting the issued secret. Returns 204 with no body.
+   */
+  async deleteSession(
+    sessionId: string,
+    userId: string | null,
+    guestToken?: string | null,
+  ): Promise<void> {
+    const session = await this.repository.findSessionById(sessionId);
+    if (!session) {
+      throw new NotFoundException({ code: 'NOT_FOUND', message: 'Session not found' });
+    }
+
+    if (session.userId) {
+      if (session.userId !== userId) {
+        throw new ForbiddenException({
+          code: 'FORBIDDEN',
+          message: 'Session belongs to another user',
+        });
+      }
+    } else if (!guestTokenMatches(session.guestToken, guestToken)) {
+      throw new ForbiddenException({
+        code: 'FORBIDDEN',
+        message: 'Invalid or missing guest token for this session',
+      });
+    } else {
+      // An expired guest session may still be deleted by its token holder
+      // (cleanup path), so expiry is intentionally not enforced here.
+    }
+
+    await this.repository.deleteSession(sessionId);
+    this.logger.debug(`Deleted session ${sessionId}`);
+  }
+
+  // ---------------------------------------------------------------------------
   // Internals
   // ---------------------------------------------------------------------------
+
+  /**
+   * Guest sessions past expiresAt are rejected with 403 SESSION_EXPIRED.
+   * Authed sessions have expiresAt null and are never rejected here.
+   */
+  private assertNotExpired(session: { expiresAt: Date | null }): void {
+    if (session.expiresAt && session.expiresAt.getTime() < Date.now()) {
+      throw new ForbiddenException({
+        code: 'SESSION_EXPIRED',
+        message: 'Guest session has expired; start a new sentence',
+      });
+    }
+  }
 
   /**
    * Load session + enforce access:
@@ -405,13 +528,16 @@ export class SentencePracticeService {
         });
       }
     } else {
-      // Guest session: require matching secret.
-      if (!session.guestToken || !guestToken || session.guestToken !== guestToken) {
+      // Guest session: require matching secret (SHA-256 hash, constant time).
+      if (!guestTokenMatches(session.guestToken, guestToken)) {
         throw new ForbiddenException({
           code: 'FORBIDDEN',
           message: 'Invalid or missing guest token for this session',
         });
       }
+      // Expiry is checked after auth so callers cannot probe it without a
+      // valid token. Authed sessions (expiresAt null) never expire.
+      this.assertNotExpired(session);
     }
 
     const [characters, attempts] = await Promise.all([

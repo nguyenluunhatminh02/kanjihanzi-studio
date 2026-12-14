@@ -80,6 +80,41 @@ describe('practice attempts (idempotency)', () => {
     expect(rows).toBe(1);
   });
 
+  it('rejects submissions missing the Idempotency-Key header (400)', async () => {
+    const payload = buildPassedAttempt({
+      characterId,
+      datasetVersion,
+      totalStrokes,
+    });
+
+    const res = await agent.post(`${API}/practice/attempts`).send(payload);
+
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('IDEMPOTENCY_HEADER_INVALID');
+  });
+
+  it('rejects a header that does not match body.idempotencyKey (400)', async () => {
+    const payload = buildPassedAttempt({
+      characterId,
+      datasetVersion,
+      totalStrokes,
+    });
+
+    const res = await agent
+      .post(`${API}/practice/attempts`)
+      .set('Idempotency-Key', randomUUID())
+      .send(payload);
+
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('IDEMPOTENCY_HEADER_INVALID');
+
+    // Nothing persisted under the body key when the header is rejected.
+    const rows = await getDb().writingAttempt.count({
+      where: { idempotencyKey: payload.idempotencyKey },
+    });
+    expect(rows).toBe(0);
+  });
+
   it('replays the same attempt for a repeated idempotency key without a second row', async () => {
     const payload = buildPassedAttempt({
       characterId,

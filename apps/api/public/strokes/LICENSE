@@ -18,8 +18,8 @@ Attribution:
 
 Share-alike: Adaptations must be distributed under CC BY-SA 3.0 or compatible.
 
-CHINESE_SIMPLIFIED/
--------------------
+CHINESE_SIMPLIFIED/ and CHINESE_TRADITIONAL/
+--------------------------------------------
 Source: hanzi-writer-data (https://github.com/chanind/hanzi-writer-data)
 License: Arphic Public License (APL)
 License URL: https://github.com/chanind/hanzi-writer-data/blob/master/ARPHICPL.TXT
@@ -30,6 +30,8 @@ Packaged as hanzi-writer-data by https://github.com/chanind/hanzi-writer-data.
 
 Note: The Hanzi Writer application library is separately licensed under MIT;
 that license does not apply to this stroke data.
+
+HIRAGANA/ and KATAKANA/ are not included: kana stroke data is not shipped yet.
 
 For full source details, see:
 - packages/stroke-data/sources/kanjivg/SOURCES.md

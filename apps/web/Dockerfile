@@ -14,7 +14,7 @@
 # works whether or not next.config sets `output: 'standalone'`. If standalone
 # output is enabled later, the runner stage can be slimmed to .next/standalone.
 
-ARG NODE_VERSION=22
+ARG NODE_VERSION=24
 
 # ---------------------------------------------------------------------------
 # Base: shared Node image and workdir

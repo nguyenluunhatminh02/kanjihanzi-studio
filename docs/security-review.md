@@ -138,3 +138,28 @@ All P0 security controls required for MVP launch are in place. The three low-sev
 ## D. Release-gate verdict (2026-12-13)
 
 **PASS with conditions.** Both HIGH findings (F1 path traversal, F2 default admin credentials) were **fixed** in this pass and typecheck is green. Remaining MEDIUM/LOW items (F3–F7) are documented above and do not block the MVP release gate per PRD 30.11, but F7 dependency upgrades should be scheduled before public launch.
+
+---
+
+## Known limitation: in-memory rate limiting
+
+**Date:** 2026-12-14  
+**Status:** Accepted for single-instance MVP; required change before horizontal scaling.
+
+Rate limiting (`RateLimitGuard`, `SentencePracticeRateLimitGuard`, `AnalyticsRateLimitGuard`) keeps its fixed-window counters in a **process-local `Map`**. The practical consequences:
+
+| Scenario                                              | Effect                                                                 |
+| ----------------------------------------------------- | ---------------------------------------------------------------------- |
+| Single Node process (current MVP deploy)              | Limits apply correctly per route + IP.                                 |
+| Two or more API instances / replicas                  | Each instance enforces the full limit independently → up to N× the intended rate. |
+| Process restart / deploy                              | All buckets reset; a client can immediately regain a full budget.      |
+| Serverless / autoscaled cold starts                   | Counter state does not carry over between instances.                   |
+
+**Mitigation before multi-instance deploys** (no Redis implementation is wired in this repo today):
+
+1. **Shared store** — back the guards with Redis (the compose file already ships an optional Redis profile) or a similar shared key-value store, e.g. via `ioredis` or a NestJS rate-limit package that supports a Redis store; or
+2. **Gateway-level limiting** — enforce per-IP limits at the reverse proxy / API gateway / CDN (nginx `limit_req`, Cloudflare rate limiting, etc.) so limits are global regardless of instance count.
+
+Sessions (`SessionService`) are likewise in-memory per process — restart clears sessions — and should move to the same shared store (Postgres/Redis) before scaling out. This mirrors findings F4 and the original §8 follow-up table.
+
+The Swagger UI gating (`NODE_ENV !== 'production' || ENABLE_SWAGGER === 'true'`) landed in this pass, closing F5.

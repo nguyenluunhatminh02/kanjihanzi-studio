@@ -21,12 +21,7 @@ export {
 } from './hooks/useSentenceAnalysis';
 
 // Services
-export {
-  analyzeSentence,
-  getSentenceSession,
-  listSentenceSessions,
-  completeSentenceSession,
-} from './services/sentence-api';
+export { analyzeSentence, getSentenceSession } from './services/sentence-api';
 
 // Store
 export { useSentencePracticeStore } from './stores/sentence-practice.store';

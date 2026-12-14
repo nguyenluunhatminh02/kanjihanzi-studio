@@ -52,34 +52,44 @@ async function bootstrap() {
   // Global interceptors
   app.useGlobalInterceptors(new RequestIdInterceptor(), new LoggingInterceptor());
 
-  // Swagger documentation
-  const config = new DocumentBuilder()
-    .setTitle('KanjiHanzi Studio API')
-    .setDescription('API for learning Japanese Kanji and Chinese Hanzi')
-    .setVersion('1.0')
-    .addCookieAuth('kh_session')
-    .addApiKey(
-      {
-        type: 'apiKey',
-        name: 'Idempotency-Key',
-        in: 'header',
-        description: 'Idempotency key for POST requests',
-      },
-      'idempotency',
-    )
-    .build();
+  // Swagger documentation — disabled in production unless explicitly re-enabled
+  // with ENABLE_SWAGGER=true (security-review F5: do not expose API docs publicly).
+  const swaggerEnabled =
+    process.env.NODE_ENV !== 'production' || process.env.ENABLE_SWAGGER === 'true';
 
-  const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('docs', app, document, {
-    swaggerOptions: {
-      persistAuthorization: true,
-    },
-  });
+  if (swaggerEnabled) {
+    const config = new DocumentBuilder()
+      .setTitle('KanjiHanzi Studio API')
+      .setDescription('API for learning Japanese Kanji and Chinese Hanzi')
+      .setVersion('1.0')
+      .addCookieAuth('kh_session')
+      .addApiKey(
+        {
+          type: 'apiKey',
+          name: 'Idempotency-Key',
+          in: 'header',
+          description: 'Idempotency key for POST requests',
+        },
+        'idempotency',
+      )
+      .build();
+
+    const document = SwaggerModule.createDocument(app, config);
+    SwaggerModule.setup('docs', app, document, {
+      swaggerOptions: {
+        persistAuthorization: true,
+      },
+    });
+  }
 
   const port = process.env.PORT || 4000;
   await app.listen(port);
   logger.log(`Application is running on: http://localhost:${port}`);
-  logger.log(`Swagger documentation: http://localhost:${port}/docs`);
+  if (swaggerEnabled) {
+    logger.log(`Swagger documentation: http://localhost:${port}/docs`);
+  } else {
+    logger.log('Swagger documentation disabled (production; set ENABLE_SWAGGER=true to enable)');
+  }
 }
 
 bootstrap();

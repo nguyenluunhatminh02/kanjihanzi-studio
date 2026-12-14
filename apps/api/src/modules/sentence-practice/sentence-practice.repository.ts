@@ -101,10 +101,13 @@ export class SentencePracticeRepository {
     return result;
   }
 
-  /** Create session + character rows atomically. Guest sessions get a secret token. */
+  /** Create session + character rows atomically. Guest sessions get a hashed secret. */
   async createSessionWithCharacters(input: {
     userId: string | null;
+    /** SHA-256 hex of the issued guest secret (never plaintext). */
     guestToken?: string | null;
+    /** Guest expiry (30 days); null for authed sessions. */
+    expiresAt?: Date | null;
     originalText: string;
     normalizedText: string;
     language: string;
@@ -124,6 +127,7 @@ export class SentencePracticeRepository {
         data: {
           userId: input.userId,
           guestToken: input.guestToken ?? null,
+          expiresAt: input.expiresAt ?? null,
           originalText: input.originalText,
           normalizedText: input.normalizedText,
           language: input.language,
@@ -238,6 +242,27 @@ export class SentencePracticeRepository {
       where: { id: sessionId },
       data: { userId },
     });
+  }
+
+  /**
+   * Delete a session and its dependents (attempts → characters → session)
+   * in one transaction. FK relations also declare onDelete: Cascade, but the
+   * explicit order keeps the transaction correct regardless of DB settings.
+   */
+  async deleteSession(sessionId: string): Promise<void> {
+    await this.prisma.$transaction([
+      this.prisma.sentencePracticeAttempt.deleteMany({ where: { sessionId } }),
+      this.prisma.sentencePracticeCharacter.deleteMany({ where: { sessionId } }),
+      this.prisma.sentencePracticeSession.delete({ where: { id: sessionId } }),
+    ]);
+  }
+
+  /** Remove guest sessions (userId null) whose expiresAt has passed. */
+  async deleteExpiredGuestSessions(now: Date): Promise<number> {
+    const result = await this.prisma.sentencePracticeSession.deleteMany({
+      where: { userId: null, expiresAt: { lt: now } },
+    });
+    return result.count;
   }
 
   /** Optional bulk status updates from a complete payload. */

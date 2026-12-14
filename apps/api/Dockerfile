@@ -8,7 +8,7 @@
 # Assumes npm workspaces with a root `build` script (Turborepo) and a
 # packages/db Prisma schema — provided by the Foundation/db modules.
 
-ARG NODE_VERSION=22
+ARG NODE_VERSION=24
 
 # ---------------------------------------------------------------------------
 # Base: shared Node image and workdir

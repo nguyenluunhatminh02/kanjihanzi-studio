@@ -19,6 +19,17 @@ const MAX_BUCKETS = 50_000;
 /**
  * Fixed-window in-memory rate limiter for sentence-practice routes.
  * Keyed by route + IP so public analyze cannot be spammed (PRD 20.1).
+ *
+ * Known limitation: single-instance only.
+ * Buckets live in a process-local `Map`, so limits are per Node process:
+ * - two API instances each allow the full limit (N instances ≈ N× the limit),
+ * - restarting the process resets all buckets,
+ * - horizontal scaling or serverless cold starts will not share counters.
+ * This is acceptable for a single-instance MVP deploy. Before running multiple
+ * instances, replace the store with a shared backend (e.g. Redis via
+ * `ioredis`/`nestjs-rate-limiter`, or enforce limits at the gateway/nginx/
+ * Cloudflare layer) so the window state is global. No Redis implementation
+ * is wired in this repo yet (compose ships an optional Redis profile only).
  */
 @Injectable()
 export class SentencePracticeRateLimitGuard implements CanActivate {

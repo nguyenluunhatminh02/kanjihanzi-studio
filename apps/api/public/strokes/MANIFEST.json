@@ -17,7 +17,7 @@
       "license": "Arphic Public License (APL)",
       "licenseUrl": "https://github.com/chanind/hanzi-writer-data/blob/master/ARPHICPL.TXT",
       "sourceUrl": "https://github.com/chanind/hanzi-writer-data",
-      "scriptVariants": ["CHINESE_SIMPLIFIED"]
+      "scriptVariants": ["CHINESE_SIMPLIFIED", "CHINESE_TRADITIONAL"]
     }
   ],
   "directoryStructure": {
@@ -30,7 +30,16 @@
       "description": "Simplified Chinese Hanzi stroke data from hanzi-writer-data",
       "coordinateSystem": { "width": 1000, "height": 1000 },
       "fileFormat": "JSON with stroke paths"
+    },
+    "CHINESE_TRADITIONAL": {
+      "description": "Traditional Chinese Hanzi stroke data from hanzi-writer-data",
+      "coordinateSystem": { "width": 1000, "height": 1000 },
+      "fileFormat": "JSON with stroke paths"
     }
+  },
+  "notIncluded": {
+    "HIRAGANA": "Hiragana stroke data is not shipped yet; kana practice is not available.",
+    "KATAKANA": "Katakana stroke data is not shipped yet; kana practice is not available."
   },
   "attribution": "See LICENSE and NOTICE files for full attribution requirements"
 }

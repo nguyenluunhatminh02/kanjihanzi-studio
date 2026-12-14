@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 import { CharacterSequence } from './CharacterSequence';
 import { useSentencePracticeStore } from '../stores/sentence-practice.store';
+import { clearGuestToken } from '../services/practice-session.service';
 import type { SentenceAnalysisCharacter } from '../types';
 import { useRouter } from 'next/navigation';
 
@@ -22,6 +23,10 @@ export function SentenceAnalysis() {
     url.searchParams.delete('session');
     window.history.pushState({}, '', url.toString());
 
+    // Drop the guest secret so the abandoned session is not reused.
+    if (sessionId) {
+      clearGuestToken(sessionId);
+    }
     reset();
   };
 

@@ -19,16 +19,22 @@ Attribution text:
   Licensed under CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0/
   Copyright (C) 2009/2010/2011 Ulrich Appel
 
-hanzi-writer-data (Chinese Hanzi)
-----------------------------------
+hanzi-writer-data (Chinese Hanzi — Simplified and Traditional)
+--------------------------------------------------------------
 Name:        hanzi-writer-data
 Project:     https://github.com/chanind/hanzi-writer-data
 License:     Arphic Public License (APL)
 License URL: https://github.com/chanind/hanzi-writer-data/blob/master/ARPHICPL.TXT
 Copyright:   Copyright (C) 1999 Arphic Technology Co., Ltd.
 
+Applies to:
+- CHINESE_SIMPLIFIED/
+- CHINESE_TRADITIONAL/
+
 Stroke data extracted by Make Me A Hanzi:
   https://github.com/skishore/makemeahanzi
+
+Not included: HIRAGANA/ and KATAKANA/ kana stroke data is not shipped yet.
 
 Full source records:
 - packages/stroke-data/sources/kanjivg/SOURCES.md

@@ -62,6 +62,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Stroke assets must match MANIFEST.json (declared scriptVariant dirs,
+      # valid JSON) — fails fast before typecheck/tests.
+      - name: Verify stroke assets
+        run: node scripts/verify-stroke-assets.mjs
+
       # Prisma client types are required before typecheck/build of apps/api.
       - name: Generate Prisma client
         run: npm run db:generate --workspace=@kanjihanzi/db
@@ -75,9 +80,9 @@ jobs:
       - name: Format check
         run: npm run format:check
 
-      # Schema + seed so integration tests (PRD 28.3) have data to assert on.
-      - name: Push schema
-        run: npm run db:push --workspace=@kanjihanzi/db
+      # Schema (migrations) + seed so integration tests (PRD 28.3) have data.
+      - name: Deploy migrations
+        run: npm run db:deploy --workspace=@kanjihanzi/db
 
       - name: Seed database
         run: npm run db:seed --workspace=@kanjihanzi/db

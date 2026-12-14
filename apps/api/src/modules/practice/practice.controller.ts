@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Controller,
   Post,
   Get,
@@ -50,7 +51,11 @@ export class PracticeController {
   })
   @ApiOperation({ summary: 'Create a writing attempt' })
   @ApiResponse({ status: 201, description: 'Attempt saved' })
-  @ApiResponse({ status: 400, description: 'Validation error' })
+  @ApiResponse({
+    status: 400,
+    description:
+      'Validation error, or Idempotency-Key header missing/mismatched (code IDEMPOTENCY_HEADER_INVALID)',
+  })
   @ApiResponse({ status: 409, description: 'Idempotency key conflict' })
   @HttpCode(HttpStatus.CREATED)
   async createAttempt(
@@ -58,10 +63,12 @@ export class PracticeController {
     @Headers('idempotency-key') headerKey: string | undefined,
     @Body() dto: CreateAttemptDto,
   ): Promise<{ data: CreateAttemptResponse }> {
-    // Header/body idempotency key must match (PRD 20.6)
-    if (headerKey && headerKey !== dto.idempotencyKey) {
-      // Let the validator/service handle the mismatch via the body key;
-      // the header is advisory. Strict mode could reject here.
+    // Header/body idempotency key must match (PRD 20.6) — enforced, not advisory.
+    if (!headerKey || headerKey !== dto.idempotencyKey) {
+      throw new BadRequestException({
+        code: 'IDEMPOTENCY_HEADER_INVALID',
+        message: 'Idempotency-Key header is required and must match body.idempotencyKey',
+      });
     }
 
     const result = await this.practiceService.createAttempt(req.user.id, dto);

@@ -577,13 +577,19 @@ model AdminAuditLog {
 model SentencePracticeSession {
   id             String   @id @default(uuid()) @db.Uuid
   userId         String?  @map("user_id") @db.Uuid
-  /** Secret for guest sessions (userId null). Returned only at create; required on read/complete/sync. */
+  /**
+   * SHA-256 hex of the issued guest secret for guest sessions (userId null).
+   * The raw secret is returned only at create and required on
+   * read/complete/sync/delete; the plaintext is never persisted.
+   */
   guestToken     String?  @map("guest_token") @db.Text
   originalText   String   @map("original_text") @db.Text
   normalizedText String   @map("normalized_text") @db.Text
   language       String   @db.VarChar(10)
   scriptVariant  String   @map("script_variant") @db.VarChar(40)
   status         String   @default("READY") @db.VarChar(20)
+  /** Guest-session expiry (30 days after create). Null for authed sessions. */
+  expiresAt      DateTime? @map("expires_at") @db.Timestamptz()
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz()
   updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz()
 
@@ -593,6 +599,7 @@ model SentencePracticeSession {
 
   @@index([userId, createdAt(sort: Desc)])
   @@index([status])
+  @@index([expiresAt])
   @@map("sentence_practice_sessions")
 }
 
