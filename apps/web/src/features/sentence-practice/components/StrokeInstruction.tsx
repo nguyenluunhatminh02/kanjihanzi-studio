@@ -2,14 +2,22 @@
 
 /**
  * Stroke instruction panel for sentence practice workspace.
- * Shows current stroke guidance: stroke number, start/end hints from reference
- * stroke anchors, and directional arrow text when available.
+ *
+ * Shows current stroke guidance: stroke number, start/end anchors, and a
+ * direction arrow only when the reference direction is verified (F-10).
+ * Unverified references show an "approximate hint" label instead of a
+ * directional claim the data cannot support.
+ *
+ * The current stroke index comes from the guided-trace state machine
+ * (expectedStrokeIndex), not strokes.length — failed attempts do not
+ * advance the guidance index.
  */
 
 import type { CharacterStrokeData } from '@kanjihanzi/shared';
 
 export interface StrokeInstructionProps {
   strokeData: CharacterStrokeData | null;
+  /** Zero-based index of the stroke expected next (trace) or last drawn. */
   currentStrokeIndex: number;
 }
 
@@ -47,7 +55,10 @@ export function StrokeInstruction({ strokeData, currentStrokeIndex }: StrokeInst
   const stroke = strokeData.strokes[currentStrokeIndex];
   if (!stroke) return null;
 
-  const directionArrow = getDirectionArrow(stroke.startAnchor, stroke.endAnchor);
+  const directionVerified = stroke.directionVerified === true;
+  const directionArrow = directionVerified
+    ? getDirectionArrow(stroke.startAnchor, stroke.endAnchor)
+    : null;
   const totalStrokes = strokeData.strokes.length;
 
   return (
@@ -87,10 +98,15 @@ export function StrokeInstruction({ strokeData, currentStrokeIndex }: StrokeInst
           </div>
         )}
 
-        {stroke.directionVerified && (
+        {directionVerified ? (
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <span className="inline-block h-1.5 w-1.5 rounded-full bg-green-500" />
             <span>Direction verified</span>
+          </div>
+        ) : (
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <span className="inline-block h-1.5 w-1.5 rounded-full bg-amber-500" />
+            <span>Approximate hint — direction not verified</span>
           </div>
         )}
       </div>

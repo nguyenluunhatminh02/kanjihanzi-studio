@@ -18,8 +18,11 @@ async function bootstrap() {
     exclude: ['health', 'health/ready'],
   });
 
-  // CORS configuration from environment
-  const corsOrigins = process.env.CORS_ORIGINS?.split(',') || ['http://localhost:3000'];
+  // CORS configuration from environment (F-19: trim + drop empty entries)
+  const corsOrigins =
+    process.env.CORS_ORIGINS?.split(',')
+      .map((origin) => origin.trim())
+      .filter(Boolean) || ['http://localhost:3000'];
   app.enableCors({
     origin: corsOrigins,
     credentials: true,

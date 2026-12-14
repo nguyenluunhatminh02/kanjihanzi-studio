@@ -7,16 +7,21 @@
  * filled-outline strokes revealed progressively along the median (the
  * industry-standard look used by mainstream kanji/hanzi learning apps).
  *
- * Data: glyph JSON is served from /hanzi-data/{glyph}.json (copied from
- * hanzi-writer-data for ZH and @k1low/hanzi-writer-data-jp for JA by
- * scripts/copy-hanzi-data.mjs). No network CDN, no bundling of 6k+ files.
+ * Data: glyph JSON is served from /hanzi-data/{scriptVariant}/{glyph}.json
+ * (copied per script variant by scripts/copy-hanzi-data.mjs) so Simplified /
+ * Traditional / Japanese standards never overwrite each other. No network CDN,
+ * no bundling of 6k+ files.
+ *
+ * Sizing: self-measures the container via ResizeObserver and renders a square
+ * of min(containerWidth, maxWidth) — never a fixed 480×480 that can overflow
+ * on narrow viewports (F-09).
  *
  * Imperative controls use CustomEvents on the container
  * (canvas:play | canvas:pause | canvas:replay) so PracticeWorkspace's
  * existing contract keeps working.
  */
 
-import { useEffect, useImperativeHandle, useRef, forwardRef, useCallback } from 'react';
+import { useEffect, useImperativeHandle, useRef, forwardRef, useCallback, useState } from 'react';
 import type { ScriptVariant } from '@kanjihanzi/shared';
 import HanziWriter from 'hanzi-writer';
 import type { CharacterJson } from 'hanzi-writer';
@@ -30,31 +35,66 @@ export interface HanziWriterAnimationHandle {
 export interface HanziWriterAnimationProps {
   glyph: string;
   scriptVariant: ScriptVariant | string;
-  width: number;
-  height: number;
+  /** Optional max square size in px (default 480). Container self-measure may yield less. */
+  width?: number;
+  height?: number;
   autoPlay?: boolean;
   className?: string;
   onReady?: () => void;
 }
 
-/** In-memory cache for character JSON — avoids refetch when switching characters. */
+/** Load lifecycle exposed via data-load-state for tests / E2E. */
+export type HanziCharDataState = 'loading' | 'ready' | 'failed';
+
+const DEFAULT_MAX_SIZE = 480;
+
+/** In-memory cache keyed by {scriptVariant}:{glyph} — avoids refetch and cross-variant collision. */
 const charDataCache = new Map<string, Promise<CharacterJson>>();
 
-/** Fetch character JSON from the local public copy. */
-async function loadCharData(char: string): Promise<CharacterJson> {
-  const cached = charDataCache.get(char);
+/** Stable cache key: same glyph under two script variants must be two entries (F-04). */
+export function charDataCacheKey(scriptVariant: string, glyph: string): string {
+  return `${scriptVariant}:${glyph}`;
+}
+
+/** Public asset URL includes the scriptVariant segment (F-04). */
+export function hanziDataUrl(scriptVariant: string, glyph: string): string {
+  return `/hanzi-data/${encodeURIComponent(scriptVariant)}/${encodeURIComponent(glyph)}.json`;
+}
+
+/** Fetch character JSON from the local per-variant public copy. */
+export async function loadCharData(scriptVariant: string, glyph: string): Promise<CharacterJson> {
+  const key = charDataCacheKey(scriptVariant, glyph);
+  const cached = charDataCache.get(key);
   if (cached) return cached;
 
   const promise = (async () => {
-    const res = await fetch(`/hanzi-data/${encodeURIComponent(char)}.json`);
+    const res = await fetch(hanziDataUrl(scriptVariant, glyph));
     if (!res.ok) {
-      throw new Error(`hanzi-writer data not found for "${char}" (${res.status})`);
+      throw new Error(
+        `hanzi-writer data not found for "${scriptVariant}/${glyph}" (${res.status})`,
+      );
     }
     return (await res.json()) as CharacterJson;
   })();
 
-  charDataCache.set(char, promise);
+  charDataCache.set(key, promise);
+  // Evict rejected promises so the next call can retry (F-04/F-11).
+  void promise.catch(() => {
+    if (charDataCache.get(key) === promise) {
+      charDataCache.delete(key);
+    }
+  });
   return promise;
+}
+
+/** Clear the char-data cache (tests / hot reload). */
+export function clearCharDataCache(): void {
+  charDataCache.clear();
+}
+
+/** Current cache entry count (tests / debugging). */
+export function getCharDataCacheSize(): number {
+  return charDataCache.size;
 }
 
 export const HanziWriterAnimation = forwardRef<
@@ -65,7 +105,15 @@ export const HanziWriterAnimation = forwardRef<
   ref,
 ) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const writerHostRef = useRef<HTMLDivElement | null>(null);
   const writerRef = useRef<InstanceType<typeof HanziWriter> | null>(null);
+
+  const [size, setSize] = useState(0);
+  const [loadState, setLoadState] = useState<HanziCharDataState>('loading');
+  // Bumped to force writer recreation after a failed load (manual retry).
+  const [loadAttempt, setLoadAttempt] = useState(0);
+
+  const maxSize = Math.max(1, width ?? DEFAULT_MAX_SIZE);
 
   const play = useCallback(() => {
     const w = writerRef.current;
@@ -81,21 +129,49 @@ export const HanziWriterAnimation = forwardRef<
 
   const replay = useCallback(() => {
     const w = writerRef.current;
-    if (!w) return;
+    if (!w) {
+      // Failed or not yet mounted: retry the data load.
+      setLoadState('loading');
+      setLoadAttempt((n) => n + 1);
+      return;
+    }
     void w.animateCharacter();
   }, []);
 
   useImperativeHandle(ref, () => ({ play, pause, replay }), [play, pause, replay]);
 
-  // Create / recreate the writer when glyph or size changes.
+  // Self-measure container → square size = min(containerWidth, max) (F-09).
   useEffect(() => {
     const el = containerRef.current;
-    if (!el || !glyph || width <= 0 || height <= 0) return;
+    if (!el) return;
+
+    const update = () => {
+      const rect = el.getBoundingClientRect();
+      const measured = rect.width > 0 ? rect.width : maxSize;
+      const next = Math.floor(Math.min(measured, maxSize));
+      setSize((prev) => (prev === next ? prev : next));
+    };
+
+    update();
+
+    if (typeof ResizeObserver === 'undefined') {
+      return;
+    }
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [maxSize]);
+
+  // Create / recreate the writer when glyph, variant, size, or retry changes.
+  useEffect(() => {
+    const el = writerHostRef.current;
+    if (!el || !glyph || size <= 0) return;
+
+    setLoadState('loading');
 
     // Clear previous SVG children (hanzi-writer has no destroy()).
     while (el.firstChild) el.removeChild(el.firstChild);
 
-    const size = Math.floor(Math.min(width, height));
     const writer = HanziWriter.create(el, glyph, {
       width: size,
       height: size,
@@ -113,13 +189,20 @@ export const HanziWriterAnimation = forwardRef<
       strokeWidth: 3,
       outlineWidth: 2,
       charDataLoader: (_char, onComplete, onError) => {
-        loadCharData(_char)
-          .then((data) => onComplete(data))
-          .catch((err) => onError(err));
+        loadCharData(String(scriptVariant), _char)
+          .then((data) => {
+            setLoadState('ready');
+            onComplete(data);
+          })
+          .catch((err: unknown) => {
+            setLoadState('failed');
+            onError(err instanceof Error ? err : new Error(String(err)));
+          });
       },
       onLoadCharDataError: (err) => {
+        setLoadState('failed');
         // eslint-disable-next-line no-console
-        console.warn('[hanzi-writer] load error:', glyph, err);
+        console.warn('[hanzi-writer] load error:', scriptVariant, glyph, err);
       },
     });
 
@@ -134,7 +217,14 @@ export const HanziWriterAnimation = forwardRef<
       while (el.firstChild) el.removeChild(el.firstChild);
       writerRef.current = null;
     };
-  }, [glyph, scriptVariant, width, height, autoPlay, onReady]);
+    // loadAttempt intentionally omitted from lint-disable: it forces retry recreation.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [glyph, scriptVariant, size, autoPlay, onReady, loadAttempt]);
+
+  // Reset load state when the target character changes.
+  useEffect(() => {
+    setLoadState('loading');
+  }, [glyph, scriptVariant]);
 
   // Wire CustomEvents (bubbled from PracticeWorkspace's data-canvas-root).
   useEffect(() => {
@@ -164,20 +254,64 @@ export const HanziWriterAnimation = forwardRef<
     };
   }, [play, pause, replay]);
 
+  const showFallback = loadState === 'failed';
+
   return (
     <div
       ref={containerRef}
       className={className}
       data-hanzi-writer=""
+      data-load-state={loadState}
+      data-script-variant={String(scriptVariant)}
       aria-label={`Stroke order animation for character ${glyph}`}
       style={{
-        width: `${width}px`,
-        height: `${height}px`,
+        width: '100%',
+        height: '100%',
+        maxWidth: `${maxSize}px`,
+        maxHeight: `${height ?? maxSize}px`,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
+        position: 'relative',
       }}
-    />
+    >
+      {/* Writer host: square, centered; hidden while showing fallback. */}
+      <div
+        ref={writerHostRef}
+        style={{
+          width: size > 0 ? `${size}px` : 0,
+          height: size > 0 ? `${size}px` : 0,
+          visibility: showFallback ? 'hidden' : 'visible',
+        }}
+      />
+
+      {/* Visible fallback when character JSON cannot load (F-04). */}
+      {showFallback ? (
+        <div
+          data-testid="hanzi-writer-fallback"
+          role="img"
+          aria-label={`Stroke order unavailable for ${glyph}`}
+          style={{
+            position: 'absolute',
+            inset: 0,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: '#9ca3af',
+            userSelect: 'none',
+          }}
+        >
+          <span
+            style={{
+              fontSize: `${Math.max(32, Math.round((size || maxSize) * 0.55))}px`,
+              lineHeight: 1,
+            }}
+          >
+            {glyph}
+          </span>
+        </div>
+      ) : null}
+    </div>
   );
 });
 

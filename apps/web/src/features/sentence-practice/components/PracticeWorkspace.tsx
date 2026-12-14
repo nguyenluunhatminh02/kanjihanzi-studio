@@ -27,6 +27,7 @@ import { StrokeFeedback } from './StrokeFeedback';
 import { StrokeInstruction } from './StrokeInstruction';
 import { buildCharacterSequence, getCharacterOrdinal } from '../sequence';
 import { dispatchCanvasCommand } from '../hooks/usePracticeSessionSentence';
+import type { TraceModeState } from '../traceMode';
 
 // Canvas Engine is practice-only; keep it out of the shared bundle.
 const WritingCanvas = dynamic(() => import('@/canvas/WritingCanvas'), {
@@ -119,7 +120,17 @@ export interface PracticeWorkspaceProps {
   autoAdvance: boolean;
   setAutoAdvance: (value: boolean) => void;
   /** Progress. */
-  progress: { completed: number; total: number; percent: number } | null;
+  progress: {
+    completed: number;
+    total: number;
+    practiceable: number;
+    unsupported: number;
+    percent: number;
+  } | null;
+  /** Trace mode state (expected stroke index, passed strokes, feedback). */
+  traceState: TraceModeState;
+  /** Session language for lang attributes — never inferred from glyph length. */
+  language: 'ja' | 'zh' | null;
   /** Next practiceable position. */
   nextPosition: number | null;
   /** Previous practiceable position (null when at the first practiceable character). */
@@ -174,6 +185,8 @@ export function PracticeWorkspace({
   autoAdvance,
   setAutoAdvance,
   progress,
+  traceState,
+  language,
   nextPosition,
   prevPosition,
   isSentenceComplete,
@@ -203,7 +216,7 @@ export function PracticeWorkspace({
     }
   }, [nextPosition, router, sessionId]);
 
-  const currentStrokeIndex = strokes.length;
+  const currentStrokeIndex = mode === 'TRACE' ? traceState.expectedStrokeIndex : strokes.length;
 
   // Character sequence for the sidebar.
   // isCurrent must key off char.position — characters excludes punctuation so
@@ -267,9 +280,16 @@ export function PracticeWorkspace({
       <div className="container mx-auto px-4 py-8">
         <div className="mx-auto max-w-2xl rounded-lg border bg-card p-8 text-center">
           <div className="mb-4 text-5xl">🎉</div>
-          <h2 className="mb-2 text-2xl font-bold">Sentence Complete!</h2>
+          <h2 className="mb-2 text-2xl font-bold">Completed all supported characters</h2>
           <p className="mb-6 text-muted-foreground">
-            You have practiced all characters in this sentence.
+            You have practiced every character in this sentence that has stroke data.
+            {progress && progress.unsupported > 0 && (
+              <>
+                {' '}
+                {progress.unsupported} unsupported{' '}
+                {progress.unsupported === 1 ? 'character was' : 'characters were'} skipped.
+              </>
+            )}
           </p>
           <Link
             href={`/practice/sentence?session=${sessionId}`}
@@ -320,7 +340,7 @@ export function PracticeWorkspace({
             <h3 className="mb-2 text-sm font-medium text-muted-foreground">Sentence</h3>
             <p
               className="text-lg leading-relaxed"
-              lang={currentCharacter.character.length > 1 ? 'ja' : 'zh'}
+              lang={language ?? 'zh'}
             >
               {originalText}
             </p>
@@ -369,7 +389,14 @@ export function PracticeWorkspace({
             </div>
           </div>
 
-          {progress && <PracticeProgress {...progress} />}
+          {progress && (
+            <PracticeProgress
+              completed={progress.completed}
+              practiceable={progress.practiceable}
+              unsupported={progress.unsupported}
+              percent={progress.percent}
+            />
+          )}
         </aside>
 
         {/* Center: canvas (drawing phase) or evaluation result view */}
@@ -397,6 +424,7 @@ export function PracticeWorkspace({
                   mode={mode}
                   showGuide={showGuide}
                   onStrokesChange={onStrokesChange}
+                  highlightStrokeIndex={mode === 'TRACE' ? traceState.expectedStrokeIndex : null}
                   className={mode === 'ANIMATION' ? 'pointer-events-none opacity-0' : ''}
                 />
                 {mode === 'ANIMATION' && currentCharacter.character ? (
@@ -428,7 +456,10 @@ export function PracticeWorkspace({
                 onSubmit={() => void handleSubmit()}
               />
 
-              <StrokeFeedback errorMessage={completeError} isCompleting={isCompleting} />
+              <StrokeFeedback
+                errorMessage={traceState.feedback ?? completeError}
+                isCompleting={isCompleting}
+              />
             </>
           )}
 

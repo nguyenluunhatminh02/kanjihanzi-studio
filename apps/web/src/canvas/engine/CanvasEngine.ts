@@ -13,6 +13,7 @@ import type {
 } from '../types';
 import { GridRenderer } from '../renderers/GridRenderer';
 import { CharacterRenderer } from '../renderers/CharacterRenderer';
+import { ReferenceStrokeRenderer } from '../renderers/ReferenceStrokeRenderer';
 import { UserStrokeRenderer } from '../renderers/UserStrokeRenderer';
 import { FeedbackRenderer } from '../renderers/FeedbackRenderer';
 
@@ -32,6 +33,8 @@ export class CanvasEngine {
   private mode: CanvasMode = 'FREEHAND';
   private showGuide = true;
   private feedbackOverlay: FeedbackOverlay | null = null;
+  /** Zero-based index of the stroke to highlight in the reference layer (trace mode). */
+  private highlightStrokeIndex: number | null = null;
 
   constructor() {
     this.state = {
@@ -53,6 +56,7 @@ export class CanvasEngine {
     this.renderers = [
       new GridRenderer(),
       new CharacterRenderer(),
+      new ReferenceStrokeRenderer(),
       new UserStrokeRenderer(),
       new FeedbackRenderer(),
     ];
@@ -125,6 +129,12 @@ export class CanvasEngine {
   /** Update feedback overlay. */
   setFeedbackOverlay(overlay: FeedbackOverlay | null): void {
     this.feedbackOverlay = overlay;
+    this.invalidate();
+  }
+
+  /** Update the reference stroke highlight index (trace mode guidance). */
+  setHighlightStrokeIndex(index: number | null): void {
+    this.highlightStrokeIndex = index;
     this.invalidate();
   }
 
@@ -289,6 +299,7 @@ export class CanvasEngine {
       mode: this.mode,
       showGuide: this.showGuide,
       feedbackOverlay: this.feedbackOverlay,
+      highlightStrokeIndex: this.highlightStrokeIndex,
     };
 
     // Render each layer in order

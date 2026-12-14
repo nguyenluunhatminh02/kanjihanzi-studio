@@ -7,11 +7,12 @@
  * Strategy:
  * - Prefer single list query if API supports it (not currently available)
  * - Fall back to N+1 for first 50 characters max to avoid excessive requests
- * - Cache results by characterId
+ * - Cache results by characterId; only definitive 404/missing is cached as
+ *   null — network errors must not poison the cache (F-11).
  */
 
 import type { CharacterDetail, LanguageCode, ScriptVariant } from '@kanjihanzi/shared';
-import { apiClient } from '@/lib/api/client';
+import { apiClient, ApiClientError } from '@/lib/api/client';
 import type { SentenceAnalysisCharacter } from '@kanjihanzi/shared';
 
 /**
@@ -39,6 +40,11 @@ export interface ResolvedCharacter {
  * Fetch character detail by ID.
  * Returns cached data if available.
  *
+ * Caching rules (F-11):
+ * - Success → cache the detail.
+ * - Definitive 404 → cache null (character truly missing).
+ * - Network / 5xx / other errors → do NOT cache; next call retries.
+ *
  * @param characterId - The character's database ID
  * @returns CharacterDetail or null if not found
  */
@@ -51,12 +57,18 @@ export async function fetchCharacterDetail(characterId: string): Promise<Charact
     const res = await apiClient.get<{ data: CharacterDetail }>(
       `/characters/${encodeURIComponent(characterId)}`,
     );
-    const detail = res.data;
+    const detail = res.data ?? null;
     characterCache.set(characterId, detail);
     return detail;
   } catch (error) {
-    // Cache the null result to avoid repeated failed fetches
-    characterCache.set(characterId, null);
+    // Only a definitive 404 is a stable "missing" answer — cache it.
+    // Anything else (fetch TypeError, 5xx, timeout) must not poison the cache.
+    if (error instanceof ApiClientError && error.statusCode === 404) {
+      characterCache.set(characterId, null);
+      return null;
+    }
+    // Drop any stale entry so a later call retries cleanly.
+    characterCache.delete(characterId);
     return null;
   }
 }

@@ -11,9 +11,8 @@
  *   3/4. userStrokeRenderer    — completed + active pointer path
  *   5. feedbackRenderer        — per-stroke pass/fail check/cross markers
  *
- * TODO(engine): compose ReferenceStrokeRenderer in CanvasEngine between
- * CharacterRenderer and UserStrokeRenderer (currently the engine only
- * wires layers 1, 2, 3/4 and 5).
+ * ReferenceStrokeRenderer is composed in CanvasEngine between
+ * CharacterRenderer and UserStrokeRenderer (guided-trace highlight).
  *
  * All entry points are pure draw functions taking CanvasRenderingContext2D
  * + state; the *Renderer classes are thin LayerRenderer adapters so the

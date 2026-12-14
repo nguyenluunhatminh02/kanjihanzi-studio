@@ -2,22 +2,33 @@
 
 /**
  * Practice progress component for sentence practice workspace.
- * Shows session progress: completed/total characters and percentage.
+ *
+ * Primary metric is completed / practiceable (the denominator the learner
+ * can actually finish). Unsupported characters are shown as a secondary
+ * count so the sentence-level total never inflates the progress bar.
  */
 
 export interface PracticeProgressProps {
   completed: number;
-  total: number;
+  /** Characters with stroke data (the real denominator). */
+  practiceable: number;
+  /** Characters without stroke data (secondary note). */
+  unsupported?: number;
   percent: number;
 }
 
-export function PracticeProgress({ completed, total, percent }: PracticeProgressProps) {
+export function PracticeProgress({
+  completed,
+  practiceable,
+  unsupported = 0,
+  percent,
+}: PracticeProgressProps) {
   return (
     <div className="rounded-lg border bg-card p-4">
       <div className="flex items-center justify-between mb-2">
         <span className="text-sm font-medium text-muted-foreground">Progress</span>
         <span className="text-sm font-semibold tabular-nums">
-          {completed} / {total}
+          {completed} / {practiceable}
         </span>
       </div>
 
@@ -31,6 +42,12 @@ export function PracticeProgress({ completed, total, percent }: PracticeProgress
       <p className="mt-2 text-xs text-muted-foreground tabular-nums">
         {percent.toFixed(0)}% complete
       </p>
+
+      {unsupported > 0 && (
+        <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+          {unsupported} unsupported
+        </p>
+      )}
     </div>
   );
 }

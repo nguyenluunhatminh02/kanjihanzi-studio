@@ -33,6 +33,15 @@ import {
   usePracticeStrokeData,
 } from '@/features/writing';
 import { completeCharacter, getSentenceSession } from '../services/practice-session.service';
+import {
+  canSubmitTrace,
+  initialTraceState,
+  onTraceClear,
+  onTracePenUp,
+  onTraceUndo,
+  strokesForTraceSubmit,
+  type TraceModeState,
+} from '../traceMode';
 
 /** Query keys for sentence-practice session caches. */
 export const sentencePracticeKeys = {
@@ -97,14 +106,24 @@ export interface UsePracticeSessionSentenceResult {
   /** Auto-advance preference (persisted in component state). */
   autoAdvance: boolean;
   setAutoAdvance: (value: boolean) => void;
-  /** Progress x/y from the server. */
-  progress: { completed: number; total: number; percent: number } | null;
+  /** Progress x/y from the server (completed/practiceable/unsupported). */
+  progress: {
+    completed: number;
+    total: number;
+    practiceable: number;
+    unsupported: number;
+    percent: number;
+  } | null;
   /** Next practiceable position after the current one, null when none. */
   nextPosition: number | null;
   /** Previous practiceable position before the current one, null when none. */
   prevPosition: number | null;
   /** True when every practiceable character is completed. */
   isSentenceComplete: boolean;
+  /** Trace mode state (expected stroke index, passed strokes, feedback). */
+  traceState: TraceModeState;
+  /** Session language (ja | zh) for lang attributes — never inferred from glyphs. */
+  language: 'ja' | 'zh' | null;
 }
 
 /**
@@ -166,6 +185,7 @@ export function usePracticeSessionSentence(
   const [isCompleting, setIsCompleting] = useState(false);
   const [completeError, setCompleteError] = useState<string | null>(null);
   const [autoAdvance, setAutoAdvanceState] = useState(true);
+  const [traceState, setTraceState] = useState<TraceModeState>(initialTraceState());
 
   /** Epoch ms when the current drawing attempt started (for durationMs). */
   const attemptStartedAtRef = useRef<number>(Date.now());
@@ -192,6 +212,7 @@ export function usePracticeSessionSentence(
     setSaveError(null);
     setCompleteError(null);
     setIsCompleting(false);
+    setTraceState(initialTraceState());
     attemptStartedAtRef.current = Date.now();
   }, [characterId, position]);
 
@@ -214,25 +235,53 @@ export function usePracticeSessionSentence(
     dispatchCanvasCommand('replay');
   }, []);
 
-  const onStrokesChange = useCallback((next: UserStroke[]) => {
-    setStrokes(next);
-    // Redrawing invalidates a previous evaluation overlay.
-    setEvaluation((prev) => (prev ? null : prev));
-    if (next.length === 0) {
-      attemptStartedAtRef.current = Date.now();
-    }
-  }, []);
+  const onStrokesChange = useCallback(
+    (next: UserStroke[]) => {
+      const prevLength = strokes.length;
+
+      setStrokes(next);
+      // Redrawing invalidates a previous evaluation overlay.
+      setEvaluation((prev) => (prev ? null : prev));
+      if (next.length === 0) {
+        attemptStartedAtRef.current = Date.now();
+        if (mode === 'TRACE') {
+          setTraceState(onTraceClear());
+        }
+        return;
+      }
+
+      if (mode !== 'TRACE') return;
+
+      if (next.length > prevLength) {
+        // New stroke committed — evaluate against the expected reference.
+        const latest = next[next.length - 1];
+        if (latest) {
+          setTraceState((prev) => onTracePenUp(prev, latest, strokeData).state);
+        }
+      } else if (next.length < prevLength && prevLength > 0) {
+        // Undo removed the last committed stroke — un-pass it if needed.
+        const removed = strokes[prevLength - 1];
+        if (removed) {
+          setTraceState((prev) => onTraceUndo(prev, removed.id));
+        }
+      }
+    },
+    [mode, strokes, strokeData],
+  );
 
   const strokeCountLabel = useMemo(
     () => ({
-      current: strokes.length,
+      // Trace mode counts passed strokes (expected index); freehand counts committed strokes.
+      current: mode === 'TRACE' ? traceState.expectedStrokeIndex : strokes.length,
       total: strokeData?.strokeCount ?? strokeData?.strokes.length ?? 0,
     }),
-    [strokes.length, strokeData],
+    [mode, traceState.expectedStrokeIndex, strokes.length, strokeData],
   );
 
   const canSubmit =
-    strokes.length > 0 && strokeData !== null && !isCompleting && phase === 'drawing';
+    mode === 'TRACE'
+      ? canSubmitTrace(traceState, strokeData) && !isCompleting && phase === 'drawing'
+      : strokes.length > 0 && strokeData !== null && !isCompleting && phase === 'drawing';
 
   /**
    * Complete the character on the server and patch the cached session.
@@ -303,7 +352,9 @@ export function usePracticeSessionSentence(
 
     try {
       // Step 1: client-side evaluation.
-      const result = evaluateAttempt(strokes, strokeData);
+      // Trace mode submits only the passed strokes; freehand submits all.
+      const strokesToEvaluate = mode === 'TRACE' ? strokesForTraceSubmit(strokes, traceState) : strokes;
+      const result = evaluateAttempt(strokesToEvaluate, strokeData);
       setEvaluation(result);
       setPhase('result');
 
@@ -325,6 +376,7 @@ export function usePracticeSessionSentence(
           evaluation: result,
           durationMs,
           idempotencyKey: generateIdempotencyKey(),
+          userStrokes: strokes,
         });
         const response = await submitPracticeAttempt(payload);
         writingAttemptId = response?.id || undefined;
@@ -365,6 +417,7 @@ export function usePracticeSessionSentence(
     strokes,
     isAuthenticated,
     mode,
+    traceState,
     completeAfterPass,
   ]);
 
@@ -375,6 +428,7 @@ export function usePracticeSessionSentence(
     setSaveStatus('idle');
     setSaveError(null);
     setCompleteError(null);
+    setTraceState(initialTraceState());
     attemptStartedAtRef.current = Date.now();
     dispatchCanvasCommand('clear');
   }, []);
@@ -393,6 +447,8 @@ export function usePracticeSessionSentence(
     ? {
         completed: session.progress.completed,
         total: session.progress.total,
+        practiceable: session.progress.practiceable,
+        unsupported: Math.max(0, session.progress.total - session.progress.practiceable),
         percent: session.progress.percent,
       }
     : null;
@@ -468,5 +524,7 @@ export function usePracticeSessionSentence(
     nextPosition,
     prevPosition,
     isSentenceComplete,
+    traceState,
+    language: session?.session.language ?? null,
   };
 }

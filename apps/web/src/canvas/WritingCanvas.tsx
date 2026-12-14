@@ -26,6 +26,7 @@ export function WritingCanvas({
   onStrokesChange,
   className = '',
   disabled = false,
+  highlightStrokeIndex,
 }: WritingCanvasProps) {
   // Latest callback without re-binding the input controller.
   const onStrokesChangeRef = useRef(onStrokesChange);
@@ -67,6 +68,10 @@ export function WritingCanvas({
   useEffect(() => {
     engine?.setFeedbackOverlay(feedbackOverlay ?? null);
   }, [engine, feedbackOverlay]);
+
+  useEffect(() => {
+    engine?.setHighlightStrokeIndex(highlightStrokeIndex ?? null);
+  }, [engine, highlightStrokeIndex]);
 
   // Reset strokes when the practice character changes.
   useEffect(() => {

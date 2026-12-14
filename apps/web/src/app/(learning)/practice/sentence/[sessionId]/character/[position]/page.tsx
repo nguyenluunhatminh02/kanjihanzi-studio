@@ -76,6 +76,8 @@ export default function SentencePracticeCharacterPage() {
       autoAdvance={session.autoAdvance}
       setAutoAdvance={session.setAutoAdvance}
       progress={session.progress}
+      traceState={session.traceState}
+      language={session.language}
       nextPosition={session.nextPosition}
       prevPosition={session.prevPosition}
       isSentenceComplete={session.isSentenceComplete}

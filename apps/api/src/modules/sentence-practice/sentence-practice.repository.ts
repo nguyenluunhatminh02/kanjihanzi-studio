@@ -384,6 +384,25 @@ export class SentencePracticeRepository {
     });
     return row?.result ?? null;
   }
+
+  /**
+   * evaluationSource of a caller-owned attempt (F-01 completion gate):
+   * 'SERVER' when re-verified under SERVER_EVAL_VERIFY, 'CLIENT_LOCAL'
+   * for browser-side verdicts (ADR-002). Null when not found / not owned.
+   */
+  async writingAttemptEvaluationSource(
+    id: string,
+    userId: string | null,
+  ): Promise<string | null> {
+    if (!userId) {
+      return null;
+    }
+    const row = await this.prisma.writingAttempt.findFirst({
+      where: { id, userId },
+      select: { evaluationSource: true },
+    });
+    return row?.evaluationSource ?? null;
+  }
 }
 
 /** Re-export Prisma transaction type helpers for service use. */

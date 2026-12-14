@@ -429,6 +429,8 @@ model WritingAttempt {
   result            PracticeResult
   durationMs        Int            @map("duration_ms")
   idempotencyKey    String         @map("idempotency_key") @db.VarChar(100)
+  /// Where the pass/fail verdict was produced: SERVER (re-verified) or CLIENT_LOCAL (browser-side, ADR-002).
+  evaluationSource  String         @default("CLIENT_LOCAL") @db.VarChar(20) @map("evaluation_source")
   createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz()
 
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)

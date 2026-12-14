@@ -379,6 +379,25 @@ export class SentencePracticeService implements OnModuleInit, OnModuleDestroy {
           message: `writingAttemptId must reference a PASSED attempt (got ${attemptResult ?? 'unknown'})`,
         });
       }
+
+      // F-01 completion gate: when SERVER_EVAL_VERIFY is on, only server-
+      // verified attempts may complete a character. CLIENT_LOCAL verdicts
+      // (browser-side, ADR-002) are rejected. Guests stay client-authoritative
+      // (path below unchanged) — they have no ledger row to verify.
+      if (process.env.SERVER_EVAL_VERIFY === 'true') {
+        const evaluationSource = await this.repository.writingAttemptEvaluationSource(
+          writingAttemptId,
+          userId,
+        );
+        if (evaluationSource !== 'SERVER') {
+          throw new BadRequestException({
+            code: 'EVALUATION_NOT_SERVER_VERIFIED',
+            message:
+              'SERVER_EVAL_VERIFY is enabled: completion requires a server-verified ' +
+              `attempt (evaluationSource=${evaluationSource ?? 'unknown'})`,
+          });
+        }
+      }
     } else {
       // Guest path: require an explicit PASSED claim; empty body rejected.
       if (clientResult !== 'PASSED') {

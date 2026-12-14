@@ -37,6 +37,12 @@ export interface WritingCanvasProps {
   feedbackOverlay?: FeedbackOverlay | null;
   /** Callback when user strokes change (stroke completed, undone, cleared). */
   onStrokesChange?: (strokes: UserStroke[]) => void;
+  /**
+   * Zero-based index of the reference stroke to highlight in guided trace
+   * mode (null/undefined = no explicit highlight; ANIMATION falls back to
+   * the playing stroke index).
+   */
+  highlightStrokeIndex?: number | null;
   /** Optional CSS class name. */
   className?: string;
   /** Whether the canvas is disabled (e.g., during animation playback). */
@@ -78,6 +84,12 @@ export interface RenderContext {
   mode: CanvasMode;
   showGuide: boolean;
   feedbackOverlay: FeedbackOverlay | null;
+  /**
+   * Zero-based index of the reference stroke to highlight (guided trace),
+   * or null when no stroke is highlighted. Falls back to the animation
+   * index in ANIMATION mode.
+   */
+  highlightStrokeIndex?: number | null;
 }
 
 /** Layer renderer interface. */

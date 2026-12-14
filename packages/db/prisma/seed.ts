@@ -40,6 +40,10 @@ import { jaSeedMnemonics } from '../../stroke-data/seed/ja/mnemonics';
 import { zhSeedMnemonics } from '../../stroke-data/seed/zh/mnemonics';
 import { JA_SEED_SENTENCES } from '../../stroke-data/seed/ja/sentences';
 import { ZH_SEED_SENTENCES } from '../../stroke-data/seed/zh/sentences';
+import {
+  seedTraditionalChineseCharacters,
+  assertTraditionalCharactersPracticeable,
+} from './seed-traditional';
 
 const prisma = new PrismaClient();
 
@@ -883,6 +887,14 @@ export async function seed(client: PrismaClient = prisma): Promise<void> {
 
   console.log(`[seed] characters: ja=${jaCharMap.size}, zh=${zhCharMap.size}`);
 
+  // --- 4b. Traditional Chinese characters (F-05) -------------------------
+  // Licensed hanzi-writer traditional glyphs (10) + VERIFIED stroke sets.
+  const traditionalCount = await seedTraditionalChineseCharacters(
+    client,
+    hanziWriterSource.id,
+  );
+  console.log(`[seed] traditional characters ensured: ${traditionalCount}`);
+
   // --- 5. Lessons & lesson_characters ------------------------------------
   const jaCurriculum = buildJaCurriculum();
   for (const [levelCode, units] of jaCurriculum) {
@@ -975,6 +987,17 @@ export async function seed(client: PrismaClient = prisma): Promise<void> {
   }
 
   console.log(`[seed] stroke sets: ${strokeSetCount}`);
+
+  // --- 6b. Assert traditional glyphs resolve as practiceable (F-05) ------
+  const traditionalCheck = await assertTraditionalCharactersPracticeable(client);
+  if (traditionalCheck.failures.length > 0) {
+    throw new Error(
+      `[seed] traditional practiceable assertion failed: ${traditionalCheck.failures.join('; ')}`,
+    );
+  }
+  console.log(
+    `[seed] traditional practiceable assertion OK (${traditionalCheck.checked} glyphs)`,
+  );
 
   // --- 7. Admin user -----------------------------------------------------
   await upsertAdminUser(client);

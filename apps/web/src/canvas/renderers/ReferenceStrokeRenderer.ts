@@ -246,10 +246,22 @@ export function referenceStrokeRenderer(
 /** Layer adapter so the engine can compose the pure draw function. */
 export class ReferenceStrokeRenderer implements LayerRenderer {
   render(context: RenderContext): void {
-    const { ctx, width, height, strokeData, state } = context;
+    const { ctx, width, height, strokeData, state, mode, highlightStrokeIndex } = context;
 
-    // During animation the active stroke is the highlight target.
-    const highlightIndex = context.mode === 'ANIMATION' ? state.animation.currentStrokeIndex : null;
+    // Priority: explicit trace highlight > animation active stroke > none.
+    let highlightIndex: number | null = null;
+    if (highlightStrokeIndex !== undefined && highlightStrokeIndex !== null) {
+      highlightIndex = highlightStrokeIndex;
+    } else if (mode === 'ANIMATION') {
+      highlightIndex = state.animation.currentStrokeIndex;
+    }
+
+    // Only paint when we have a highlight target (guided trace or animation).
+    // Without one, CharacterRenderer already draws the faint guide — painting
+    // again here would double-draw the reference layer.
+    if (highlightIndex === null) {
+      return;
+    }
 
     referenceStrokeRenderer(ctx, {
       width,

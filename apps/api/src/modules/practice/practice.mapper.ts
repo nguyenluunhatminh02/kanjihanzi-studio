@@ -29,6 +29,7 @@ export class PracticeMapper {
       overallScore: Number(attempt.overallScore),
       durationMs: attempt.durationMs,
       result: attempt.result,
+      evaluationSource: attempt.evaluationSource as PracticeAttemptRecord['evaluationSource'],
       createdAt: attempt.createdAt.toISOString(),
     };
   }

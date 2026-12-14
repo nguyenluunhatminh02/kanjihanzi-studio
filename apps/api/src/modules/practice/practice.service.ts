@@ -1,4 +1,4 @@
-import { Injectable, Logger, NotFoundException, BadRequestException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { isAbsolute, normalize, resolve, sep } from 'node:path';
 import type {
@@ -21,9 +21,26 @@ import type { CreateAttemptDto } from './dto/create-attempt.dto';
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
 
+/** True when SERVER_EVAL_VERIFY is explicitly enabled (fail-closed gate). */
+function serverEvalEnabled(): boolean {
+  return process.env.SERVER_EVAL_VERIFY === 'true';
+}
+
+type MasterySnapshot = {
+  result: 'PASSED' | 'NEEDS_IMPROVEMENT';
+  overallScore: number;
+  failedErrorCodes: string[];
+};
+
 /**
  * Practice service (PRD sections 18.3, 20.6, 24.2).
  * Orchestrates validation, idempotency, persistence and mastery updates.
+ *
+ * Evaluation integrity (PR-1 F-01): when SERVER_EVAL_VERIFY=true the server
+ * re-runs evaluateAttempt BEFORE any DB write and fails closed — missing
+ * strokes/geometry/evaluator errors reject the request instead of silently
+ * trusting the client. Attempts record evaluationSource (SERVER vs
+ * CLIENT_LOCAL).
  */
 @Injectable()
 export class PracticeService {
@@ -39,18 +56,24 @@ export class PracticeService {
   /**
    * Create attempt (PRD section 20.6).
    * - Validates payload shape and consistency
-   * - Enforces idempotency via (userId, idempotencyKey)
-   * - Verifies character, lesson, dataset version
-   * - Persists attempt + strokes + progress update atomically
+   * - Enforces idempotency via (userId, idempotencyKey), including P2002 races
+   * - Verifies character (PUBLISHED), lesson, dataset version
+   * - F-02: totalStrokes must match the canonical VERIFIED stroke set
+   * - F-01: when SERVER_EVAL_VERIFY=true, re-evaluates BEFORE any DB write
+   * - Persists attempt + counters + mastery update atomically
    * - Computes mastery status per PRD 24.2
    */
   async createAttempt(userId: string, dto: CreateAttemptDto): Promise<CreateAttemptResponse> {
     // 1. Validate stroke-level consistency (PRD 20.6 server validation)
     this.validator.validate(dto);
 
-    // 2. Idempotency: if key already used by this user, return existing
+    // 1b. F-21: userStrokes bounds (range + size caps) whenever present
+    this.validator.validateUserStrokes(dto.userStrokes);
+
+    // 2. Idempotency: same key + same payload replays; different payload → 409
     const existing = await this.repository.findByIdempotencyKey(userId, dto.idempotencyKey);
     if (existing) {
+      this.assertIdempotencyPayloadMatch(dto, existing);
       this.logger.debug(`Idempotency replay for user ${userId} key ${dto.idempotencyKey}`);
       return this.mapper.toCreateResponse(
         existing.id,
@@ -60,7 +83,7 @@ export class PracticeService {
       );
     }
 
-    // 3. Validate references (character exists, lesson published if provided)
+    // 3. Validate references (character PUBLISHED, lesson published if provided)
     await this.repository.validateReferences(dto.characterId, dto.lessonId);
 
     // 4. Dataset version must be known (PRD 20.6)
@@ -75,83 +98,142 @@ export class PracticeService {
       });
     }
 
-    // 5. Compute mastery status from recent window (PRD 24.2)
+    // 5. F-02 (always-on): load canonical VERIFIED stroke set and require
+    //    dto.totalStrokes to match its strokeCount.
+    const strokeSet = await this.repository.findStrokeSetForEvaluation(
+      dto.characterId,
+      dto.datasetVersion,
+    );
+    if (strokeSet && dto.totalStrokes !== strokeSet.strokeCount) {
+      throw new BadRequestException({
+        code: 'TOTAL_STROKES_MISMATCH',
+        message:
+          `totalStrokes (${dto.totalStrokes}) does not match canonical stroke count ` +
+          `(${strokeSet.strokeCount}) for character ${dto.characterId}`,
+      });
+    }
+
+    // 6. F-01: server-side evaluation BEFORE any DB write (fail closed).
+    let evaluationSource: 'SERVER' | 'CLIENT_LOCAL' = 'CLIENT_LOCAL';
+    if (serverEvalEnabled()) {
+      this.verifyEvaluationOrFailClosed(dto, strokeSet);
+      evaluationSource = 'SERVER';
+    }
+
+    // 7. Load mastery window (read-only) then persist attempt + atomic
+    //    counters + in-transaction mastery recompute (F-15).
     const priorProgress = await this.repository.findUserProgress(userId, dto.characterId);
     const masterySnapshots = await this.loadMasterySnapshots(userId, dto.characterId);
 
-    // Include the current attempt in the snapshot window
-    const currentSnapshot = {
+    const currentSnapshot: MasterySnapshot = {
       result: dto.result as 'PASSED' | 'NEEDS_IMPROVEMENT',
       overallScore: dto.overallScore,
       failedErrorCodes: dto.strokeResults
         .filter((stroke) => !stroke.passed)
         .flatMap((stroke) => stroke.errors),
     };
-    const snapshotsWithCurrent = [currentSnapshot, ...masterySnapshots];
+    const snapshotsWithCurrent: MasterySnapshot[] = [currentSnapshot, ...masterySnapshots];
 
-    let outcome = this.mastery.compute(snapshotsWithCurrent);
-    if (priorProgress) {
-      outcome = this.mastery.preserveMastered(outcome, priorProgress.status, currentSnapshot);
-    }
-
-    // 6. Persist attempt + strokes + progress in one transaction
-    const attemptId = await this.repository.createAttemptWithProgress({
-      userId,
-      characterId: dto.characterId,
-      lessonId: dto.lessonId,
-      attemptMode: dto.mode,
-      datasetVersion: dto.datasetVersion,
-      algorithmVersion: dto.algorithmVersion,
-      totalStrokes: dto.totalStrokes,
-      passedStrokes: dto.passedStrokes,
-      mistakeCount: dto.mistakeCount,
-      overallScore: dto.overallScore,
-      result: dto.result,
-      durationMs: dto.durationMs,
-      idempotencyKey: dto.idempotencyKey,
-      strokeResults: dto.strokeResults,
-      progress: {
-        status: outcome.status,
-        masteryScore: outcome.masteryScore,
+    let attemptId: string;
+    try {
+      attemptId = await this.repository.createAttemptWithProgress({
+        userId,
+        characterId: dto.characterId,
+        lessonId: dto.lessonId,
+        attemptMode: dto.mode,
+        datasetVersion: dto.datasetVersion,
+        algorithmVersion: dto.algorithmVersion,
+        totalStrokes: dto.totalStrokes,
+        passedStrokes: dto.passedStrokes,
+        mistakeCount: dto.mistakeCount,
+        overallScore: dto.overallScore,
+        result: dto.result,
+        durationMs: dto.durationMs,
+        idempotencyKey: dto.idempotencyKey,
+        evaluationSource,
+        strokeResults: dto.strokeResults,
         lastPracticedAt: new Date(),
-      },
-    });
+        recomputeProgress: ({ priorStatus }) => {
+          // Runs inside the transaction AFTER the atomic counter increment.
+          // priorStatus comes from the row read inside the same transaction;
+          // snapshots were loaded read-only just before the write.
+          let outcome = this.mastery.compute(snapshotsWithCurrent);
+          const statusForPreserve = priorStatus ?? priorProgress?.status;
+          if (statusForPreserve) {
+            outcome = this.mastery.preserveMastered(outcome, statusForPreserve, currentSnapshot);
+          }
+          return outcome;
+        },
+      });
+    } catch (err) {
+      // F-16: unique-key race on (userId, idempotencyKey) → replay or 409.
+      if (this.isUniqueViolation(err)) {
+        const raced = await this.repository.findByIdempotencyKey(userId, dto.idempotencyKey);
+        if (raced && this.payloadMatchesAttempt(dto, raced)) {
+          this.logger.debug(
+            `Idempotency P2002 replay for user ${userId} key ${dto.idempotencyKey}`,
+          );
+          return this.mapper.toCreateResponse(
+            raced.id,
+            raced.result,
+            raced.overallScore,
+            false,
+          );
+        }
+        throw new ConflictException({
+          code: 'IDEMPOTENCY_CONFLICT',
+          message: 'Idempotency key already used with a different payload',
+        });
+      }
+      throw err;
+    }
 
     this.logger.log(
-      `Saved attempt ${attemptId} for user ${userId} character ${dto.characterId} status=${outcome.status}`,
+      `Saved attempt ${attemptId} for user ${userId} character ${dto.characterId} ` +
+        `source=${evaluationSource}`,
     );
-
-    // 7. Optional server-side evaluation verification (SERVER_EVAL_VERIFY)
-    if (process.env.SERVER_EVAL_VERIFY === 'true' && dto.userStrokes?.length) {
-      await this.verifyEvaluation(attemptId, dto);
-    }
 
     return this.mapper.toCreateResponse(attemptId, dto.result, dto.overallScore, true);
   }
 
   /**
-   * Server-side evaluation verification (PRD 20.6 + ADR-002 second-pass review).
-   * Re-runs evaluateAttempt on the submitted userStrokes and compares with the
-   * client-reported result. Rejects forged PASSED claims; logs mismatches.
+   * F-01 fail-closed verification. Runs BEFORE any DB write so a forged
+   * PASSED never leaves an orphan attempt or mastery bump.
+   *
+   * Rejects with:
+   * - EVALUATION_REQUIRED    when userStrokes is missing/empty
+   * - EVALUATION_UNAVAILABLE when no VERIFIED stroke set / reference geometry
+   * - EVALUATION_FAILED       when the evaluator itself throws
+   * - EVALUATION_MISMATCH     when client claims PASSED but server disagrees
    */
-  private async verifyEvaluation(attemptId: string, dto: CreateAttemptDto): Promise<void> {
-    const strokeSet = await this.repository.findStrokeSetForEvaluation(
-      dto.characterId,
-      dto.datasetVersion,
-    );
+  private verifyEvaluationOrFailClosed(
+    dto: CreateAttemptDto,
+    strokeSet: Awaited<ReturnType<PracticeRepository['findStrokeSetForEvaluation']>>,
+  ): void {
+    if (!dto.userStrokes?.length) {
+      throw new BadRequestException({
+        code: 'EVALUATION_REQUIRED',
+        message: 'userStrokes is required when SERVER_EVAL_VERIFY is enabled',
+      });
+    }
+
     if (!strokeSet) {
-      this.logger.warn(
-        `Cannot verify attempt ${attemptId}: stroke set not found for ${dto.characterId}@${dto.datasetVersion}`,
-      );
-      return;
+      throw new BadRequestException({
+        code: 'EVALUATION_UNAVAILABLE',
+        message:
+          `No VERIFIED stroke set for character ${dto.characterId}@${dto.datasetVersion}; ` +
+          'server evaluation cannot run',
+      });
     }
 
     const reference = this.loadReferenceGeometry(strokeSet);
     if (!reference) {
-      this.logger.warn(
-        `Cannot verify attempt ${attemptId}: no reference geometry for ${dto.characterId}@${dto.datasetVersion}`,
-      );
-      return;
+      throw new BadRequestException({
+        code: 'EVALUATION_UNAVAILABLE',
+        message:
+          `No reference geometry for character ${dto.characterId}@${dto.datasetVersion}; ` +
+          'server evaluation cannot run',
+      });
     }
 
     const strokeData: CharacterStrokeData = {
@@ -164,9 +246,14 @@ export class PracticeService {
       strokes: reference.strokes,
     };
 
-    const userStrokes: UserStroke[] = dto.userStrokes!.map((s, i) => ({
+    const userStrokes: UserStroke[] = dto.userStrokes.map((s, i) => ({
       id: s.id ?? `stroke-${i}`,
-      points: s.points.map((p) => ({ x: p.x, y: p.y, timestamp: p.timestamp, pressure: p.pressure })),
+      points: s.points.map((p) => ({
+        x: p.x,
+        y: p.y,
+        timestamp: p.timestamp,
+        pressure: p.pressure,
+      })),
       startedAt: s.startedAt ?? 0,
       endedAt: s.endedAt ?? 0,
     }));
@@ -176,20 +263,23 @@ export class PracticeService {
       serverResult = evaluateAttempt(userStrokes, strokeData);
     } catch (err) {
       this.logger.error(
-        `Server evaluation failed for attempt ${attemptId}: ${err instanceof Error ? err.message : String(err)}`,
+        `Server evaluation failed for character ${dto.characterId}: ` +
+          `${err instanceof Error ? err.message : String(err)}`,
       );
-      return;
+      throw new BadRequestException({
+        code: 'EVALUATION_FAILED',
+        message: 'Server-side evaluation could not run',
+      });
     }
 
     const clientPassed = dto.result === 'PASSED';
     const serverPassed = serverResult.result === 'PASSED';
     const scoreDiff = Math.abs(dto.overallScore - serverResult.overallScore);
 
-    // Critical: client claims PASSED but server says otherwise -> reject
     if (clientPassed && !serverPassed) {
       this.logger.warn(
-        `EVALUATION_MISMATCH attempt ${attemptId}: client=PASSED server=${serverResult.result} ` +
-        `(score client=${dto.overallScore} server=${serverResult.overallScore})`,
+        `EVALUATION_MISMATCH character=${dto.characterId}: client=PASSED server=${serverResult.result} ` +
+          `(score client=${dto.overallScore} server=${serverResult.overallScore})`,
       );
       throw new BadRequestException({
         code: 'EVALUATION_MISMATCH',
@@ -197,11 +287,10 @@ export class PracticeService {
       });
     }
 
-    // Tolerance: log warning if score differs by more than 5 points or bucket differs
-    if (scoreDiff > 5 || (clientPassed !== serverPassed)) {
+    if (scoreDiff > 5 || clientPassed !== serverPassed) {
       this.logger.warn(
-        `EVALUATION_DRIFT attempt ${attemptId}: client=${dto.result}(score=${dto.overallScore}) ` +
-        `server=${serverResult.result}(score=${serverResult.overallScore})`,
+        `EVALUATION_DRIFT character=${dto.characterId}: client=${dto.result}(score=${dto.overallScore}) ` +
+          `server=${serverResult.result}(score=${serverResult.overallScore})`,
       );
     }
   }
@@ -212,8 +301,7 @@ export class PracticeService {
    * Seed/import rows keep geometry in the immutable asset JSON referenced by
    * `assetKey` (the `strokes` column is only populated by the admin import
    * endpoint), so fall back to the asset file when the column is empty.
-   * Returns null when neither source has usable geometry — verification is
-   * then skipped rather than treating every attempt as a mismatch.
+   * Returns null when neither source has usable geometry.
    */
   private loadReferenceGeometry(strokeSet: {
     characterId: string;
@@ -287,6 +375,66 @@ export class PracticeService {
       }
     }
     return null;
+  }
+
+  /** True when err is a Prisma unique-constraint violation (P2002). */
+  private isUniqueViolation(err: unknown): boolean {
+    return (
+      typeof err === 'object' &&
+      err !== null &&
+      'code' in err &&
+      (err as { code?: unknown }).code === 'P2002'
+    );
+  }
+
+  /** Payload identity fields used for idempotency replay comparison (F-16). */
+  private payloadMatchesAttempt(
+    dto: CreateAttemptDto,
+    existing: {
+      characterId: string;
+      lessonId?: string | null;
+      mode?: string;
+      attemptMode?: string;
+      datasetVersion: string;
+      algorithmVersion: string;
+      totalStrokes: number;
+      passedStrokes: number;
+      mistakeCount: number;
+      /** Prisma Decimal | number | string — coerced via Number(). */
+      overallScore: unknown;
+      result: string;
+      durationMs: number;
+      strokes?: Array<{ strokeIndex: number }>;
+    },
+  ): boolean {
+    const existingMode = existing.mode ?? existing.attemptMode;
+    return (
+      existing.characterId === dto.characterId &&
+      (existing.lessonId ?? null) === (dto.lessonId ?? null) &&
+      existingMode === dto.mode &&
+      existing.datasetVersion === dto.datasetVersion &&
+      existing.algorithmVersion === dto.algorithmVersion &&
+      existing.totalStrokes === dto.totalStrokes &&
+      existing.passedStrokes === dto.passedStrokes &&
+      existing.mistakeCount === dto.mistakeCount &&
+      Number(existing.overallScore) === dto.overallScore &&
+      existing.result === dto.result &&
+      existing.durationMs === dto.durationMs &&
+      (existing.strokes?.length ?? dto.strokeResults.length) === dto.strokeResults.length
+    );
+  }
+
+  /** F-16: replay only when the stored attempt matches; otherwise 409. */
+  private assertIdempotencyPayloadMatch(
+    dto: CreateAttemptDto,
+    existing: Parameters<PracticeService['payloadMatchesAttempt']>[1],
+  ): void {
+    if (!this.payloadMatchesAttempt(dto, existing)) {
+      throw new ConflictException({
+        code: 'IDEMPOTENCY_CONFLICT',
+        message: 'Idempotency key already used with a different payload',
+      });
+    }
   }
 
   /** List attempts for a user with cursor pagination (PRD section 20.6). */

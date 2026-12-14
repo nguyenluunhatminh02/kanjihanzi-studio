@@ -149,6 +149,7 @@ export async function findSeededCharacter(languageCode: 'ja' | 'zh' = 'ja') {
 /**
  * Build a fully consistent PASSED attempt payload (PRD section 20.6):
  * every stroke passed, score above the pass threshold, zero mistakes.
+ * `userStrokes` is optional and only needed under SERVER_EVAL_VERIFY (F-01).
  */
 export function buildPassedAttempt(input: {
   characterId: string;
@@ -174,7 +175,15 @@ export function buildPassedAttempt(input: {
       strokeIndex: index,
       score: 100,
       passed: true,
-      errors: [],
+      errors: [] as string[],
     })),
+    userStrokes: undefined as
+      | Array<{
+          id?: string;
+          points: Array<{ x: number; y: number; timestamp: number; pressure?: number }>;
+          startedAt?: number;
+          endedAt?: number;
+        }>
+      | undefined,
   };
 }

@@ -53,7 +53,10 @@ export class UserStrokeDto {
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => PointerSampleDto)
-  @ArrayMaxSize(5000)
+  // Structural ceiling only — F-21 contract caps (64 strokes / 50k points)
+  // are enforced in PracticeValidator so the response carries
+  // USER_STROKES_TOO_LARGE rather than a generic class-validator error.
+  @ArrayMaxSize(128)
   points!: PointerSampleDto[];
 
   @ApiPropertyOptional({ description: 'Stroke start epoch ms' })
@@ -199,6 +202,8 @@ export class CreateAttemptDto {
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => UserStrokeDto)
-  @ArrayMaxSize(64)
+  // Structural ceiling only — F-21 caps are enforced in PracticeValidator
+  // (USER_STROKES_TOO_LARGE), so this sits above the contract limit of 64.
+  @ArrayMaxSize(128)
   userStrokes?: UserStrokeDto[];
 }

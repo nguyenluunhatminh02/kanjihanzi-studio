@@ -34,14 +34,18 @@ export class PracticeRepository {
     });
   }
 
-  /** Character must exist; lesson (when provided) must exist and be published. */
+  /** Character must exist and be published; lesson (when provided) must exist and be published. */
   async validateReferences(characterId: string, lessonId?: string): Promise<void> {
     const character = await this.prisma.character.findUnique({
       where: { id: characterId },
-      select: { id: true },
+      select: { id: true, status: true },
     });
     if (!character) {
       throw new NotFoundException('Character not found');
+    }
+    // F-17: unpublished characters are not practiceable — hide behind 404.
+    if (character.status !== 'PUBLISHED') {
+      throw new NotFoundException('Character is not published');
     }
 
     if (lessonId) {
@@ -70,13 +74,15 @@ export class PracticeRepository {
   }
 
   /**
-   * Load the stroke set for a character + dataset version so the server
-   * can re-run evaluateAttempt (SERVER_EVAL_VERIFY). Returns null when the
-   * version is not known for this character.
+   * Load the canonical VERIFIED stroke set for a character + dataset version
+   * so the server can enforce totalStrokes (F-02) and re-run evaluateAttempt
+   * (F-01 / SERVER_EVAL_VERIFY). Deterministic ordering — never a bare
+   * findFirst. Returns null when no VERIFIED set exists for the version.
    */
   async findStrokeSetForEvaluation(characterId: string, datasetVersion: string) {
     return this.prisma.characterStrokeSet.findFirst({
-      where: { characterId, datasetVersion },
+      where: { characterId, datasetVersion, qualityStatus: 'VERIFIED' },
+      orderBy: [{ datasetVersion: 'desc' }, { createdAt: 'desc' }],
       select: {
         characterId: true,
         strokeCount: true,
@@ -101,7 +107,11 @@ export class PracticeRepository {
   }
 
   /**
-   * Persist attempt + strokes + progress update atomically (PRD sections 14.5, 24.2).
+   * Persist attempt + counters + mastery update atomically (PRD sections 14.5, 24.2).
+   *
+   * F-15: progress counters use atomic `{ increment: 1 }` (no read-modify-write
+   * of raw numbers) and the mastery status/score recompute runs inside the same
+   * transaction AFTER the increment, reading the incremented row back.
    * Returns the created attempt id.
    */
   async createAttemptWithProgress(input: {
@@ -118,6 +128,8 @@ export class PracticeRepository {
     result: PracticeResult;
     durationMs: number;
     idempotencyKey: string;
+    /** F-01: SERVER when re-verified, CLIENT_LOCAL when browser-side only. */
+    evaluationSource: string;
     strokeResults: Array<{
       strokeIndex: number;
       score: number;
@@ -125,11 +137,16 @@ export class PracticeRepository {
       errors: string[];
       metrics?: Record<string, number>;
     }>;
-    progress: {
-      status: ProgressStatus;
-      masteryScore: number;
-      lastPracticedAt: Date;
-    };
+    lastPracticedAt: Date;
+    /**
+     * Recompute mastery inside the transaction after the atomic increment.
+     * Receives the incremented counters plus the prior status (null on create).
+     */
+    recomputeProgress: (ctx: {
+      practiceCount: number;
+      successfulCount: number;
+      priorStatus: ProgressStatus | null;
+    }) => { status: ProgressStatus; masteryScore: number };
   }): Promise<string> {
     const attempt = await this.prisma.$transaction(async (tx) => {
       const created = await tx.writingAttempt.create({
@@ -147,6 +164,7 @@ export class PracticeRepository {
           result: input.result,
           durationMs: input.durationMs,
           idempotencyKey: input.idempotencyKey,
+          evaluationSource: input.evaluationSource,
           strokes: {
             create: input.strokeResults.map((stroke) => ({
               strokeIndex: stroke.strokeIndex,
@@ -166,13 +184,10 @@ export class PracticeRepository {
             characterId: input.characterId,
           },
         },
-        select: { practiceCount: true, successfulCount: true },
+        select: { status: true },
       });
 
-      const practiceCount = (existing?.practiceCount ?? 0) + 1;
-      const successfulCount =
-        (existing?.successfulCount ?? 0) + (input.result === 'PASSED' ? 1 : 0);
-
+      // F-15: atomic increments — never read raw counters and write them back.
       await tx.userCharacterProgress.upsert({
         where: {
           userId_characterId: {
@@ -181,20 +196,48 @@ export class PracticeRepository {
           },
         },
         update: {
-          status: input.progress.status,
-          practiceCount,
-          successfulCount,
-          masteryScore: input.progress.masteryScore,
-          lastPracticedAt: input.progress.lastPracticedAt,
+          practiceCount: { increment: 1 },
+          successfulCount: { increment: input.result === 'PASSED' ? 1 : 0 },
+          lastPracticedAt: input.lastPracticedAt,
         },
         create: {
           userId: input.userId,
           characterId: input.characterId,
-          status: input.progress.status,
-          practiceCount,
-          successfulCount,
-          masteryScore: input.progress.masteryScore,
-          lastPracticedAt: input.progress.lastPracticedAt,
+          status: 'LEARNING',
+          practiceCount: 1,
+          successfulCount: input.result === 'PASSED' ? 1 : 0,
+          masteryScore: 0,
+          lastPracticedAt: input.lastPracticedAt,
+        },
+      });
+
+      // Read the incremented row, then recompute mastery in the same transaction.
+      const incremented = await tx.userCharacterProgress.findUnique({
+        where: {
+          userId_characterId: {
+            userId: input.userId,
+            characterId: input.characterId,
+          },
+        },
+        select: { practiceCount: true, successfulCount: true },
+      });
+
+      const outcome = input.recomputeProgress({
+        practiceCount: incremented?.practiceCount ?? 1,
+        successfulCount: incremented?.successfulCount ?? 0,
+        priorStatus: existing?.status ?? null,
+      });
+
+      await tx.userCharacterProgress.update({
+        where: {
+          userId_characterId: {
+            userId: input.userId,
+            characterId: input.characterId,
+          },
+        },
+        data: {
+          status: outcome.status,
+          masteryScore: outcome.masteryScore,
         },
       });
 
@@ -250,6 +293,7 @@ export class PracticeRepository {
         overallScore: true,
         durationMs: true,
         result: true,
+        evaluationSource: true,
         createdAt: true,
       },
     });
@@ -283,6 +327,7 @@ export class PracticeRepository {
         overallScore: true,
         durationMs: true,
         result: true,
+        evaluationSource: true,
         createdAt: true,
       },
     });

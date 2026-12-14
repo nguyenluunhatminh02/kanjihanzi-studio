@@ -3,11 +3,13 @@
  */
 
 import type { PracticeAttemptSummary, PracticeMode, PracticeResult } from '../domain/types';
-import type { AttemptStrokeResult } from '../domain/stroke';
+import type { AttemptStrokeResult, UserStroke } from '../domain/stroke';
 
 /**
  * POST /practice/attempts request body (PRD section 20.6 example).
  * Sent with an `Idempotency-Key` header matching `idempotencyKey`.
+ * `userStrokes` carries raw pointer trajectories for optional server-side
+ * re-evaluation (SERVER_EVAL_VERIFY); never persisted.
  */
 export interface CreateAttemptRequest {
   idempotencyKey: string;
@@ -23,6 +25,7 @@ export interface CreateAttemptRequest {
   durationMs: number;
   result: PracticeResult;
   strokeResults: AttemptStrokeResult[];
+  userStrokes?: UserStroke[];
 }
 
 /** POST /practice/attempts success payload (PRD section 20.6 example). */
@@ -48,6 +51,8 @@ export interface PracticeAttemptRecord extends PracticeAttemptSummary {
   id: string;
   /** ISO-8601 UTC. */
   createdAt: string;
+  /** F-01: where the pass/fail verdict was produced (SERVER or CLIENT_LOCAL). */
+  evaluationSource?: 'SERVER' | 'CLIENT_LOCAL';
 }
 
 /** Attempt detail for GET /practice/attempts/:id. */

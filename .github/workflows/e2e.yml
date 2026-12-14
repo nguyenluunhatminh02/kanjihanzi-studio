@@ -1,7 +1,7 @@
 # Optional E2E workflow (PRD section 28.4, Playwright scenarios).
 #
 # Runs the Playwright suite in apps/web against a stacked API + PostgreSQL.
-# Not part of the required PR checks — trigger manually or when e2e files change.
+# Not part of the required PR checks — trigger manually or when app code changes.
 
 name: E2E
 
@@ -11,6 +11,10 @@ on:
     paths:
       - 'apps/web/e2e/**'
       - 'apps/web/playwright.config.ts'
+      - 'apps/web/src/**'
+      - 'apps/api/src/**'
+      - 'packages/**'
+      - 'packages/db/prisma/**'
       - '.github/workflows/e2e.yml'
 
 concurrency:

@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import type { CreateAttemptRequestInput } from '@kanjihanzi/shared';
-import type { CreateAttemptDto } from './dto/create-attempt.dto';
+import type { CreateAttemptDto, UserStrokeDto } from './dto/create-attempt.dto';
 
 /** Known stroke error codes (PRD section 17.10). */
 const STROKE_ERROR_CODES = new Set([
@@ -14,6 +14,10 @@ const STROKE_ERROR_CODES = new Set([
   'INSUFFICIENT_COVERAGE',
 ]);
 
+/** F-21 caps: max submitted strokes and total pointer samples. */
+const MAX_USER_STROKES = 64;
+const MAX_USER_STROKE_POINTS = 50_000;
+
 /**
  * Attempt payload validator (PRD section 20.6 server validation).
  * Enforces stroke index bounds/uniqueness, error-code allow-list and
@@ -21,7 +25,8 @@ const STROKE_ERROR_CODES = new Set([
  *
  * Scores and pass/fail flags are client-side practice feedback per ADR-002:
  * this validator checks structural consistency of the submitted summary, it
- * does NOT re-verify stroke geometry server-side.
+ * does NOT re-verify stroke geometry server-side (geometry re-verification
+ * lives in PracticeService under SERVER_EVAL_VERIFY / F-01).
  */
 @Injectable()
 export class PracticeValidator {
@@ -92,6 +97,71 @@ export class PracticeValidator {
         code: 'INVALID_STROKE_RESULTS',
         message: 'Attempt payload failed validation',
         details: errors.map((message) => ({ message })),
+      });
+    }
+  }
+
+  /**
+   * F-21: validate raw userStrokes trajectories when present.
+   * - Each point: x,y in [0,1] (normalized contract), pressure in [0,1]
+   *   when provided, timestamps non-negative.
+   * - Size caps: <= 64 strokes, <= 50_000 total points.
+   * Rejects with USER_STROKES_OUT_OF_RANGE / USER_STROKES_TOO_LARGE.
+   */
+  validateUserStrokes(userStrokes: UserStrokeDto[] | undefined): void {
+    if (!userStrokes?.length) return;
+
+    if (userStrokes.length > MAX_USER_STROKES) {
+      throw new BadRequestException({
+        code: 'USER_STROKES_TOO_LARGE',
+        message: `userStrokes must not exceed ${MAX_USER_STROKES} strokes (got ${userStrokes.length})`,
+      });
+    }
+
+    let totalPoints = 0;
+    for (const [strokeIndex, stroke] of userStrokes.entries()) {
+      totalPoints += stroke.points.length;
+      for (const [pointIndex, point] of stroke.points.entries()) {
+        const where = `userStrokes[${strokeIndex}].points[${pointIndex}]`;
+        if (point.x < 0 || point.x > 1 || point.y < 0 || point.y > 1) {
+          throw new BadRequestException({
+            code: 'USER_STROKES_OUT_OF_RANGE',
+            message: `${where} x/y must be in [0,1] (got x=${point.x}, y=${point.y})`,
+          });
+        }
+        if (point.pressure !== undefined && (point.pressure < 0 || point.pressure > 1)) {
+          throw new BadRequestException({
+            code: 'USER_STROKES_OUT_OF_RANGE',
+            message: `${where} pressure must be in [0,1] (got ${point.pressure})`,
+          });
+        }
+        if (point.timestamp < 0) {
+          throw new BadRequestException({
+            code: 'USER_STROKES_OUT_OF_RANGE',
+            message: `${where} timestamp must be non-negative (got ${point.timestamp})`,
+          });
+        }
+      }
+      if (stroke.startedAt !== undefined && stroke.startedAt < 0) {
+        throw new BadRequestException({
+          code: 'USER_STROKES_OUT_OF_RANGE',
+          message: `userStrokes[${strokeIndex}].startedAt must be non-negative`,
+        });
+      }
+      if (stroke.endedAt !== undefined && stroke.endedAt < 0) {
+        throw new BadRequestException({
+          code: 'USER_STROKES_OUT_OF_RANGE',
+          message: `userStrokes[${strokeIndex}].endedAt must be non-negative`,
+        });
+      }
+    }
+
+    if (totalPoints > MAX_USER_STROKE_POINTS) {
+      throw new BadRequestException({
+        code: 'USER_STROKES_TOO_LARGE',
+        message:
+          `userStrokes must not exceed ${MAX_USER_STROKE_POINTS} total points ` +
+          `(got ${totalPoints})`,
       });
     }
   }

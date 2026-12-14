@@ -98,6 +98,8 @@ export interface BuildAttemptPayloadInput {
   evaluation: AttemptEvaluation;
   durationMs: number;
   idempotencyKey: string;
+  /** Raw pointer trajectories for optional server-side re-evaluation (F-01). */
+  userStrokes?: UserStroke[];
 }
 
 /** Build the POST /practice/attempts body from an evaluation (shared with sentence practice). */
@@ -118,6 +120,8 @@ export function buildAttemptPayload(input: BuildAttemptPayloadInput): CreateAtte
     durationMs: Math.max(0, Math.round(input.durationMs)),
     result: input.evaluation.result,
     strokeResults: buildStrokeResults(input.evaluation),
+    // F-01: include raw trajectories when available for server-side verification.
+    ...(input.userStrokes ? { userStrokes: input.userStrokes } : {}),
   };
 }
 
@@ -268,6 +272,7 @@ export function usePracticeSession(options: UsePracticeSessionOptions): UsePract
           evaluation: result,
           durationMs,
           idempotencyKey: generateIdempotencyKey(),
+          userStrokes: strokes,
         });
 
         await submitPracticeAttempt(payload);

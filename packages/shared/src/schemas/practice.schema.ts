@@ -33,6 +33,32 @@ export const strokeErrorCodeSchema = z.enum([
 
 const uuidSchema = z.string().uuid();
 
+/** Normalized pointer sample: x/y in [0,1], non-negative timestamp, optional pressure 0..1. */
+const pointerSampleSchema = z
+  .object({
+    x: z.number().min(0).max(1),
+    y: z.number().min(0).max(1),
+    timestamp: z.number().min(0),
+    pressure: z.number().min(0).max(1).optional(),
+  })
+  .strict();
+
+/** Raw user stroke for SERVER_EVAL_VERIFY (never persisted).
+ * Mirrors the UserStroke domain type: id/startedAt/endedAt are required so
+ * the inferred payload type stays assignable to CreateAttemptRequest. */
+const userStrokeSchema = z
+  .object({
+    id: z.string(),
+    points: z.array(pointerSampleSchema).max(5000),
+    startedAt: z.number().min(0),
+    endedAt: z.number().min(0),
+  })
+  .strict();
+
+/** Contract caps for userStrokes payloads (PR-1 F-21). */
+export const USER_STROKES_MAX_STROKES = 64;
+export const USER_STROKES_MAX_POINTS = 50_000;
+
 const strokeEvaluationMetricsSchema = z
   .object({
     startDistance: z.number().nonnegative().optional(),
@@ -70,6 +96,7 @@ export const createAttemptRequestSchema = z
     durationMs: z.number().int().min(0),
     result: practiceResultSchema,
     strokeResults: z.array(attemptStrokeResultSchema).max(64),
+    userStrokes: z.array(userStrokeSchema).max(USER_STROKES_MAX_STROKES).optional(),
   })
   .strict()
   .superRefine((value, ctx) => {
@@ -87,6 +114,18 @@ export const createAttemptRequestSchema = z
         path: ['strokeResults'],
         message: 'strokeResults must not exceed totalStrokes',
       });
+    }
+
+    // F-21: cap total pointer samples across all submitted strokes.
+    if (value.userStrokes) {
+      const totalPoints = value.userStrokes.reduce((sum, stroke) => sum + stroke.points.length, 0);
+      if (totalPoints > USER_STROKES_MAX_POINTS) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['userStrokes'],
+          message: `userStrokes must not exceed ${USER_STROKES_MAX_POINTS} total points`,
+        });
+      }
     }
 
     // strokeIndex uniqueness + bounds for ALL non-empty strokeResults.

@@ -86,3 +86,10 @@ export type ReviewSuggestedAction = 'PRACTICE' | 'REVIEW' | 'FOCUS_MISTAKES';
 
 /** Stroke-asset quality tier (PRD section 16.8). */
 export type StrokeQualityStatus = 'VERIFIED' | 'REVIEWED' | 'UNVERIFIED';
+
+/**
+ * Where an attempt's pass/fail verdict was produced (PR-1 F-01).
+ * SERVER = re-verified server-side (SERVER_EVAL_VERIFY); CLIENT_LOCAL =
+ * browser-side evaluation only (ADR-002 default).
+ */
+export type EvaluationSource = 'SERVER' | 'CLIENT_LOCAL';

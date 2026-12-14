@@ -1,81 +1,94 @@
-# seed/ja — Japanese Kanji synthetic stroke seed data
+# seed/ja — Japanese Kanji stroke seed data
 
-**This directory contains synthetic seed data for development and pipeline testing only.**
+Licensed KanjiVG stroke-order assets for the Japanese track, with a clear
+fallback chain. **Do not treat this directory as synthetic-only.**
 
-The stroke geometry in these files is **NOT authoritative**. Every asset is marked:
+## Source priority
 
-- `qualityStatus: "UNVERIFIED"`
-- `directionVerified: false`
-- `source.license: "UNVERIFIED-SEED"`
+1. **KanjiVG** (primary, current corpus) — https://kanjivg.tagaini.net/
+   - License: **CC BY-SA 3.0** (attribution required; adaptations share-alike)
+   - Copyright (C) 2009/2010/2011 Ulrich Apel
+   - Asset `qualityStatus`: **REVIEWED**, `directionVerified: true`
+   - `source.license`: `"CC BY-SA 3.0"`
+   - Ingested via `scripts/import-kanjivg.ts` / the KanjiVG adapter
+   - DB seed marks ingested KanjiVG sets as **VERIFIED** (public stroke endpoint)
 
-Do **not** use these centerlines for production stroke-order evaluation. They exist so the
-handwriting pipeline (import, validation, publishing, animation, evaluation) has something
-to consume before a licensed corpus is integrated.
+2. **HanziWriter fallback** — for glyphs missing from KanjiVG when a licensed
+   hanzi-writer-data entry is available (same APL provenance as the ZH corpus).
+
+3. **Synthetic placeholders (last resort only)** — deterministic centerlines
+   generated from `(glyph, strokeCount)` when no licensed source has the glyph:
+   - `qualityStatus: "UNVERIFIED"`
+   - `directionVerified: false`
+   - `source.license: "UNVERIFIED-SEED"`
+   - Never use these for production stroke-order evaluation.
+
+## Current counts (2026-12-14)
+
+| Source     | Files | qualityStatus | License        |
+| ---------- | ----- | ------------- | -------------- |
+| KanjiVG    | 125   | REVIEWED      | CC BY-SA 3.0   |
+| HanziWriter| 0     | —             | APL (unused)   |
+| Synthetic  | 0     | —             | UNVERIFIED-SEED|
+| **Total**  | **125** | all REVIEWED |                |
+
+All 125 catalog entries currently resolve to KanjiVG assets. Synthetic
+generation remains available inside `index.ts` but is not part of the shipped
+corpus.
 
 ## Contents
 
 ```
 seed/ja/
-  index.ts          Deterministic generator (100 N5-oriented Kanji)
-  index.json        Emitted index listing every generated asset
-  kanji/            Emitted JSON files, one per character (named by Unicode hex)
+  characters.ts     Seed character metadata (readings/meanings) for the track
+  index.ts          Deterministic generator + catalog (see Regenerating)
+  index.json        Emitted index listing every generated/imported asset
+  mnemonics.ts      Optional mnemonic stories
+  sentences.ts      Optional example sentences
+  kanji/            Emitted JSON files, one per character (Unicode hex name)
   README.md         This file
 ```
 
-## Catalog
-
-100 beginner Kanji selected from JLPT N5 vocabulary, covering:
-
-- Numbers: 一二三四五六七八九十百千万円
-- Elements/nature: 日月火水木金土山川田天雨雪風花林森空
-- Body: 人口手目耳足
-- Directions: 上下左右中東南西北
-- People/family: 男女子
-- Time: 年今时分午前後間時
-- Common verbs/actions: 見行来出休立書読話聞食
-- Places: 駅町村市県本国内外
-- School/learning: 学校名問
-- Adjectives/colors: 大小多少高安新古長白黒青赤
-- Objects: 車
-
-Stroke counts follow standard Japanese Kanji dictionaries (Jouyou Kanji).
-
 ## Geometry
 
-- Coordinate system: 1000 x 1000 (normalized to 0..1 in the shared `NormalizedPoint` contract).
-- Centerlines are synthetic polylines generated deterministically from `(glyph, strokeCount)`.
-- Each stroke has plausible start/end anchors and a centerline of 8–16 sampled points.
-- Stroke count per character matches the catalog value exactly.
+- Coordinate system: KanjiVG native **109 × 109** (normalized to 0..1 in the
+  shared `NormalizedPoint` contract on the client).
+- Each stroke: directional `centerline`, start/end anchors, outline path.
+- Stroke count per character matches the catalog / KanjiVG source exactly.
 
 ## Dataset metadata
 
-| Field               | Value               |
-| ------------------- | ------------------- |
-| `writingStandard`   | `JAPANESE_STANDARD` |
-| `datasetVersion`    | `seed-2026.01`      |
-| `scriptVariant`     | `JAPANESE_KANJI`    |
-| `languageCode`      | `ja`                |
-| `qualityStatus`     | `UNVERIFIED`        |
-| `directionVerified` | `false`             |
+| Field               | Value (KanjiVG assets)   |
+| ------------------- | ------------------------ |
+| `writingStandard`   | `JAPANESE_STANDARD`      |
+| `datasetVersion`    | `hanziwriter-2.0.1` / KanjiVG import version |
+| `scriptVariant`     | `JAPANESE_KANJI`         |
+| `languageCode`      | `ja`                     |
+| `qualityStatus`     | `REVIEWED`               |
+| `directionVerified` | `true`                   |
+| `source.license`    | `CC BY-SA 3.0`           |
 
 ## Regenerating
 
 ```bash
+# 1. Rebuild the catalog + any synthetic fallbacks (deterministic)
 npx tsx packages/stroke-data/seed/ja/index.ts
+
+# 2. Re-import licensed KanjiVG over the synthetic layer (REQUIRED after step 1)
+npx tsx packages/stroke-data/scripts/import-kanjivg.ts
+
+# 3. Refresh the public asset copy + re-seed the DB
+node scripts/verify-stroke-assets.mjs
+npm run db:seed --workspace=@kanjihanzi/db
 ```
 
-This re-emits all 100 JSON files and `index.json`. Output is deterministic: running
-twice produces byte-identical files.
+**Warning:** running only step 1 rebuilds synthetic assets and would clobber
+KanjiVG imports. Always run step 2 afterwards. Output of step 1 alone is
+deterministic (byte-identical on re-run).
 
-## Replacing with real data
+## Attribution (required when redistributing)
 
-When a licensed stroke-order corpus becomes available (e.g. KanjiVG with proper
-attribution, or a commercial Japanese stroke-order dataset), replace these files
-by:
-
-1. Importing through `POST /admin/stroke-data/import` with the real source metadata.
-2. Running validation (`POST /admin/stroke-data/:id/validate`).
-3. Publishing (`POST /admin/stroke-data/:id/publish`).
-
-The seed files can then be deleted or archived. The pipeline contract
-(`CharacterStrokeData` from `@kanjihanzi/shared`) is the same.
+- KanjiVG by Ulrich Apel — https://kanjivg.tagaini.net/
+- Licensed under CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0/
+- Copyright (C) 2009/2010/2011 Ulrich Apel
+- See also `apps/api/public/strokes/LICENSE` and `packages/stroke-data/NOTICE`
