@@ -99,6 +99,10 @@ export default function PracticeCharacterPage() {
         characterPosition={characterPosition}
         glyph={glyph}
         meaning={meaning}
+        readings={character?.readings}
+        language={character?.language === 'ja' ? 'JAPANESE' : character?.language === 'zh' ? 'CHINESE' : undefined}
+        scriptVariant={character?.scriptVariant}
+        level={lesson?.levelId ?? null}
         strokeData={strokeData}
         isLoading={isLoading}
         errorMessage={errorMessage}

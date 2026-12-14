@@ -20,6 +20,7 @@ import { getStrokeErrorTip, primaryError } from '@/canvas/feedback';
 import { StrokeProvenanceBadge } from '@/canvas/StrokeProvenanceBadge';
 import type { FeedbackOverlay, UserStroke } from '@/canvas/types';
 import { Skeleton } from '@/components/ui';
+import { CharacterInfoPanel } from './CharacterInfoPanel';
 import { PracticeControls } from './PracticeControls';
 import { PracticeResultView } from './PracticeResultView';
 import { usePracticeShortcuts } from './usePracticeShortcuts';
@@ -61,6 +62,14 @@ export interface PracticeWorkspaceProps {
   characterPosition: { current: number; total: number } | null;
   glyph: string;
   meaning: string | null;
+  /** Character readings for info panel (Onyomi/Kunyomi/Pinyin). */
+  readings?: Array<{ type: string; value: string }>;
+  /** Character language for info panel filtering. */
+  language?: 'JAPANESE' | 'CHINESE';
+  /** Script variant for info panel. */
+  scriptVariant?: string;
+  /** Learning level (only when known from lesson context). */
+  level?: string | null;
   strokeData: CharacterStrokeData | null;
   /** True while stroke geometry or character metadata is loading. */
   isLoading: boolean;
@@ -110,6 +119,10 @@ export function PracticeWorkspace({
   characterPosition,
   glyph,
   meaning,
+  readings,
+  language,
+  scriptVariant,
+  level,
   strokeData,
   isLoading,
   errorMessage,
@@ -279,6 +292,16 @@ export function PracticeWorkspace({
           {meaning ? `, meaning ${meaning}` : ''}
         </span>
       </header>
+
+      {/* Character information panel (PRD 10.5) */}
+      <CharacterInfoPanel
+        glyph={glyph}
+        strokeCount={strokeData?.strokeCount ?? 0}
+        readings={readings}
+        meanings={meaning ? [meaning] : []}
+        language={language}
+        scriptVariant={scriptVariant}
+      />
 
       {/* Canvas root: imperative control events bubble from here.
           When mode === 'ANIMATION we overlay hanzi-writer (polished

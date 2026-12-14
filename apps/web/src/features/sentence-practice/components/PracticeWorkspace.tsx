@@ -20,6 +20,7 @@ import type { UserStroke } from '@kanjihanzi/shared';
 import type { AttemptEvaluation } from '@/canvas/evaluators';
 import type { SaveStatus, WorkspaceMode, WorkspacePhase } from '@/features/writing';
 import { Skeleton } from '@/components/ui';
+import { CharacterInfoPanel } from '@/features/writing/CharacterInfoPanel';
 import { PracticeControls } from '@/features/writing/PracticeControls';
 import { PracticeResultView } from '@/features/writing/PracticeResultView';
 import { PracticeProgress } from './PracticeProgress';
@@ -418,6 +419,14 @@ export function PracticeWorkspace({
             />
           ) : (
             <>
+              {/* Character information panel with sentence position */}
+              <CharacterInfoPanel
+                glyph={currentCharacter.character}
+                strokeCount={strokeData?.strokeCount ?? 0}
+                language={language === 'ja' ? 'JAPANESE' : language === 'zh' ? 'CHINESE' : undefined}
+                scriptVariant={strokeData?.scriptVariant}
+              />
+
               <div data-canvas-root className="relative">
                 <WritingCanvas
                   strokeData={strokeData}
