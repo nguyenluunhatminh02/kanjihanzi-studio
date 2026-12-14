@@ -6,6 +6,7 @@
  * guest-session adopt (sync) flow for authenticated users.
  */
 import type { INestApplication } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import { createTestApp } from './support/app';
 import { assertDatabaseReachable, closeDb, getDb } from './support/db';
 import { API, agentFor, registerUser, TestAgent } from './support/fixtures';
@@ -227,42 +228,196 @@ describe('sentence practice (analyze / session / complete)', () => {
   // ---------------------------------------------------------------------------
 
   describe('POST .../characters/:position/complete', () => {
-    let sessionId: string;
+    /** Guest session — only used to assert the guest-token auth gate. */
+    let guestSessionId: string;
     let guestToken: string;
+    /** Authenticated session — completion requires a real writing attempt. */
+    let sessionId: string;
     let practiceablePosition: number;
+    let practiceableCharacterId: string;
+    /** A second practiceable character (used for the mismatch case). */
+    let otherCharacterId: string;
+
+    /**
+     * Insert a writing_attempts row directly so tests can control
+     * result / ownership / character without going through the evaluator.
+     */
+    async function insertWritingAttempt(opts: {
+      characterId: string;
+      result?: 'PASSED' | 'NEEDS_IMPROVEMENT' | 'INCOMPLETE';
+      ownerId?: string;
+    }) {
+      const result = opts.result ?? 'PASSED';
+      const passed = result === 'PASSED';
+      return getDb().writingAttempt.create({
+        data: {
+          userId: opts.ownerId ?? userId,
+          characterId: opts.characterId,
+          attemptMode: 'FREEHAND',
+          datasetVersion: 'test-dataset',
+          algorithmVersion: 'stroke-eval-1.0.0',
+          totalStrokes: 2,
+          passedStrokes: passed ? 2 : 0,
+          mistakeCount: passed ? 0 : 2,
+          overallScore: passed ? 95 : 40,
+          result,
+          durationMs: 4_000,
+          idempotencyKey: randomUUID(),
+        },
+      });
+    }
 
     beforeAll(async () => {
-      const res = await guest
+      const guestRes = await guest
+        .post(`${API}/sentence-practice/analyze`)
+        .send({ text: ZH_SAMPLE, language: 'zh', scriptVariant: 'CHINESE_SIMPLIFIED' });
+      guestSessionId = guestRes.body.data.sessionId;
+      guestToken = guestRes.body.data.guestToken;
+
+      const res = await authed
         .post(`${API}/sentence-practice/analyze`)
         .send({ text: ZH_SAMPLE, language: 'zh', scriptVariant: 'CHINESE_SIMPLIFIED' });
       sessionId = res.body.data.sessionId;
-      guestToken = res.body.data.guestToken;
 
       const chars = await getDb().sentencePracticeCharacter.findMany({
         where: { sessionId, characterId: { not: null } },
         orderBy: { position: 'asc' },
-        take: 1,
+        take: 2,
       });
-      expect(chars.length).toBe(1);
+      expect(chars.length).toBeGreaterThanOrEqual(2);
       practiceablePosition = chars[0].position;
+      practiceableCharacterId = chars[0].characterId!;
+      otherCharacterId = chars[1].characterId!;
     });
 
     it('403s complete without the guest token', async () => {
       const res = await guest
         .post(
-          `${API}/sentence-practice/sessions/${sessionId}/characters/${practiceablePosition}/complete`,
+          `${API}/sentence-practice/sessions/${guestSessionId}/characters/${practiceablePosition}/complete`,
         )
-        .send({});
+        .send({ writingAttemptId: randomUUID() });
       expect(res.status).toBe(403);
     });
 
-    it('marks one character COMPLETED and records an attempt', async () => {
-      const res = await guest
+    it('404s for a position with no character row', async () => {
+      const res = await authed
+        .post(`${API}/sentence-practice/sessions/${sessionId}/characters/9999/complete`)
+        .send({});
+      expect(res.status).toBe(404);
+      expect(res.body).toMatchObject({ code: 'NOT_FOUND' });
+    });
+
+    it('400 MISSING_ATTEMPT when writingAttemptId is absent', async () => {
+      const res = await authed
         .post(
           `${API}/sentence-practice/sessions/${sessionId}/characters/${practiceablePosition}/complete`,
         )
+        .send({});
+
+      expect(res.status).toBe(400);
+      expect(res.body).toMatchObject({ code: 'MISSING_ATTEMPT' });
+
+      // Nothing was mutated by the rejected call.
+      const row = await getDb().sentencePracticeCharacter.findUnique({
+        where: { sessionId_position: { sessionId, position: practiceablePosition } },
+      });
+      expect(row?.practiceStatus).toBe('NOT_STARTED');
+    });
+
+    it('400 ATTEMPT_NOT_PASSED when the attempt did not pass', async () => {
+      const attempt = await insertWritingAttempt({
+        characterId: practiceableCharacterId,
+        result: 'NEEDS_IMPROVEMENT',
+      });
+
+      const res = await authed
+        .post(
+          `${API}/sentence-practice/sessions/${sessionId}/characters/${practiceablePosition}/complete`,
+        )
+        .send({ writingAttemptId: attempt.id });
+
+      expect(res.status).toBe(400);
+      expect(res.body).toMatchObject({ code: 'ATTEMPT_NOT_PASSED' });
+
+      const row = await getDb().sentencePracticeCharacter.findUnique({
+        where: { sessionId_position: { sessionId, position: practiceablePosition } },
+      });
+      expect(row?.practiceStatus).toBe('NOT_STARTED');
+    });
+
+    it('400 ATTEMPT_CHARACTER_MISMATCH when the attempt belongs to another character', async () => {
+      const attempt = await insertWritingAttempt({ characterId: otherCharacterId });
+
+      const res = await authed
+        .post(
+          `${API}/sentence-practice/sessions/${sessionId}/characters/${practiceablePosition}/complete`,
+        )
+        .send({ writingAttemptId: attempt.id });
+
+      expect(res.status).toBe(400);
+      expect(res.body).toMatchObject({ code: 'ATTEMPT_CHARACTER_MISMATCH' });
+    });
+
+    it('400 ATTEMPT_NOT_FOUND when the attempt is owned by another user', async () => {
+      const other = agentFor(app);
+      const otherUser = await registerUser(other);
+      const attempt = await insertWritingAttempt({
+        characterId: practiceableCharacterId,
+        ownerId: otherUser.id,
+      });
+
+      const res = await authed
+        .post(
+          `${API}/sentence-practice/sessions/${sessionId}/characters/${practiceablePosition}/complete`,
+        )
+        .send({ writingAttemptId: attempt.id });
+
+      expect(res.status).toBe(400);
+      expect(res.body).toMatchObject({ code: 'ATTEMPT_NOT_FOUND' });
+    });
+
+    it('400 MISSING_ATTEMPT for a guest session with an empty body', async () => {
+      const res = await guest
+        .post(
+          `${API}/sentence-practice/sessions/${guestSessionId}/characters/${practiceablePosition}/complete`,
+        )
         .set('X-Sentence-Guest-Token', guestToken)
         .send({});
+
+      expect(res.status).toBe(400);
+      expect(res.body).toMatchObject({ code: 'MISSING_ATTEMPT' });
+    });
+
+    it('guest completes with explicit clientResult PASSED (client-side evaluation)', async () => {
+      const res = await guest
+        .post(
+          `${API}/sentence-practice/sessions/${guestSessionId}/characters/${practiceablePosition}/complete`,
+        )
+        .set('X-Sentence-Guest-Token', guestToken)
+        .send({ clientResult: 'PASSED' });
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.progress.completed).toBeGreaterThanOrEqual(1);
+
+      const row = await getDb().sentencePracticeCharacter.findUnique({
+        where: {
+          sessionId_position: {
+            sessionId: guestSessionId,
+            position: practiceablePosition,
+          },
+        },
+      });
+      expect(row?.practiceStatus).toBe('COMPLETED');
+    });
+
+    it('marks one character COMPLETED and links the PASSED writing attempt', async () => {
+      const attempt = await insertWritingAttempt({ characterId: practiceableCharacterId });
+
+      const res = await authed
+        .post(
+          `${API}/sentence-practice/sessions/${sessionId}/characters/${practiceablePosition}/complete`,
+        )
+        .send({ writingAttemptId: attempt.id });
 
       expect(res.status).toBe(200);
       expect(res.body.data.session.id).toBe(sessionId);
@@ -279,6 +434,7 @@ describe('sentence practice (analyze / session / complete)', () => {
       });
       expect(attempts).toHaveLength(1);
       expect(attempts[0].completedAt).not.toBeNull();
+      expect(attempts[0].writingAttemptId).toBe(attempt.id);
 
       // Session lifecycle flipped to IN_PROGRESS (not yet all completed).
       const session = await getDb().sentencePracticeSession.findUnique({
@@ -288,26 +444,19 @@ describe('sentence practice (analyze / session / complete)', () => {
     });
 
     it('is idempotent-ish: completing again creates another attempt row', async () => {
-      const res = await guest
+      const attempt = await insertWritingAttempt({ characterId: practiceableCharacterId });
+
+      const res = await authed
         .post(
           `${API}/sentence-practice/sessions/${sessionId}/characters/${practiceablePosition}/complete`,
         )
-        .set('X-Sentence-Guest-Token', guestToken)
-        .send({});
+        .send({ writingAttemptId: attempt.id });
 
       expect(res.status).toBe(200);
       const attempts = await getDb().sentencePracticeAttempt.count({
         where: { sessionId },
       });
       expect(attempts).toBeGreaterThanOrEqual(2);
-    });
-
-    it('404s for a position with no character row', async () => {
-      const res = await guest
-        .post(`${API}/sentence-practice/sessions/${sessionId}/characters/9999/complete`)
-        .set('X-Sentence-Guest-Token', guestToken)
-        .send({});
-      expect(res.status).toBe(404);
     });
   });
 

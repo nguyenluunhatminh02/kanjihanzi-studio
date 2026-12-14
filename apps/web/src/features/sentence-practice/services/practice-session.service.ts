@@ -119,11 +119,19 @@ export async function getSessionProgress(sessionId: string): Promise<SentencePra
 /**
  * Mark one session character as completed.
  * POST /sentence-practice/sessions/:sessionId/characters/:position/complete
+ *
+ * `writingAttemptId` links the completion to the writing_attempts ledger row
+ * saved earlier in the submit flow (accepted by the API DTO alongside the
+ * shared complete contract).
  */
 export async function completeCharacter(
   sessionId: string,
   characterPosition: number,
-  request: CompleteSentencePracticeRequest,
+  request: CompleteSentencePracticeRequest & {
+    writingAttemptId?: string;
+    /** Guest-only explicit evaluation claim; authed sessions use writingAttemptId. */
+    clientResult?: 'PASSED';
+  },
 ): Promise<CompleteSentencePracticeResponse> {
   const response = await apiClient.post<ApiSuccess<CompleteSentencePracticeResponse>>(
     `/sentence-practice/sessions/${sessionId}/characters/${characterPosition}/complete`,

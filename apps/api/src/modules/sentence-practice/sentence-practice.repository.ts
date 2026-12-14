@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { Prisma } from '@prisma/client';
+import type { PracticeResult, Prisma, ScriptVariant } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 
 /** Glyph resolution result for one analyzed token. */
@@ -26,7 +26,7 @@ export class SentencePracticeRepository {
   constructor(private prisma: PrismaService) {}
 
   /**
-   * Resolve published characters by glyph + language in one query.
+   * Resolve published characters by glyph + language + scriptVariant in one query.
    * Stroke availability: VERIFIED CharacterStrokeSet => AVAILABLE,
    * other sets only => UNVERIFIED, none => MISSING (public stroke endpoint
    * only serves VERIFIED assets).
@@ -34,6 +34,7 @@ export class SentencePracticeRepository {
   async resolvePublishedGlyphs(
     glyphs: string[],
     languageCode: string,
+    scriptVariant: ScriptVariant,
   ): Promise<Map<string, ResolvedGlyph>> {
     const unique = [...new Set(glyphs)];
     const result = new Map<string, ResolvedGlyph>();
@@ -45,11 +46,13 @@ export class SentencePracticeRepository {
       where: {
         glyph: { in: unique },
         languageCode,
+        scriptVariant,
         status: 'PUBLISHED',
       },
       select: {
         id: true,
         glyph: true,
+        scriptVariant: true,
         strokeCount: true,
         strokeSets: {
           select: { qualityStatus: true, strokeCount: true, createdAt: true },
@@ -57,7 +60,15 @@ export class SentencePracticeRepository {
       },
     });
 
-    const byGlyph = new Map(rows.map((row) => [row.glyph, row]));
+    // Prefer an exact scriptVariant match when several rows share a glyph
+    // (the where clause should already narrow this, but be defensive).
+    const byGlyph = new Map<string, (typeof rows)[number]>();
+    for (const row of rows) {
+      const existing = byGlyph.get(row.glyph);
+      if (!existing || row.scriptVariant === scriptVariant) {
+        byGlyph.set(row.glyph, row);
+      }
+    }
     for (const glyph of unique) {
       const row = byGlyph.get(glyph);
       if (!row) {
@@ -245,7 +256,12 @@ export class SentencePracticeRepository {
     );
   }
 
-  /** Progress counters for a session. completed and practiceable share the same population (characterId != null). */
+  /**
+   * Progress counters for a session. completed and practiceable share the same
+   * population: rows with a resolved character AND VERIFIED stroke data
+   * (strokeDataStatus = 'AVAILABLE'). UNVERIFIED / MISSING rows are excluded
+   * so they can never inflate the denominator or the completion gate.
+   */
   async computeProgress(sessionId: string): Promise<{
     completed: number;
     total: number;
@@ -257,13 +273,14 @@ export class SentencePracticeRepository {
     });
 
     const practiceable = await this.prisma.sentencePracticeCharacter.count({
-      where: { sessionId, characterId: { not: null } },
+      where: { sessionId, characterId: { not: null }, strokeDataStatus: 'AVAILABLE' },
     });
 
     const completed = await this.prisma.sentencePracticeCharacter.count({
       where: {
         sessionId,
         characterId: { not: null },
+        strokeDataStatus: 'AVAILABLE',
         practiceStatus: 'COMPLETED',
       },
     });
@@ -272,12 +289,13 @@ export class SentencePracticeRepository {
     return { completed, total, practiceable, percent };
   }
 
-  /** True when every practiceable character is COMPLETED. */
+  /** True when every practiceable (AVAILABLE) character is COMPLETED. */
   async allPracticeableCompleted(sessionId: string): Promise<boolean> {
     const remaining = await this.prisma.sentencePracticeCharacter.count({
       where: {
         sessionId,
         characterId: { not: null },
+        strokeDataStatus: 'AVAILABLE',
         practiceStatus: { not: 'COMPLETED' },
       },
     });
@@ -292,8 +310,9 @@ export class SentencePracticeRepository {
   }
 
   /**
-   * Validate writingAttemptId exists and belongs to the caller (optional link).
-   * Guests cannot link attempts (WritingAttempt.userId is non-null).
+   * Validate writingAttemptId exists and belongs to the caller.
+   * Guests cannot link attempts (WritingAttempt.userId is non-null), so a
+   * guest session always fails this check.
    */
   async writingAttemptExists(id: string, userId: string | null): Promise<boolean> {
     if (!userId) {
@@ -304,6 +323,41 @@ export class SentencePracticeRepository {
       select: { id: true },
     });
     return row !== null;
+  }
+
+  /**
+   * True when the caller-owned attempt was recorded for this exact character.
+   * Guards completeCharacter against linking an attempt that was evaluated for
+   * a different glyph (even within the same session).
+   */
+  async writingAttemptMatchesCharacter(
+    id: string,
+    userId: string | null,
+    characterId: string,
+  ): Promise<boolean> {
+    if (!userId) {
+      return false;
+    }
+    const row = await this.prisma.writingAttempt.findFirst({
+      where: { id, userId, characterId },
+      select: { id: true },
+    });
+    return row !== null;
+  }
+
+  /**
+   * PracticeResult of a caller-owned attempt, or null when the attempt does
+   * not exist / is not owned by the caller.
+   */
+  async writingAttemptResult(id: string, userId: string | null): Promise<PracticeResult | null> {
+    if (!userId) {
+      return null;
+    }
+    const row = await this.prisma.writingAttempt.findFirst({
+      where: { id, userId },
+      select: { result: true },
+    });
+    return row?.result ?? null;
   }
 }
 

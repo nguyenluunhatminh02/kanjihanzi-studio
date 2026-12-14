@@ -5,14 +5,15 @@
  *
  * Loads the session via GET /sentence-practice/sessions/:sessionId, resolves
  * the character at the route position, tracks local workspace state (mode,
- * guide, strokes, completion) and wires character completion through
- * POST .../characters/:position/complete.
+ * guide, strokes, evaluation phase) and runs the full submit pipeline:
+ * evaluate -> save attempt -> complete character (PASSED only).
  *
  * Distinct from features/writing's usePracticeSession (per-character lesson
- * practice) — name kept unique on purpose.
+ * practice) — name kept unique on purpose, but the evaluation/save helpers
+ * are shared rather than forked.
  */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
   CharacterStrokeData,
@@ -20,8 +21,17 @@ import type {
   SentencePracticeSessionResponse,
   UserStroke,
 } from '@kanjihanzi/shared';
-import type { WorkspaceMode } from '@/features/writing';
-import { usePracticeStrokeData } from '@/features/writing/api';
+import { evaluateAttempt } from '@/canvas/evaluators';
+import type { AttemptEvaluation } from '@/canvas/evaluators';
+import { useSession } from '@/features/auth/useSession';
+import type { SaveStatus, WorkspaceMode, WorkspacePhase } from '@/features/writing';
+import {
+  buildAttemptPayload,
+  generateIdempotencyKey,
+  saveGuestAttempt,
+  submitPracticeAttempt,
+  usePracticeStrokeData,
+} from '@/features/writing';
 import { completeCharacter, getSentenceSession } from '../services/practice-session.service';
 
 /** Query keys for sentence-practice session caches. */
@@ -62,14 +72,27 @@ export interface UsePracticeSessionSentenceResult {
   strokes: UserStroke[];
   onStrokesChange: (strokes: UserStroke[]) => void;
   strokeCountLabel: { current: number; total: number };
-  /** True when the character can be submitted (strokes present + geometry). */
+  /** True when the attempt can be submitted (strokes + geometry + drawing phase). */
   canSubmit: boolean;
-  /** Submit: evaluate is NOT forked here — callers run evaluateAttempt. */
+  /** Workspace lifecycle: drawing surface vs evaluation result view. */
+  phase: WorkspacePhase;
+  /** Evaluation result of the current attempt (null until first submit). */
+  evaluation: AttemptEvaluation | null;
+  /** Save status of the current attempt (server or guest store). */
+  saveStatus: SaveStatus;
+  /** Error while saving the attempt to the ledger / guest store. */
+  saveError: string | null;
+  /** True while the submit pipeline (evaluate + save + complete) runs. */
   isCompleting: boolean;
+  /** Error from the complete-character API call. */
   completeError: string | null;
-  /** Mark the current character COMPLETED via the API. */
-  markComplete: () => Promise<boolean>;
-  /** Reset local drawing state (retry). */
+  /**
+   * Evaluate + save the attempt, then complete the character only when the
+   * evaluation PASSED. Resolves true only after a successful completion
+   * (the caller may auto-advance on true).
+   */
+  submit: () => Promise<boolean>;
+  /** Reset local drawing + evaluation state (retry). */
   resetAttempt: () => void;
   /** Auto-advance preference (persisted in component state). */
   autoAdvance: boolean;
@@ -78,6 +101,8 @@ export interface UsePracticeSessionSentenceResult {
   progress: { completed: number; total: number; percent: number } | null;
   /** Next practiceable position after the current one, null when none. */
   nextPosition: number | null;
+  /** Previous practiceable position before the current one, null when none. */
+  prevPosition: number | null;
   /** True when every practiceable character is completed. */
   isSentenceComplete: boolean;
 }
@@ -98,6 +123,7 @@ export function usePracticeSessionSentence(
 ): UsePracticeSessionSentenceResult {
   const { sessionId, position } = options;
   const queryClient = useQueryClient();
+  const { isAuthenticated } = useSession();
 
   const sessionQuery = useQuery({
     queryKey: sentencePracticeKeys.session(sessionId),
@@ -122,7 +148,7 @@ export function usePracticeSessionSentence(
   const isUnsupported =
     character !== null &&
     (character.practiceStatus === 'UNSUPPORTED' ||
-      character.strokeDataStatus === 'MISSING' ||
+      character.strokeDataStatus !== 'AVAILABLE' ||
       characterId === null);
 
   const strokeDataQuery = usePracticeStrokeData(characterId ?? '');
@@ -133,9 +159,16 @@ export function usePracticeSessionSentence(
   const [mode, setModeState] = useState<WorkspaceMode>('TRACE');
   const [showGuide, setShowGuide] = useState(true);
   const [strokes, setStrokes] = useState<UserStroke[]>([]);
+  const [phase, setPhase] = useState<WorkspacePhase>('drawing');
+  const [evaluation, setEvaluation] = useState<AttemptEvaluation | null>(null);
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [isCompleting, setIsCompleting] = useState(false);
   const [completeError, setCompleteError] = useState<string | null>(null);
   const [autoAdvance, setAutoAdvanceState] = useState(true);
+
+  /** Epoch ms when the current drawing attempt started (for durationMs). */
+  const attemptStartedAtRef = useRef<number>(Date.now());
 
   // Restore mode/autoAdvance from the URL query on mount.
   useEffect(() => {
@@ -150,11 +183,16 @@ export function usePracticeSessionSentence(
     else if (auto === '1') setAutoAdvanceState(true);
   }, []);
 
-  // Reset drawing state whenever the practiceable character changes.
+  // Reset drawing/evaluation state whenever the practiceable character changes.
   useEffect(() => {
     setStrokes([]);
+    setPhase('drawing');
+    setEvaluation(null);
+    setSaveStatus('idle');
+    setSaveError(null);
     setCompleteError(null);
     setIsCompleting(false);
+    attemptStartedAtRef.current = Date.now();
   }, [characterId, position]);
 
   const setMode = useCallback((next: WorkspaceMode) => {
@@ -178,6 +216,11 @@ export function usePracticeSessionSentence(
 
   const onStrokesChange = useCallback((next: UserStroke[]) => {
     setStrokes(next);
+    // Redrawing invalidates a previous evaluation overlay.
+    setEvaluation((prev) => (prev ? null : prev));
+    if (next.length === 0) {
+      attemptStartedAtRef.current = Date.now();
+    }
   }, []);
 
   const strokeCountLabel = useMemo(
@@ -188,47 +231,151 @@ export function usePracticeSessionSentence(
     [strokes.length, strokeData],
   );
 
-  const canSubmit = strokes.length > 0 && strokeData !== null && !isCompleting;
+  const canSubmit =
+    strokes.length > 0 && strokeData !== null && !isCompleting && phase === 'drawing';
 
-  const markComplete = useCallback(async (): Promise<boolean> => {
-    if (!session || !character || isCompleting) return false;
-    if (isUnsupported) return false;
+  /**
+   * Complete the character on the server and patch the cached session.
+   * Only called after a PASSED evaluation + successful attempt save.
+   */
+  const completeAfterPass = useCallback(
+    async (writingAttemptId?: string): Promise<boolean> => {
+      if (!session || !character || isCompleting) return false;
+      if (isUnsupported) return false;
+
+      setIsCompleting(true);
+      setCompleteError(null);
+      try {
+        // Authed: link the server ledger row. Guest: explicit PASSED claim
+        // (evaluation is browser-side for guests; backend rejects empty body).
+        const result = await completeCharacter(
+          sessionId,
+          character.position,
+          writingAttemptId ? { writingAttemptId } : { clientResult: 'PASSED' as const },
+        );
+        // Patch the cached session with the server response so the character
+        // sequence and progress update without a refetch.
+        queryClient.setQueryData<SentencePracticeSessionResponse>(
+          sentencePracticeKeys.session(sessionId),
+          (prev) =>
+            prev
+              ? {
+                  session: result.session,
+                  characters: prev.characters.map((c) =>
+                    c.position === character.position
+                      ? { ...c, practiceStatus: 'COMPLETED' as const }
+                      : c,
+                  ),
+                  attempts: prev.attempts,
+                  progress: result.progress,
+                }
+              : prev,
+        );
+        return true;
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'Failed to mark character complete';
+        setCompleteError(message);
+        return false;
+      } finally {
+        setIsCompleting(false);
+      }
+    },
+    [session, character, isCompleting, isUnsupported, sessionId, queryClient],
+  );
+
+  /**
+   * Full submit pipeline (mirrors features/writing usePracticeSession.submit):
+   *   1. evaluateAttempt(strokes, strokeData)
+   *   2. INCOMPLETE -> show feedback, never save/complete
+   *   3. save the attempt (authed: POST /practice/attempts; guest: IndexedDB)
+   *   4. PASSED -> completeCharacter with the saved attempt id (when any)
+   *   5. FAILED/NEEDS_IMPROVEMENT -> show feedback, no completion, retry allowed
+   * Resolves true only when the character was actually completed.
+   */
+  const submit = useCallback(async (): Promise<boolean> => {
+    if (!session || !character || isCompleting || phase !== 'drawing') return false;
+    if (isUnsupported || !characterId || !strokeData || strokes.length === 0) return false;
 
     setIsCompleting(true);
+    setSaveError(null);
     setCompleteError(null);
+    setSaveStatus('saving');
+
     try {
-      const result = await completeCharacter(sessionId, character.position, {});
-      // Patch the cached session with the server response so the character
-      // sequence and progress update without a refetch.
-      queryClient.setQueryData<SentencePracticeSessionResponse>(
-        sentencePracticeKeys.session(sessionId),
-        (prev) =>
-          prev
-            ? {
-                session: result.session,
-                characters: prev.characters.map((c) =>
-                  c.position === character.position
-                    ? { ...c, practiceStatus: 'COMPLETED' as const }
-                    : c,
-                ),
-                attempts: prev.attempts,
-                progress: result.progress,
-              }
-            : prev,
-      );
-      return true;
+      // Step 1: client-side evaluation.
+      const result = evaluateAttempt(strokes, strokeData);
+      setEvaluation(result);
+      setPhase('result');
+
+      // Step 2: incomplete attempts are not saved and never complete.
+      if (result.result === 'INCOMPLETE') {
+        setSaveStatus('idle');
+        return false;
+      }
+
+      // Step 3: persist the attempt (server ledger or guest store).
+      const durationMs = Date.now() - attemptStartedAtRef.current;
+      let writingAttemptId: string | undefined;
+
+      if (isAuthenticated) {
+        const payload = buildAttemptPayload({
+          characterId,
+          mode,
+          strokeData,
+          evaluation: result,
+          durationMs,
+          idempotencyKey: generateIdempotencyKey(),
+        });
+        const response = await submitPracticeAttempt(payload);
+        writingAttemptId = response?.id || undefined;
+        setSaveStatus('saved');
+      } else {
+        await saveGuestAttempt({
+          characterId,
+          overallScore: result.overallScore,
+          result: result.result,
+        });
+        setSaveStatus('saved-local');
+      }
+
+      // Step 4: completion gate — only PASSED completes the character.
+      // FAILED keeps the learner on the result view for a retry.
+      if (result.result !== 'PASSED') {
+        return false;
+      }
+
+      return await completeAfterPass(writingAttemptId);
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to mark character complete';
-      setCompleteError(message);
+      const message = error instanceof Error ? error.message : 'Failed to save attempt';
+      setSaveStatus('error');
+      setSaveError(message);
+      // Keep the result view visible so the learner still gets feedback.
       return false;
     } finally {
       setIsCompleting(false);
     }
-  }, [session, character, isCompleting, isUnsupported, sessionId, queryClient]);
+  }, [
+    session,
+    character,
+    isCompleting,
+    phase,
+    isUnsupported,
+    characterId,
+    strokeData,
+    strokes,
+    isAuthenticated,
+    mode,
+    completeAfterPass,
+  ]);
 
   const resetAttempt = useCallback(() => {
     setStrokes([]);
+    setPhase('drawing');
+    setEvaluation(null);
+    setSaveStatus('idle');
+    setSaveError(null);
     setCompleteError(null);
+    attemptStartedAtRef.current = Date.now();
     dispatchCanvasCommand('clear');
   }, []);
 
@@ -250,21 +397,36 @@ export function usePracticeSessionSentence(
       }
     : null;
 
-  const nextPosition = useMemo(() => {
-    if (!session) return null;
-    const practiceable = session.characters
-      .filter((c) => c.practiceStatus !== 'UNSUPPORTED')
+  /**
+   * Practiceable rows in position order: not UNSUPPORTED and stroke data is
+   * AVAILABLE. Punctuation/gaps in positions are skipped, so next/prev are
+   * derived from this list rather than arithmetic on the raw position.
+   */
+  const practiceableCharacters = useMemo(() => {
+    if (!session) return [];
+    return session.characters
+      .filter((c) => c.practiceStatus !== 'UNSUPPORTED' && c.strokeDataStatus === 'AVAILABLE')
       .sort((a, b) => a.position - b.position);
-    const idx = practiceable.findIndex((c) => c.position === position);
-    if (idx < 0 || idx + 1 >= practiceable.length) return null;
-    return practiceable[idx + 1].position;
-  }, [session, position]);
+  }, [session]);
+
+  const nextPosition = useMemo(() => {
+    const idx = practiceableCharacters.findIndex((c) => c.position === position);
+    if (idx < 0 || idx + 1 >= practiceableCharacters.length) return null;
+    return practiceableCharacters[idx + 1].position;
+  }, [practiceableCharacters, position]);
+
+  const prevPosition = useMemo(() => {
+    const idx = practiceableCharacters.findIndex((c) => c.position === position);
+    if (idx <= 0) return null;
+    return practiceableCharacters[idx - 1].position;
+  }, [practiceableCharacters, position]);
 
   const isSentenceComplete = useMemo(() => {
-    if (!session) return false;
-    const practiceable = session.characters.filter((c) => c.practiceStatus !== 'UNSUPPORTED');
-    return practiceable.length > 0 && practiceable.every((c) => c.practiceStatus === 'COMPLETED');
-  }, [session]);
+    return (
+      practiceableCharacters.length > 0 &&
+      practiceableCharacters.every((c) => c.practiceStatus === 'COMPLETED')
+    );
+  }, [practiceableCharacters]);
 
   const errorMessage = sessionQuery.isError
     ? sessionQuery.error instanceof Error
@@ -292,14 +454,19 @@ export function usePracticeSessionSentence(
     onStrokesChange,
     strokeCountLabel,
     canSubmit,
+    phase,
+    evaluation,
+    saveStatus,
+    saveError,
     isCompleting,
     completeError,
-    markComplete,
+    submit,
     resetAttempt,
     autoAdvance,
     setAutoAdvance,
     progress,
     nextPosition,
+    prevPosition,
     isSentenceComplete,
   };
 }

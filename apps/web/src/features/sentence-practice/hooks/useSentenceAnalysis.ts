@@ -24,15 +24,17 @@ export function useAnalyzeSentence() {
 
   const mutation = useMutation({
     mutationFn: analyzeSentence,
-    onSuccess: (data) => {
+    // AnalyzeSentenceResponse does not echo language/scriptVariant, so thread
+    // the actual values from the request the user submitted (TanStack Query v5).
+    onSuccess: (data, variables) => {
       // Invalidate and prefetch the new session
       queryClient.setQueryData(sentencePracticeKeys.session(data.sessionId), {
         session: {
           id: data.sessionId,
           originalText: data.originalText,
           normalizedText: data.originalText,
-          language: 'ja', // Will be updated from actual request
-          scriptVariant: 'JAPANESE_KANJI',
+          language: variables.language,
+          scriptVariant: variables.scriptVariant,
           status: 'READY',
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),

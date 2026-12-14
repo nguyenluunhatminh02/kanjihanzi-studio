@@ -17,9 +17,11 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useMemo } from 'react';
 import type { CharacterStrokeData } from '@kanjihanzi/shared';
 import type { UserStroke } from '@kanjihanzi/shared';
-import type { WorkspaceMode } from '@/features/writing';
+import type { AttemptEvaluation } from '@/canvas/evaluators';
+import type { SaveStatus, WorkspaceMode, WorkspacePhase } from '@/features/writing';
 import { Skeleton } from '@/components/ui';
 import { PracticeControls } from '@/features/writing/PracticeControls';
+import { PracticeResultView } from '@/features/writing/PracticeResultView';
 import { PracticeProgress } from './PracticeProgress';
 import { StrokeFeedback } from './StrokeFeedback';
 import { StrokeInstruction } from './StrokeInstruction';
@@ -93,10 +95,24 @@ export interface PracticeWorkspaceProps {
   strokeCountLabel: { current: number; total: number };
   /** Can submit the current character. */
   canSubmit: boolean;
-  /** Completion state. */
+  /** Workspace lifecycle: drawing vs evaluation result. */
+  phase: WorkspacePhase;
+  /** Evaluation result of the last submit (null until evaluated). */
+  evaluation: AttemptEvaluation | null;
+  /** Attempt save status (server ledger / guest store). */
+  saveStatus: SaveStatus;
+  /** Attempt save error. */
+  saveError: string | null;
+  /** Submit pipeline running (evaluate + save + complete). */
   isCompleting: boolean;
+  /** Complete-character API error. */
   completeError: string | null;
-  markComplete: () => Promise<boolean>;
+  /**
+   * Evaluate + save + complete (PASSED only). Resolves true only after a
+   * successful completion — callers may auto-advance on true.
+   */
+  submit: () => Promise<boolean>;
+  /** Reset drawing + evaluation state (retry). */
   resetAttempt: () => void;
   /** Auto-advance preference. */
   autoAdvance: boolean;
@@ -105,8 +121,24 @@ export interface PracticeWorkspaceProps {
   progress: { completed: number; total: number; percent: number } | null;
   /** Next practiceable position. */
   nextPosition: number | null;
+  /** Previous practiceable position (null when at the first practiceable character). */
+  prevPosition: number | null;
   /** True when all practiceable characters are completed. */
   isSentenceComplete: boolean;
+}
+
+/** Human-readable save status note for the result view (mirrors writing workspace). */
+function saveStatusNote(status: SaveStatus): string | null {
+  switch (status) {
+    case 'saving':
+      return 'Saving attempt…';
+    case 'saved':
+      return 'Attempt saved to your account.';
+    case 'saved-local':
+      return 'Attempt saved on this device. Sign in to sync your progress.';
+    default:
+      return null;
+  }
 }
 
 export function PracticeWorkspace({
@@ -130,14 +162,19 @@ export function PracticeWorkspace({
   onStrokesChange,
   strokeCountLabel,
   canSubmit,
+  phase,
+  evaluation,
+  saveStatus,
+  saveError,
   isCompleting,
   completeError,
-  markComplete,
+  submit,
   resetAttempt,
   autoAdvance,
   setAutoAdvance,
   progress,
   nextPosition,
+  prevPosition,
   isSentenceComplete,
 }: PracticeWorkspaceProps) {
   const router = useRouter();
@@ -151,12 +188,13 @@ export function PracticeWorkspace({
   }, []);
 
   const handleSubmit = useCallback(async () => {
-    const success = await markComplete();
+    // Auto-advance only after a successful completion (PASSED + API ok).
+    const success = await submit();
     if (success && autoAdvance && nextPosition !== null) {
       // Navigate to the next practiceable character.
       router.push(`/practice/sentence/${sessionId}/character/${nextPosition}`);
     }
-  }, [markComplete, autoAdvance, nextPosition, router, sessionId]);
+  }, [submit, autoAdvance, nextPosition, router, sessionId]);
 
   const handleSkip = useCallback(() => {
     if (nextPosition !== null) {
@@ -213,7 +251,11 @@ export function PracticeWorkspace({
     );
   }
 
-  if (isSentenceComplete) {
+  // The result view replaces the drawing surface, but it must take priority
+  // over the celebration screen so the learner still sees their final score.
+  const showResult = phase === 'result' && evaluation !== null;
+
+  if (isSentenceComplete && !showResult) {
     return (
       <div className="container mx-auto px-4 py-8">
         <div className="mx-auto max-w-2xl rounded-lg border bg-card p-8 text-center">
@@ -301,9 +343,9 @@ export function PracticeWorkspace({
               ))}
             </div>
             <div className="mt-3 flex gap-2">
-              {currentPosition > 0 && (
+              {prevPosition !== null && (
                 <Link
-                  href={`/practice/sentence/${sessionId}/character/${currentPosition - 1}`}
+                  href={`/practice/sentence/${sessionId}/character/${prevPosition}`}
                   className="flex-1 rounded-md border bg-background px-3 py-1.5 text-center text-sm hover:bg-muted"
                 >
                   ← Prev
@@ -323,46 +365,65 @@ export function PracticeWorkspace({
           {progress && <PracticeProgress {...progress} />}
         </aside>
 
-        {/* Center: canvas */}
+        {/* Center: canvas (drawing phase) or evaluation result view */}
         <main className="space-y-4">
-          <div data-canvas-root className="relative">
-            <WritingCanvas
-              strokeData={strokeData}
-              mode={mode}
-              showGuide={showGuide}
-              onStrokesChange={onStrokesChange}
-              className={mode === 'ANIMATION' ? 'pointer-events-none opacity-0' : ''}
+          {showResult && evaluation ? (
+            <PracticeResultView
+              glyph={currentCharacter.character}
+              evaluation={evaluation}
+              saveNote={saveStatusNote(saveStatus)}
+              saveError={saveError ?? completeError}
+              isSubmitting={isCompleting}
+              hasNextCharacter={nextPosition !== null}
+              nextCharacterHref={
+                nextPosition !== null
+                  ? `/practice/sentence/${sessionId}/character/${nextPosition}`
+                  : null
+              }
+              onRetry={resetAttempt}
             />
-            {mode === 'ANIMATION' && currentCharacter.character ? (
-              <div className="absolute inset-0 flex items-center justify-center">
-                <HanziWriterAnimation
-                  glyph={currentCharacter.character}
-                  scriptVariant={strokeData?.scriptVariant ?? 'CHINESE_SIMPLIFIED'}
-                  width={480}
-                  height={480}
-                  autoPlay
+          ) : (
+            <>
+              <div data-canvas-root className="relative">
+                <WritingCanvas
+                  strokeData={strokeData}
+                  mode={mode}
+                  showGuide={showGuide}
+                  onStrokesChange={onStrokesChange}
+                  className={mode === 'ANIMATION' ? 'pointer-events-none opacity-0' : ''}
                 />
+                {mode === 'ANIMATION' && currentCharacter.character ? (
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <HanziWriterAnimation
+                      glyph={currentCharacter.character}
+                      scriptVariant={strokeData?.scriptVariant ?? 'CHINESE_SIMPLIFIED'}
+                      width={480}
+                      height={480}
+                      autoPlay
+                    />
+                  </div>
+                ) : null}
               </div>
-            ) : null}
-          </div>
 
-          <PracticeControls
-            mode={mode}
-            showGuide={showGuide}
-            strokeCurrent={strokeCountLabel.current}
-            strokeTotal={strokeCountLabel.total}
-            canUndo={strokes.length > 0}
-            canSubmit={canSubmit}
-            isSubmitting={isCompleting}
-            onModeChange={setMode}
-            onShowHint={showHint}
-            onReplay={replayAnimation}
-            onUndo={handleUndo}
-            onClear={handleClear}
-            onSubmit={() => void handleSubmit()}
-          />
+              <PracticeControls
+                mode={mode}
+                showGuide={showGuide}
+                strokeCurrent={strokeCountLabel.current}
+                strokeTotal={strokeCountLabel.total}
+                canUndo={strokes.length > 0}
+                canSubmit={canSubmit}
+                isSubmitting={isCompleting}
+                onModeChange={setMode}
+                onShowHint={showHint}
+                onReplay={replayAnimation}
+                onUndo={handleUndo}
+                onClear={handleClear}
+                onSubmit={() => void handleSubmit()}
+              />
 
-          <StrokeFeedback errorMessage={completeError} isCompleting={isCompleting} />
+              <StrokeFeedback errorMessage={completeError} isCompleting={isCompleting} />
+            </>
+          )}
 
           {/* Mobile: character sequence */}
           <div className="lg:hidden">

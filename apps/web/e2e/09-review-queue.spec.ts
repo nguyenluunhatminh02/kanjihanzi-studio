@@ -20,15 +20,11 @@ test.describe('PRD 28.4 Scenario 9: Review queue', () => {
     // Review queue should not crash — at minimum the page is visible
     await expect(page.locator('body')).toBeVisible();
 
-    // Page should contain either an empty state or a list of characters
-    const emptyState = page.locator('text=/no.*due|nothing to review|no.*review/i');
-    const characterList = page.locator('[data-testid="review-item"], [role="listitem"]');
-    const hasEmpty = await emptyState
-      .first()
-      .isVisible({ timeout: 3_000 })
-      .catch(() => false);
-    const hasList = (await characterList.count()) > 0;
-    expect(hasEmpty || hasList).toBe(true);
+    // Page should contain either the empty-state card or the due list.
+    // Fresh accounts have nothing due — DueQueue renders review-empty-state.
+    const emptyState = page.locator('[data-testid="review-empty-state"]');
+    const dueList = page.locator('[aria-label="Due review characters"]');
+    await expect(emptyState.or(dueList).first()).toBeVisible({ timeout: 10_000 });
   });
 
   test('review queue redirects unauthenticated users to login', async ({ page }) => {

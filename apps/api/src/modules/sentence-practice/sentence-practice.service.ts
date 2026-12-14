@@ -70,15 +70,21 @@ export class SentencePracticeService {
     // Resolve only non-whitespace / non-punctuation tokens (task contract).
     const practiceTokens = tokens.filter((token) => !SKIPPED_TOKEN_TYPES.has(token.type));
     const glyphs = practiceTokens.map((token) => token.character);
-    const resolved = await this.repository.resolvePublishedGlyphs(glyphs, languageCode);
+    const resolved = await this.repository.resolvePublishedGlyphs(
+      glyphs,
+      languageCode,
+      request.scriptVariant,
+    );
 
     const characterRows = practiceTokens.map((token) => {
       const match = resolved.get(token.character);
       const characterId = match?.characterId ?? null;
       const strokeDataStatus: SentenceStrokeDataStatus = match?.strokeDataStatus ?? 'MISSING';
-      const practiceStatus: SentenceCharacterPracticeStatus = characterId
-        ? 'NOT_STARTED'
-        : 'UNSUPPORTED';
+      // Practiceable requires BOTH a resolved character row AND VERIFIED stroke
+      // data (AVAILABLE). UNVERIFIED / MISSING stroke data is UNSUPPORTED even
+      // when the character record exists — matches computeProgress below.
+      const practiceStatus: SentenceCharacterPracticeStatus =
+        characterId && strokeDataStatus === 'AVAILABLE' ? 'NOT_STARTED' : 'UNSUPPORTED';
 
       return {
         character: token.character,
@@ -116,7 +122,9 @@ export class SentencePracticeService {
       status: row.practiceStatus,
     }));
 
-    const practiceableCharacters = characterRows.filter((row) => row.characterId !== null).length;
+    const practiceableCharacters = characterRows.filter(
+      (row) => row.practiceStatus !== 'UNSUPPORTED',
+    ).length;
     const unsupportedCharacters = characterRows.length - practiceableCharacters;
 
     this.logger.debug(
@@ -223,6 +231,62 @@ export class SentencePracticeService {
       });
     }
 
+    // A passing evaluation is mandatory: completion must be backed by a real
+    // result (P0 security gate). Authenticated sessions link a server-side
+    // WritingAttempt row; guests cannot own ledger rows (evaluation runs in
+    // the browser per ADR-002), so they must send an explicit PASSED claim.
+    // An empty body is rejected for everyone.
+    const writingAttemptId = body.writingAttemptId;
+    const clientResult = (body as { clientResult?: string }).clientResult;
+
+    if (userId) {
+      // Authenticated path: full server-side verification of the ledger row.
+      if (!writingAttemptId) {
+        throw new BadRequestException({
+          code: 'MISSING_ATTEMPT',
+          message: 'writingAttemptId is required to complete a character',
+        });
+      }
+
+      const owned = await this.repository.writingAttemptExists(writingAttemptId, userId);
+      if (!owned) {
+        throw new BadRequestException({
+          code: 'ATTEMPT_NOT_FOUND',
+          message: 'writingAttemptId does not reference an existing attempt owned by you',
+        });
+      }
+
+      const matchesCharacter = await this.repository.writingAttemptMatchesCharacter(
+        writingAttemptId,
+        userId,
+        row.characterId,
+      );
+      if (!matchesCharacter) {
+        throw new BadRequestException({
+          code: 'ATTEMPT_CHARACTER_MISMATCH',
+          message: 'writingAttemptId was evaluated for a different character',
+        });
+      }
+
+      const attemptResult = await this.repository.writingAttemptResult(writingAttemptId, userId);
+      if (attemptResult !== 'PASSED') {
+        throw new BadRequestException({
+          code: 'ATTEMPT_NOT_PASSED',
+          message: `writingAttemptId must reference a PASSED attempt (got ${attemptResult ?? 'unknown'})`,
+        });
+      }
+    } else {
+      // Guest path: require an explicit PASSED claim; empty body rejected.
+      if (clientResult !== 'PASSED') {
+        throw new BadRequestException({
+          code: 'MISSING_ATTEMPT',
+          message:
+            'Guest completion requires clientResult: "PASSED" (evaluation is client-side for guest sessions)',
+        });
+      }
+      // Guests have no server-side ledger row to link.
+    }
+
     // Optional bulk statuses from the shared complete contract.
     if (body.characterStatuses?.length) {
       const parsedStatuses = completeSentencePracticeRequestSchema.safeParse({
@@ -244,21 +308,11 @@ export class SentencePracticeService {
       );
     }
 
-    if (body.writingAttemptId) {
-      const exists = await this.repository.writingAttemptExists(body.writingAttemptId, userId);
-      if (!exists) {
-        throw new BadRequestException({
-          code: 'VALIDATION_ERROR',
-          message: 'writingAttemptId does not reference an existing attempt owned by you',
-        });
-      }
-    }
-
     await this.repository.completeCharacter({
       sessionId,
       sentenceCharacterId: row.id,
       characterId: row.characterId,
-      writingAttemptId: body.writingAttemptId,
+      writingAttemptId,
     });
 
     const progress = await this.repository.computeProgress(sessionId);

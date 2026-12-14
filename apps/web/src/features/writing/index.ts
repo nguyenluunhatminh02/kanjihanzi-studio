@@ -14,8 +14,9 @@ export type { PracticeControlsProps } from './PracticeControls';
 export { PracticeResultView } from './PracticeResultView';
 export type { PracticeResultViewProps } from './PracticeResultView';
 
-export { usePracticeSession } from './usePracticeSession';
+export { usePracticeSession, buildAttemptPayload } from './usePracticeSession';
 export type {
+  BuildAttemptPayloadInput,
   PracticeSessionState,
   SaveStatus,
   UsePracticeSessionResult,

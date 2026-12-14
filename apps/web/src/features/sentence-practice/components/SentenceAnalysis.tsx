@@ -30,8 +30,8 @@ export function SentenceAnalysis() {
       return;
     }
 
-    // Navigate to practice page for this character
-    router.push(`/practice/${character.characterId}?session=${sessionId}`);
+    // Navigate to the sentence workspace route for this character position
+    router.push(`/practice/sentence/${sessionId}/character/${character.position}`);
   };
 
   if (!sessionId || characters.length === 0) {

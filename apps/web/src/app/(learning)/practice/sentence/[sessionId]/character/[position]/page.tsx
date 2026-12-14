@@ -65,14 +65,19 @@ export default function SentencePracticeCharacterPage() {
       onStrokesChange={session.onStrokesChange}
       strokeCountLabel={session.strokeCountLabel}
       canSubmit={session.canSubmit}
+      phase={session.phase}
+      evaluation={session.evaluation}
+      saveStatus={session.saveStatus}
+      saveError={session.saveError}
       isCompleting={session.isCompleting}
       completeError={session.completeError}
-      markComplete={session.markComplete}
+      submit={session.submit}
       resetAttempt={session.resetAttempt}
       autoAdvance={session.autoAdvance}
       setAutoAdvance={session.setAutoAdvance}
       progress={session.progress}
       nextPosition={session.nextPosition}
+      prevPosition={session.prevPosition}
       isSentenceComplete={session.isSentenceComplete}
     />
   );

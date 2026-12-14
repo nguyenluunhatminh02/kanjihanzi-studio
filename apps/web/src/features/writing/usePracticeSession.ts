@@ -90,7 +90,7 @@ function buildStrokeResults(evaluation: AttemptEvaluation): AttemptStrokeResult[
   }));
 }
 
-function buildAttemptPayload(input: {
+export interface BuildAttemptPayloadInput {
   characterId: string;
   lessonId?: string;
   mode: WorkspaceMode;
@@ -98,7 +98,10 @@ function buildAttemptPayload(input: {
   evaluation: AttemptEvaluation;
   durationMs: number;
   idempotencyKey: string;
-}): CreateAttemptRequest {
+}
+
+/** Build the POST /practice/attempts body from an evaluation (shared with sentence practice). */
+export function buildAttemptPayload(input: BuildAttemptPayloadInput): CreateAttemptRequest {
   // API PracticeMode does not include ANIMATION; map animation submissions to TRACE.
   const apiMode = input.mode === 'ANIMATION' ? 'TRACE' : input.mode;
   return {
