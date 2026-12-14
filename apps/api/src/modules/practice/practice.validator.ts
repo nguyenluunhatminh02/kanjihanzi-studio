@@ -17,7 +17,11 @@ const STROKE_ERROR_CODES = new Set([
 /**
  * Attempt payload validator (PRD section 20.6 server validation).
  * Enforces stroke index bounds/uniqueness, error-code allow-list and
- * result-vs-summary consistency. Never inspects raw pointer trajectories.
+ * result-vs-summary consistency (including exact PASSED coverage).
+ *
+ * Scores and pass/fail flags are client-side practice feedback per ADR-002:
+ * this validator checks structural consistency of the submitted summary, it
+ * does NOT re-verify stroke geometry server-side.
  */
 @Injectable()
 export class PracticeValidator {
@@ -62,6 +66,7 @@ export class PracticeValidator {
       }
     }
 
+    // Cross-check summary vs strokeResults when full coverage is claimed
     if (dto.strokeResults.length === dto.totalStrokes) {
       if (passedFromResults !== dto.passedStrokes) {
         errors.push(
@@ -75,7 +80,12 @@ export class PracticeValidator {
       }
     }
 
-    this.validateResultConsistency(dto, errors);
+    this.validateResultConsistency(dto, errors, seen);
+
+    // NOTE (ADR-002): Stroke scores and pass/fail decisions are computed
+    // client-side as practice feedback. This validator enforces structural
+    // consistency (bounds, uniqueness, summary agreement) but does NOT
+    // re-evaluate geometry. Server treats these as client-reported metrics.
 
     if (errors.length > 0) {
       throw new BadRequestException({
@@ -89,29 +99,51 @@ export class PracticeValidator {
   /**
    * Result enum must agree with the submitted summary (PRD section 20.6).
    * PASS_THRESHOLD defaults to 70 per PRD section 17.9 and is configurable.
+   *
+   * PASSED additionally requires exact stroke coverage: strokeResults.length
+   * must equal totalStrokes and every index 0..totalStrokes-1 must be present
+   * exactly once (gaps and duplicates are both rejected).
    */
   private validateResultConsistency(
     dto: CreateAttemptDto | CreateAttemptRequestInput,
     errors: string[],
+    seen: ReadonlySet<number>,
   ): void {
     const threshold = Number(process.env.PASS_THRESHOLD ?? 70);
     const allPassed = dto.passedStrokes === dto.totalStrokes;
     const scorePassed = dto.overallScore >= threshold;
 
     switch (dto.result) {
-      case 'PASSED':
+      case 'PASSED': {
+        // Require full per-stroke coverage so a PASSED attempt cannot ship
+        // with an empty or partial strokeResults array.
+        if (dto.strokeResults.length !== dto.totalStrokes) {
+          errors.push(
+            `result PASSED requires exactly ${dto.totalStrokes} strokeResults (got ${dto.strokeResults.length})`,
+          );
+        } else {
+          for (let index = 0; index < dto.totalStrokes; index += 1) {
+            if (!seen.has(index)) {
+              errors.push(`result PASSED requires strokeIndex ${index} to be present`);
+            }
+          }
+        }
+
         if (!allPassed || !scorePassed || dto.mistakeCount > 0) {
           errors.push(
             'result PASSED requires all strokes passed, zero mistakes and overallScore >= pass threshold',
           );
         }
         break;
+      }
       case 'INCOMPLETE':
         if (dto.strokeResults.length >= dto.totalStrokes) {
           errors.push('result INCOMPLETE requires fewer strokeResults than totalStrokes');
         }
         break;
       case 'NEEDS_IMPROVEMENT':
+        // length <= totalStrokes and index uniqueness are enforced in the
+        // main loop; only reject the fully-passing contradiction here.
         if (allPassed && scorePassed && dto.mistakeCount === 0) {
           errors.push('result NEEDS_IMPROVEMENT is inconsistent with a fully passing attempt');
         }

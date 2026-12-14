@@ -153,6 +153,95 @@ describe('practice attempts (idempotency)', () => {
     expect(res.body.message).toBe('Attempt payload failed validation');
   });
 
+  // ---------------------------------------------------------------------------
+  // Forged-payload evaluation contract (PRD 20.6 + ADR-002 second-pass review)
+  // ---------------------------------------------------------------------------
+
+  it('rejects PASSED with empty strokeResults (400)', async () => {
+    const payload = buildPassedAttempt({
+      characterId,
+      datasetVersion,
+      totalStrokes,
+    });
+    payload.strokeResults = [];
+
+    const res = await agent
+      .post(`${API}/practice/attempts`)
+      .set('Idempotency-Key', payload.idempotencyKey)
+      .send(payload);
+
+    expect(res.status).toBe(400);
+    expect(res.body.message).toBe('Attempt payload failed validation');
+    expect(res.body.code).toBe('INVALID_STROKE_RESULTS');
+  });
+
+  it('rejects PASSED with a missing stroke index (400)', async () => {
+    const payload = buildPassedAttempt({
+      characterId,
+      datasetVersion,
+      totalStrokes,
+    });
+    // Drop the last stroke result — coverage gap while still claiming PASSED.
+    payload.strokeResults = payload.strokeResults.slice(0, totalStrokes - 1);
+
+    const res = await agent
+      .post(`${API}/practice/attempts`)
+      .set('Idempotency-Key', payload.idempotencyKey)
+      .send(payload);
+
+    expect(res.status).toBe(400);
+    expect(res.body.message).toBe('Attempt payload failed validation');
+    expect(res.body.code).toBe('INVALID_STROKE_RESULTS');
+  });
+
+  it('rejects PASSED with a duplicate stroke index (400)', async () => {
+    const payload = buildPassedAttempt({
+      characterId,
+      datasetVersion,
+      totalStrokes,
+    });
+    // Force a genuine duplicate by repeating the first stroke result.
+    // Overwriting the last slot is a no-op on single-stroke characters,
+    // so build the duplicate array explicitly.
+    payload.strokeResults = [
+      { ...payload.strokeResults[0] },
+      { ...payload.strokeResults[0] },
+    ];
+
+    const res = await agent
+      .post(`${API}/practice/attempts`)
+      .set('Idempotency-Key', payload.idempotencyKey)
+      .send(payload);
+
+    expect(res.status).toBe(400);
+    expect(res.body.message).toBe('Attempt payload failed validation');
+    expect(res.body.code).toBe('INVALID_STROKE_RESULTS');
+  });
+
+  it('rejects NEEDS_IMPROVEMENT with a duplicate stroke index (400)', async () => {
+    const payload = buildPassedAttempt({
+      characterId,
+      datasetVersion,
+      totalStrokes,
+    });
+    // Partial results are allowed for NEEDS_IMPROVEMENT, but indices must
+    // still be unique and in range.
+    payload.strokeResults = payload.strokeResults.slice(0, Math.max(1, totalStrokes - 1));
+    payload.strokeResults[1] = { ...payload.strokeResults[0] };
+    payload.passedStrokes = 0;
+    payload.mistakeCount = payload.strokeResults.length;
+    payload.result = 'NEEDS_IMPROVEMENT';
+
+    const res = await agent
+      .post(`${API}/practice/attempts`)
+      .set('Idempotency-Key', payload.idempotencyKey)
+      .send(payload);
+
+    expect(res.status).toBe(400);
+    expect(res.body.message).toBe('Attempt payload failed validation');
+    expect(res.body.code).toBe('INVALID_STROKE_RESULTS');
+  });
+
   it('rejects unknown dataset versions with UNKNOWN_DATASET_VERSION', async () => {
     const payload = buildPassedAttempt({
       characterId,

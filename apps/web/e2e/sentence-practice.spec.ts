@@ -1,5 +1,10 @@
 import { test, expect, waitForPageLoad } from './helpers/fixtures';
 
+/** Escape regex metacharacters so a captured sessionId can be embedded in a RegExp. */
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 test.describe('Sentence Practice E2E', () => {
   test.describe('Scenario A: Chinese sentence practice', () => {
     test('user pastes Chinese sentence, analyzes, and practices character', async ({ page }) => {
@@ -41,12 +46,22 @@ test.describe('Sentence Practice E2E', () => {
       await expect(characterCard).toContainText('我');
       await expect(characterCard.locator('text=/\\d+ strokes/')).toBeVisible();
 
-      // Click on first supported character (我)
+      // Capture the sessionId from the analysis URL (?session=) so the
+      // destination route can be asserted exactly.
+      const sessionId = new URL(page.url()).searchParams.get('session') ?? '';
+      expect(sessionId, 'analysis URL must carry ?session=').not.toBe('');
+
+      // Click the known-practiceable first character (我) — required, not optional.
       await characterCard.click();
 
-      // Should navigate to practice page for this character
-      await page.waitForURL(/\/practice\/[^?]+\?session=/, { timeout: 10_000 });
+      // Workspace route is path-based: /practice/sentence/{id}/character/{position}
+      // (the character route has no ?session= query).
+      const practiceUrl = new RegExp(
+        `/practice/sentence/${escapeRegExp(sessionId)}/character/\\d+`,
+      );
+      await page.waitForURL(practiceUrl, { timeout: 10_000 });
       await waitForPageLoad(page);
+      expect(page.url()).toMatch(practiceUrl);
 
       // Expect canvas or workspace to be visible
       const canvas = page.locator('canvas[aria-label="Character writing canvas"]');
@@ -95,18 +110,25 @@ test.describe('Sentence Practice E2E', () => {
 
       // Type badges are optional, but the app should not crash
 
-      // Try clicking on a character that should be practiceable (kanji like 私 or 日)
-      const kanjiCard = characterCards.filter({ hasText: '私' }).first();
-      if (await kanjiCard.isVisible()) {
-        await kanjiCard.click();
+      // 毎 is a known practiceable kanji in this sentence (stroke data present)
+      // — required, not conditional. Failing here means the analysis view
+      // regressed. Note 私 is NOT usable: the dataset marks it unsupported.
+      const kanjiCard = characterCards.filter({ hasText: '毎' }).first();
+      await expect(kanjiCard).toBeVisible({ timeout: 10_000 });
+      await expect(kanjiCard).not.toContainText('Unsupported');
 
-        // Should navigate to practice page
-        await page.waitForURL(/\/practice\/[^?]+\?session=/, { timeout: 10_000 });
-        await waitForPageLoad(page);
+      const sessionId = new URL(page.url()).searchParams.get('session') ?? '';
+      expect(sessionId, 'analysis URL must carry ?session=').not.toBe('');
 
-        // Verify we're on a practice page
-        expect(page.url()).toContain('/practice/');
-      }
+      await kanjiCard.click();
+
+      // Path-based workspace route (no ?session= query on the character route).
+      const practiceUrl = new RegExp(
+        `/practice/sentence/${escapeRegExp(sessionId)}/character/\\d+`,
+      );
+      await page.waitForURL(practiceUrl, { timeout: 10_000 });
+      await waitForPageLoad(page);
+      expect(page.url()).toMatch(practiceUrl);
 
       // Verify app continues to work - no crash
       await expect(page.locator('body')).toBeVisible();
@@ -271,14 +293,14 @@ test.describe('Sentence Practice E2E', () => {
       const cardCount = await characterCards.count();
       expect(cardCount).toBeGreaterThanOrEqual(5); // Should have at least 5 characters
 
-      // Common characters (你, 好, 世, 界) should be practiceable
+      // Common characters (你, 好, 世, 界) should be practiceable — required,
+      // not conditional. A missing card means the analysis view regressed.
       const commonChar = characterCards.filter({ hasText: '你' }).first();
-      if (await commonChar.isVisible()) {
-        // Should not have Unsupported badge
-        await expect(commonChar).not.toContainText('Unsupported');
-      }
+      await expect(commonChar).toBeVisible({ timeout: 10_000 });
+      await expect(commonChar).not.toContainText('Unsupported');
 
-      // Rare character (龘) might be unsupported
+      // Rare character (龘) is genuinely optional — it may or may not have
+      // stroke data depending on the dataset, so only assert when present.
       const rareChar = characterCards.filter({ hasText: '龘' }).first();
       if (await rareChar.isVisible()) {
         // App should handle it gracefully - either show Unsupported or No stroke data

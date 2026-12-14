@@ -89,6 +89,7 @@ export const createAttemptRequestSchema = z
       });
     }
 
+    // strokeIndex uniqueness + bounds for ALL non-empty strokeResults.
     const seenIndexes = new Set<number>();
     for (const [position, stroke] of value.strokeResults.entries()) {
       if (seenIndexes.has(stroke.strokeIndex)) {
@@ -106,6 +107,29 @@ export const createAttemptRequestSchema = z
           path: ['strokeResults', position, 'strokeIndex'],
           message: 'strokeIndex must be within expected bounds',
         });
+      }
+    }
+
+    // PASSED requires exact coverage: length === totalStrokes and every
+    // index 0..totalStrokes-1 present exactly once (gaps and duplicates
+    // both rejected). Mirrors the API PracticeValidator.
+    if (value.result === 'PASSED') {
+      if (value.strokeResults.length !== value.totalStrokes) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['strokeResults'],
+          message: `result PASSED requires exactly ${value.totalStrokes} strokeResults`,
+        });
+      } else {
+        for (let index = 0; index < value.totalStrokes; index += 1) {
+          if (!seenIndexes.has(index)) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              path: ['strokeResults'],
+              message: `result PASSED requires strokeIndex ${index} to be present`,
+            });
+          }
+        }
       }
     }
   });

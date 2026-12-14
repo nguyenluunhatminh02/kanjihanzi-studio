@@ -25,6 +25,7 @@ import { PracticeResultView } from '@/features/writing/PracticeResultView';
 import { PracticeProgress } from './PracticeProgress';
 import { StrokeFeedback } from './StrokeFeedback';
 import { StrokeInstruction } from './StrokeInstruction';
+import { buildCharacterSequence, getCharacterOrdinal } from '../sequence';
 import { dispatchCanvasCommand } from '../hooks/usePracticeSessionSentence';
 
 // Canvas Engine is practice-only; keep it out of the shared bundle.
@@ -205,13 +206,19 @@ export function PracticeWorkspace({
   const currentStrokeIndex = strokes.length;
 
   // Character sequence for the sidebar.
-  const characterSequence = useMemo(() => {
-    return characters.map((char, idx) => ({
-      ...char,
-      isCurrent: idx === currentPosition,
-      href: `/practice/sentence/${sessionId}/character/${char.position}`,
-    }));
-  }, [characters, currentPosition, sessionId]);
+  // isCurrent must key off char.position — characters excludes punctuation so
+  // array index !== position (see ../sequence.ts).
+  const characterSequence = useMemo(
+    () => buildCharacterSequence(characters, currentPosition, sessionId),
+    [characters, currentPosition, sessionId],
+  );
+
+  // 1-based ordinal within the practiceable sequence (punctuation gaps mean
+  // currentPosition + 1 overshoots; unsupported rows are not counted).
+  const { ordinal, total } = useMemo(
+    () => getCharacterOrdinal(characters, currentPosition),
+    [characters, currentPosition],
+  );
 
   if (isLoading) {
     return (
@@ -461,7 +468,7 @@ export function PracticeWorkspace({
                 {currentCharacter.character}
               </p>
               <p className="mt-2 text-sm text-muted-foreground">
-                Position {currentPosition + 1} of {characters.length}
+                Position {ordinal} of {total}
               </p>
             </div>
 

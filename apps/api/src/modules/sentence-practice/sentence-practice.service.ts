@@ -236,6 +236,10 @@ export class SentencePracticeService {
     // WritingAttempt row; guests cannot own ledger rows (evaluation runs in
     // the browser per ADR-002), so they must send an explicit PASSED claim.
     // An empty body is rejected for everyone.
+    //
+    // Guest clientResult PASSED is explicitly local-practice progression,
+    // not verified mastery: there is no server-side ledger row or geometry
+    // re-check behind this claim (ADR-002 browser-side evaluation).
     const writingAttemptId = body.writingAttemptId;
     const clientResult = (body as { clientResult?: string }).clientResult;
 
