@@ -31,6 +31,9 @@ export * from './api/analytics';
 export * from './sentence-practice';
 export * from './sentence';
 
+// Stroke evaluation engine (isomorphic: browser + Node server-side verify)
+export * from './evaluators';
+
 // Zod schemas
 export * from './schemas/auth.schema';
 export * from './schemas/practice.schema';

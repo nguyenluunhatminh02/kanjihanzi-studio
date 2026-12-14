@@ -17,6 +17,7 @@ import { AdminModule } from './modules/admin/admin.module';
 import { CharactersModule } from './modules/characters/characters.module';
 import { ProgressModule } from './modules/progress/progress.module';
 import { SentencePracticeModule } from './modules/sentence-practice/sentence-practice.module';
+import { RateLimitModule } from './modules/rate-limit/rate-limit.module';
 
 /**
  * Root application module.
@@ -32,6 +33,7 @@ import { SentencePracticeModule } from './modules/sentence-practice/sentence-pra
 
     // Global infrastructure
     PrismaModule,
+    RateLimitModule,
 
     // Feature modules
     AuthModule,

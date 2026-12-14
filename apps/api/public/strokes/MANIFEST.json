@@ -35,6 +35,16 @@
       "description": "Traditional Chinese Hanzi stroke data from hanzi-writer-data",
       "coordinateSystem": { "width": 1000, "height": 1000 },
       "fileFormat": "JSON with stroke paths"
+    },
+    "HIRAGANA": {
+      "description": "Hiragana stroke data — not yet shipped; directory reserved for licensed dataset import",
+      "coordinateSystem": null,
+      "fileFormat": "JSON with stroke paths (pending)"
+    },
+    "KATAKANA": {
+      "description": "Katakana stroke data — not yet shipped; directory reserved for licensed dataset import",
+      "coordinateSystem": null,
+      "fileFormat": "JSON with stroke paths (pending)"
     }
   },
   "notIncluded": {

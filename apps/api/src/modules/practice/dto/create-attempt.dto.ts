@@ -1,5 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
   IsArray,
   IsBoolean,
   IsIn,
@@ -15,6 +17,56 @@ import {
   ValidateNested,
 } from 'class-validator';
 import type { PracticeMode, PracticeResult } from '@kanjihanzi/shared';
+
+/** One normalized pointer sample of a submitted user stroke. */
+export class PointerSampleDto {
+  @ApiProperty({ description: 'Normalized x in [0, 1]', example: 0.42 })
+  @IsNumber()
+  x!: number;
+
+  @ApiProperty({ description: 'Normalized y in [0, 1]', example: 0.31 })
+  @IsNumber()
+  y!: number;
+
+  @ApiProperty({ description: 'Epoch ms sample time', example: 1736800000000 })
+  @IsNumber()
+  timestamp!: number;
+
+  @ApiPropertyOptional({ description: 'Optional pressure 0..1' })
+  @IsOptional()
+  @IsNumber()
+  pressure?: number;
+}
+
+/**
+ * A raw user stroke submitted for optional server-side re-evaluation
+ * (SERVER_EVAL_VERIFY). Trajectories are only used for verification and
+ * are never persisted.
+ */
+export class UserStrokeDto {
+  @ApiPropertyOptional({ description: 'Client stroke id' })
+  @IsOptional()
+  @IsString()
+  id?: string;
+
+  @ApiProperty({ type: [PointerSampleDto] })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => PointerSampleDto)
+  @ArrayMaxSize(5000)
+  points!: PointerSampleDto[];
+
+  @ApiPropertyOptional({ description: 'Stroke start epoch ms' })
+  @IsOptional()
+  @IsNumber()
+  startedAt?: number;
+
+  @ApiPropertyOptional({ description: 'Stroke end epoch ms' })
+  @IsOptional()
+  @IsNumber()
+  endedAt?: number;
+}
+
 
 /**
  * Per-stroke result DTO (PRD section 20.6).
@@ -133,5 +185,20 @@ export class CreateAttemptDto {
   })
   @IsArray()
   @ValidateNested({ each: true })
+  @Type(() => StrokeResultDto)
+  @ArrayMaxSize(64)
   strokeResults!: StrokeResultDto[];
+
+  @ApiPropertyOptional({
+    description:
+      'Raw pointer trajectories for optional server-side re-evaluation ' +
+      '(SERVER_EVAL_VERIFY). Not persisted.',
+    type: [UserStrokeDto],
+  })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => UserStrokeDto)
+  @ArrayMaxSize(64)
+  userStrokes?: UserStrokeDto[];
 }

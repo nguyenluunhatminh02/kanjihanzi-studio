@@ -31,6 +31,9 @@ services:
   # Optional cache / rate-limit / background-job backend (PRD 12.3: Redis is
   # optional until a measured need exists). Start it explicitly with the
   # "cache" profile: docker compose --profile cache up -d
+  # Rate-limiting uses this Redis when REDIS_URL is set (e.g.
+  # REDIS_URL=redis://localhost:6379); otherwise guards fall back to an
+  # in-process Map.
   redis:
     image: redis:7-alpine
     container_name: kanjihanzi-redis

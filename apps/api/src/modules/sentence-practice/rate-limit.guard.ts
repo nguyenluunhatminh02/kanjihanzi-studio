@@ -3,41 +3,31 @@ import {
   ExecutionContext,
   HttpException,
   HttpStatus,
+  Inject,
   Injectable,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Response } from 'express';
+import { RATE_LIMIT_STORE, type RateLimitStore } from '../rate-limit/rate-limit-store';
 import { SENTENCE_RATE_LIMIT_KEY, type SentenceRateLimitConfig } from './rate-limit.decorator';
 
-interface Bucket {
-  count: number;
-  resetAt: number;
-}
-
-const MAX_BUCKETS = 50_000;
-
 /**
- * Fixed-window in-memory rate limiter for sentence-practice routes.
+ * Fixed-window rate limiter for sentence-practice routes.
  * Keyed by route + IP so public analyze cannot be spammed (PRD 20.1).
  *
- * Known limitation: single-instance only.
- * Buckets live in a process-local `Map`, so limits are per Node process:
- * - two API instances each allow the full limit (N instances ≈ N× the limit),
- * - restarting the process resets all buckets,
- * - horizontal scaling or serverless cold starts will not share counters.
- * This is acceptable for a single-instance MVP deploy. Before running multiple
- * instances, replace the store with a shared backend (e.g. Redis via
- * `ioredis`/`nestjs-rate-limiter`, or enforce limits at the gateway/nginx/
- * Cloudflare layer) so the window state is global. No Redis implementation
- * is wired in this repo yet (compose ships an optional Redis profile only).
+ * Counters live in the shared RateLimitStore: Redis (key `ratelimit:<key>`)
+ * when REDIS_URL is set and reachable, otherwise a process-local Map.
+ * When Redis fails mid-request the store logs a warning and counts that
+ * request in memory so the API stays up.
  */
 @Injectable()
 export class SentencePracticeRateLimitGuard implements CanActivate {
-  private readonly buckets = new Map<string, Bucket>();
+  constructor(
+    private readonly reflector: Reflector,
+    @Inject(RATE_LIMIT_STORE) private readonly store: RateLimitStore,
+  ) {}
 
-  constructor(private readonly reflector: Reflector) {}
-
-  canActivate(context: ExecutionContext): boolean {
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     const config = this.reflector.getAllAndOverride<SentenceRateLimitConfig | undefined>(
       SENTENCE_RATE_LIMIT_KEY,
       [context.getClass(), context.getHandler()],
@@ -52,19 +42,12 @@ export class SentencePracticeRateLimitGuard implements CanActivate {
     const ip: string = request.ip || request.socket?.remoteAddress || 'unknown';
     const route = `${context.getClass().name}.${context.getHandler().name}`;
     const key = `${route}:${ip}`;
-    const now = Date.now();
 
-    this.sweep(now);
+    const { count, resetAt } = await this.store.increment(key, config.windowMs);
 
-    let bucket = this.buckets.get(key);
-    if (!bucket || bucket.resetAt <= now) {
-      bucket = { count: 0, resetAt: now + config.windowMs };
-      this.buckets.set(key, bucket);
-    }
-    bucket.count += 1;
-
-    if (bucket.count > config.limit) {
-      const retryAfter = Math.max(1, Math.ceil((bucket.resetAt - now) / 1000));
+    if (count > config.limit) {
+      const now = Date.now();
+      const retryAfter = Math.max(1, Math.ceil((resetAt - now) / 1000));
       const response: Response = context.switchToHttp().getResponse();
       response.setHeader('Retry-After', String(retryAfter));
       throw new HttpException(
@@ -79,17 +62,5 @@ export class SentencePracticeRateLimitGuard implements CanActivate {
       );
     }
     return true;
-  }
-
-  /** Drop expired buckets once the map grows large enough to matter. */
-  private sweep(now: number): void {
-    if (this.buckets.size < MAX_BUCKETS) {
-      return;
-    }
-    for (const [key, bucket] of this.buckets) {
-      if (bucket.resetAt <= now) {
-        this.buckets.delete(key);
-      }
-    }
   }
 }

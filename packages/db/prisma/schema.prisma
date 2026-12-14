@@ -33,6 +33,8 @@ enum ScriptVariant {
   JAPANESE_KANJI
   CHINESE_SIMPLIFIED
   CHINESE_TRADITIONAL
+  HIRAGANA
+  KATAKANA
 }
 
 /// Reading type for character_readings (PRD 19.2).

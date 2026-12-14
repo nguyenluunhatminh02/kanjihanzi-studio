@@ -69,6 +69,27 @@ export class PracticeRepository {
     return count > 0;
   }
 
+  /**
+   * Load the stroke set for a character + dataset version so the server
+   * can re-run evaluateAttempt (SERVER_EVAL_VERIFY). Returns null when the
+   * version is not known for this character.
+   */
+  async findStrokeSetForEvaluation(characterId: string, datasetVersion: string) {
+    return this.prisma.characterStrokeSet.findFirst({
+      where: { characterId, datasetVersion },
+      select: {
+        characterId: true,
+        strokeCount: true,
+        datasetVersion: true,
+        writingStandard: true,
+        coordinateSystem: true,
+        strokes: true,
+        directionVerified: true,
+        assetKey: true,
+      },
+    });
+  }
+
   /** Prior progress status for a user+character pair, if any. */
   async findUserProgress(userId: string, characterId: string) {
     return this.prisma.userCharacterProgress.findUnique({

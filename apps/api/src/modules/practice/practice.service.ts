@@ -1,11 +1,16 @@
 import { Injectable, Logger, NotFoundException, BadRequestException } from '@nestjs/common';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { isAbsolute, normalize, resolve, sep } from 'node:path';
 import type {
   CreateAttemptResponse,
   AttemptDetail,
   CharacterAttemptHistory,
   PracticeAttemptRecord,
   PageMeta,
+  UserStroke,
+  CharacterStrokeData,
 } from '@kanjihanzi/shared';
+import { evaluateAttempt } from '@kanjihanzi/shared';
 import { PracticeRepository } from './practice.repository';
 import { PracticeValidator } from './practice.validator';
 import { PracticeMapper } from './practice.mapper';
@@ -116,7 +121,172 @@ export class PracticeService {
       `Saved attempt ${attemptId} for user ${userId} character ${dto.characterId} status=${outcome.status}`,
     );
 
+    // 7. Optional server-side evaluation verification (SERVER_EVAL_VERIFY)
+    if (process.env.SERVER_EVAL_VERIFY === 'true' && dto.userStrokes?.length) {
+      await this.verifyEvaluation(attemptId, dto);
+    }
+
     return this.mapper.toCreateResponse(attemptId, dto.result, dto.overallScore, true);
+  }
+
+  /**
+   * Server-side evaluation verification (PRD 20.6 + ADR-002 second-pass review).
+   * Re-runs evaluateAttempt on the submitted userStrokes and compares with the
+   * client-reported result. Rejects forged PASSED claims; logs mismatches.
+   */
+  private async verifyEvaluation(attemptId: string, dto: CreateAttemptDto): Promise<void> {
+    const strokeSet = await this.repository.findStrokeSetForEvaluation(
+      dto.characterId,
+      dto.datasetVersion,
+    );
+    if (!strokeSet) {
+      this.logger.warn(
+        `Cannot verify attempt ${attemptId}: stroke set not found for ${dto.characterId}@${dto.datasetVersion}`,
+      );
+      return;
+    }
+
+    const reference = this.loadReferenceGeometry(strokeSet);
+    if (!reference) {
+      this.logger.warn(
+        `Cannot verify attempt ${attemptId}: no reference geometry for ${dto.characterId}@${dto.datasetVersion}`,
+      );
+      return;
+    }
+
+    const strokeData: CharacterStrokeData = {
+      characterId: strokeSet.characterId,
+      scriptVariant: reference.scriptVariant,
+      writingStandard: strokeSet.writingStandard,
+      datasetVersion: strokeSet.datasetVersion,
+      coordinateSystem: reference.coordinateSystem,
+      strokeCount: reference.strokeCount,
+      strokes: reference.strokes,
+    };
+
+    const userStrokes: UserStroke[] = dto.userStrokes!.map((s, i) => ({
+      id: s.id ?? `stroke-${i}`,
+      points: s.points.map((p) => ({ x: p.x, y: p.y, timestamp: p.timestamp, pressure: p.pressure })),
+      startedAt: s.startedAt ?? 0,
+      endedAt: s.endedAt ?? 0,
+    }));
+
+    let serverResult;
+    try {
+      serverResult = evaluateAttempt(userStrokes, strokeData);
+    } catch (err) {
+      this.logger.error(
+        `Server evaluation failed for attempt ${attemptId}: ${err instanceof Error ? err.message : String(err)}`,
+      );
+      return;
+    }
+
+    const clientPassed = dto.result === 'PASSED';
+    const serverPassed = serverResult.result === 'PASSED';
+    const scoreDiff = Math.abs(dto.overallScore - serverResult.overallScore);
+
+    // Critical: client claims PASSED but server says otherwise -> reject
+    if (clientPassed && !serverPassed) {
+      this.logger.warn(
+        `EVALUATION_MISMATCH attempt ${attemptId}: client=PASSED server=${serverResult.result} ` +
+        `(score client=${dto.overallScore} server=${serverResult.overallScore})`,
+      );
+      throw new BadRequestException({
+        code: 'EVALUATION_MISMATCH',
+        message: 'Client-reported result does not match server evaluation',
+      });
+    }
+
+    // Tolerance: log warning if score differs by more than 5 points or bucket differs
+    if (scoreDiff > 5 || (clientPassed !== serverPassed)) {
+      this.logger.warn(
+        `EVALUATION_DRIFT attempt ${attemptId}: client=${dto.result}(score=${dto.overallScore}) ` +
+        `server=${serverResult.result}(score=${serverResult.overallScore})`,
+      );
+    }
+  }
+
+  /**
+   * Resolve reference stroke geometry for SERVER_EVAL_VERIFY.
+   *
+   * Seed/import rows keep geometry in the immutable asset JSON referenced by
+   * `assetKey` (the `strokes` column is only populated by the admin import
+   * endpoint), so fall back to the asset file when the column is empty.
+   * Returns null when neither source has usable geometry — verification is
+   * then skipped rather than treating every attempt as a mismatch.
+   */
+  private loadReferenceGeometry(strokeSet: {
+    characterId: string;
+    strokeCount: number;
+    writingStandard: string;
+    datasetVersion: string;
+    coordinateSystem: unknown;
+    strokes: unknown;
+    assetKey?: string | null;
+    directionVerified: boolean;
+  }): {
+    scriptVariant: CharacterStrokeData['scriptVariant'];
+    coordinateSystem: CharacterStrokeData['coordinateSystem'];
+    strokeCount: number;
+    strokes: CharacterStrokeData['strokes'];
+  } | null {
+    const fromColumn = Array.isArray(strokeSet.strokes) ? strokeSet.strokes : [];
+    if (fromColumn.length > 0) {
+      return {
+        scriptVariant: 'JAPANESE_KANJI', // TODO: resolve from character record
+        coordinateSystem: strokeSet.coordinateSystem as CharacterStrokeData['coordinateSystem'],
+        strokeCount: strokeSet.strokeCount,
+        strokes: fromColumn as CharacterStrokeData['strokes'],
+      };
+    }
+
+    const asset = this.readStrokeAsset(strokeSet.assetKey);
+    if (!asset || !Array.isArray(asset.strokes) || asset.strokes.length === 0) {
+      return null;
+    }
+    return {
+      scriptVariant: (asset.scriptVariant ??
+        'JAPANESE_KANJI') as CharacterStrokeData['scriptVariant'],
+      coordinateSystem: (asset.coordinateSystem ??
+        strokeSet.coordinateSystem ??
+        { width: 109, height: 109 }) as CharacterStrokeData['coordinateSystem'],
+      strokeCount:
+        typeof asset.strokeCount === 'number' && asset.strokeCount > 0
+          ? asset.strokeCount
+          : strokeSet.strokeCount,
+      strokes: asset.strokes as CharacterStrokeData['strokes'],
+    };
+  }
+
+  /** Read + parse the stroke asset JSON behind an assetKey, path-traversal safe. */
+  private readStrokeAsset(assetKey: string | null | undefined): Record<string, unknown> | null {
+    const key = (assetKey || '').replace(/^\/+/, '').replace(/^strokes\//, '');
+    if (!key || isAbsolute(key)) return null;
+    const safeKey = normalize(key).replace(/^(\.\.(\/|\\|$))+/, '');
+    if (safeKey.startsWith('..')) return null;
+
+    const roots = [
+      process.env.STROKE_ASSETS_DIR,
+      resolve(process.cwd(), 'apps/api/public/strokes'),
+      resolve(process.cwd(), 'public/strokes'),
+    ].filter((r): r is string => Boolean(r));
+
+    for (const root of roots) {
+      const absolute = resolve(root, safeKey);
+      const assetsRoot = resolve(root);
+      if (absolute !== assetsRoot && !absolute.startsWith(assetsRoot + sep)) continue;
+      if (!existsSync(absolute) || !statSync(absolute).isFile()) continue;
+      try {
+        const parsed = JSON.parse(readFileSync(absolute, 'utf8')) as Record<string, unknown>;
+        return parsed;
+      } catch (err) {
+        this.logger.warn(
+          `Failed to read stroke asset ${safeKey}: ${err instanceof Error ? err.message : String(err)}`,
+        );
+        return null;
+      }
+    }
+    return null;
   }
 
   /** List attempts for a user with cursor pagination (PRD section 20.6). */

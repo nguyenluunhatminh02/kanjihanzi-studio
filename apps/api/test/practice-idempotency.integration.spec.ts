@@ -312,4 +312,110 @@ describe('practice attempts (idempotency)', () => {
     expect(res.body.data.length).toBeGreaterThan(0);
     expect(res.body.page).toMatchObject({ limit: expect.any(Number) });
   });
+
+  // ---------------------------------------------------------------------------
+  // Server-side evaluation verification (SERVER_EVAL_VERIFY)
+  // ---------------------------------------------------------------------------
+
+  describe('server-side evaluation verification', () => {
+    const originalEnv = process.env.SERVER_EVAL_VERIFY;
+
+    beforeEach(() => {
+      process.env.SERVER_EVAL_VERIFY = 'true';
+    });
+
+    afterEach(() => {
+      process.env.SERVER_EVAL_VERIFY = originalEnv;
+    });
+
+    it('accepts a valid attempt when server eval matches client result', async () => {
+      const payload = buildPassedAttempt({
+        characterId,
+        datasetVersion,
+        totalStrokes,
+      });
+      // Add synthetic user strokes that would evaluate to PASSED
+      payload.userStrokes = Array.from({ length: totalStrokes }, (_, i) => ({
+        id: `stroke-${i}`,
+        points: [
+          { x: 0.1 + i * 0.1, y: 0.5, timestamp: 1000 + i * 100 },
+          { x: 0.9 - i * 0.1, y: 0.5, timestamp: 1100 + i * 100 },
+        ],
+        startedAt: 1000 + i * 100,
+        endedAt: 1100 + i * 100,
+      }));
+
+      const res = await agent
+        .post(`${API}/practice/attempts`)
+        .set('Idempotency-Key', payload.idempotencyKey)
+        .send(payload);
+
+      // Should succeed (server eval may not match exactly, but won't reject
+      // unless client claims PASSED and server says INCOMPLETE/NEEDS_IMPROVEMENT)
+      expect(res.status).toBe(201);
+    });
+
+    it('rejects when client claims PASSED but server evaluates NEEDS_IMPROVEMENT', async () => {
+      const payload = buildPassedAttempt({
+        characterId,
+        datasetVersion,
+        totalStrokes,
+      });
+      // Add malformed user strokes (empty array) that would fail server eval
+      payload.userStrokes = Array.from({ length: totalStrokes }, () => ({
+        id: 'bad-stroke',
+        points: [], // Empty points -> INSUFFICIENT_COVERAGE
+        startedAt: 0,
+        endedAt: 0,
+      }));
+
+      const res = await agent
+        .post(`${API}/practice/attempts`)
+        .set('Idempotency-Key', payload.idempotencyKey)
+        .send(payload);
+
+      expect(res.status).toBe(400);
+      expect(res.body.code).toBe('EVALUATION_MISMATCH');
+    });
+
+    it('skips verification when SERVER_EVAL_VERIFY is false', async () => {
+      process.env.SERVER_EVAL_VERIFY = 'false';
+
+      const payload = buildPassedAttempt({
+        characterId,
+        datasetVersion,
+        totalStrokes,
+      });
+      payload.userStrokes = Array.from({ length: totalStrokes }, () => ({
+        id: 'bad-stroke',
+        points: [], // Would fail server eval
+        startedAt: 0,
+        endedAt: 0,
+      }));
+
+      const res = await agent
+        .post(`${API}/practice/attempts`)
+        .set('Idempotency-Key', payload.idempotencyKey)
+        .send(payload);
+
+      // Should succeed because verification is disabled
+      expect(res.status).toBe(201);
+    });
+
+    it('skips verification when userStrokes is not provided', async () => {
+      const payload = buildPassedAttempt({
+        characterId,
+        datasetVersion,
+        totalStrokes,
+      });
+      // No userStrokes field
+
+      const res = await agent
+        .post(`${API}/practice/attempts`)
+        .set('Idempotency-Key', payload.idempotencyKey)
+        .send(payload);
+
+      expect(res.status).toBe(201);
+    });
+  });
 });

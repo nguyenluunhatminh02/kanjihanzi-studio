@@ -11,6 +11,7 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import type {
   AnalyzeSentenceRequest,
   AnalyzeSentenceResponse,
+  CharacterTokenType,
   CompleteSentencePracticeRequest,
   CompleteSentencePracticeResponse,
   SentenceAnalysisCharacter,
@@ -28,11 +29,26 @@ import {
   completeSentencePracticeRequestSchema,
   parseSentence,
 } from '@kanjihanzi/shared';
+import type { ScriptVariant } from '@prisma/client';
 import { SentencePracticeRepository } from './sentence-practice.repository';
 import type { AnalyzeSentenceDto } from './dto/analyze-sentence.dto';
 
 /** Token types that are never persisted as practice rows. */
 const SKIPPED_TOKEN_TYPES = new Set(['WHITESPACE', 'PUNCTUATION']);
+
+/**
+ * Pick the scriptVariant a token should resolve against.
+ * Kana tokens resolve against HIRAGANA / KATAKANA character rows (not the
+ * requested kanji/hanzi variant); every other token keeps the request variant.
+ */
+function scriptVariantForTokenType(
+  type: CharacterTokenType,
+  requestVariant: ScriptVariant,
+): ScriptVariant {
+  if (type === 'HIRAGANA') return 'HIRAGANA';
+  if (type === 'KATAKANA') return 'KATAKANA';
+  return requestVariant;
+}
 
 /** Guest sessions expire 30 days after create. */
 const GUEST_SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -132,12 +148,29 @@ export class SentencePracticeService implements OnModuleInit, OnModuleDestroy {
 
     // Resolve only non-whitespace / non-punctuation tokens (task contract).
     const practiceTokens = tokens.filter((token) => !SKIPPED_TOKEN_TYPES.has(token.type));
-    const glyphs = practiceTokens.map((token) => token.character);
-    const resolved = await this.repository.resolvePublishedGlyphs(
-      glyphs,
-      languageCode,
-      request.scriptVariant,
-    );
+
+    // Batch-resolve per scriptVariant to minimize queries (kana tokens resolve
+    // against HIRAGANA/KATAKANA rows, not the request's kanji/hanzi variant).
+    const byVariant = new Map<ScriptVariant, string[]>();
+    for (const token of practiceTokens) {
+      const variant = scriptVariantForTokenType(token.type, request.scriptVariant as ScriptVariant);
+      const glyphs = byVariant.get(variant) ?? [];
+      glyphs.push(token.character);
+      byVariant.set(variant, glyphs);
+    }
+
+    const resolvedPerVariant = new Map<ScriptVariant, Map<string, import('./sentence-practice.repository').ResolvedGlyph>>();
+    for (const [variant, glyphs] of byVariant) {
+      resolvedPerVariant.set(variant, await this.repository.resolvePublishedGlyphs(glyphs, languageCode, variant));
+    }
+
+    // Merge into a single lookup keyed by glyph (kana variants don't collide with kanji).
+    const resolved = new Map<string, import('./sentence-practice.repository').ResolvedGlyph>();
+    for (const variantMap of resolvedPerVariant.values()) {
+      for (const [glyph, data] of variantMap) {
+        resolved.set(glyph, data);
+      }
+    }
 
     const characterRows = practiceTokens.map((token) => {
       const match = resolved.get(token.character);

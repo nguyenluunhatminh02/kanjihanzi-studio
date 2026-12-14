@@ -7,7 +7,12 @@
 export type LanguageCode = 'ja' | 'zh';
 
 /** Explicit script identity; Unicode equality does not imply linguistic equivalence. */
-export type ScriptVariant = 'JAPANESE_KANJI' | 'CHINESE_SIMPLIFIED' | 'CHINESE_TRADITIONAL';
+export type ScriptVariant =
+  | 'JAPANESE_KANJI'
+  | 'CHINESE_SIMPLIFIED'
+  | 'CHINESE_TRADITIONAL'
+  | 'HIRAGANA'
+  | 'KATAKANA';
 
 /** Stable identity of a character record (PRD Appendix A.1). */
 export interface CharacterIdentity {

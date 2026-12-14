@@ -5,6 +5,8 @@ export const SCRIPT_VARIANT_LABELS: Record<ScriptVariant, string> = {
   JAPANESE_KANJI: 'Japanese Kanji',
   CHINESE_SIMPLIFIED: 'Chinese Simplified',
   CHINESE_TRADITIONAL: 'Chinese Traditional',
+  HIRAGANA: 'Hiragana',
+  KATAKANA: 'Katakana',
 };
 
 export const LANGUAGE_LABELS: Record<'ja' | 'zh', string> = {

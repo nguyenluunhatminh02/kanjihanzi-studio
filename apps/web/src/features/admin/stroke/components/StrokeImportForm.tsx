@@ -41,7 +41,13 @@ import type { SeedAsset, SeedCatalogEntry } from '../seed';
 
 const importSchema = z.object({
   characterId: z.string().min(1, 'Character ID is required'),
-  scriptVariant: z.enum(['JAPANESE_KANJI', 'CHINESE_SIMPLIFIED', 'CHINESE_TRADITIONAL']),
+  scriptVariant: z.enum([
+    'JAPANESE_KANJI',
+    'CHINESE_SIMPLIFIED',
+    'CHINESE_TRADITIONAL',
+    'HIRAGANA',
+    'KATAKANA',
+  ]),
   writingStandard: z.string().min(1, 'Writing standard is required'),
   datasetVersion: z.string().min(1, 'Dataset version is required'),
   strokeCount: z.coerce.number().int().positive(),
@@ -362,6 +368,8 @@ export function StrokeImportForm({ open, onOpenChange, onSuccess }: StrokeImport
                   <SelectItem value="JAPANESE_KANJI">Japanese Kanji</SelectItem>
                   <SelectItem value="CHINESE_SIMPLIFIED">Chinese Simplified</SelectItem>
                   <SelectItem value="CHINESE_TRADITIONAL">Chinese Traditional</SelectItem>
+                  <SelectItem value="HIRAGANA">Hiragana</SelectItem>
+                  <SelectItem value="KATAKANA">Katakana</SelectItem>
                 </SelectContent>
               </Select>
               {errors.scriptVariant && (

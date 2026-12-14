@@ -3,31 +3,28 @@ import {
   ExecutionContext,
   HttpException,
   HttpStatus,
+  Inject,
   Injectable,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Response } from 'express';
+import { RATE_LIMIT_STORE, type RateLimitStore } from '../rate-limit/rate-limit-store';
 import { RATE_LIMIT_KEY, RateLimitConfig } from './rate-limit.decorator';
 
-interface Bucket {
-  count: number;
-  resetAt: number;
-}
-
-const MAX_BUCKETS = 50_000;
-
 /**
- * Fixed-window in-memory rate limiter for auth routes (PRD sections 22.1, 22.4).
- * Simple and dependency-free; TODO: replace with a shared store (Redis) when
- * the API runs on multiple instances.
+ * Fixed-window rate limiter for auth routes (PRD sections 22.1, 22.4).
+ * Counters live in the shared RateLimitStore (Redis when REDIS_URL is set
+ * and reachable, otherwise an in-process Map) so limits hold across
+ * instances when Redis is configured.
  */
 @Injectable()
 export class RateLimitGuard implements CanActivate {
-  private readonly buckets = new Map<string, Bucket>();
+  constructor(
+    private readonly reflector: Reflector,
+    @Inject(RATE_LIMIT_STORE) private readonly store: RateLimitStore,
+  ) {}
 
-  constructor(private readonly reflector: Reflector) {}
-
-  canActivate(context: ExecutionContext): boolean {
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     const config = this.reflector.getAllAndOverride<RateLimitConfig | undefined>(RATE_LIMIT_KEY, [
       context.getClass(),
       context.getHandler(),
@@ -40,19 +37,12 @@ export class RateLimitGuard implements CanActivate {
     const ip: string = request.ip || request.socket?.remoteAddress || 'unknown';
     const route = `${context.getClass().name}.${context.getHandler().name}`;
     const key = `${route}:${ip}`;
-    const now = Date.now();
 
-    this.sweep(now);
+    const { count, resetAt } = await this.store.increment(key, config.windowMs);
 
-    let bucket = this.buckets.get(key);
-    if (!bucket || bucket.resetAt <= now) {
-      bucket = { count: 0, resetAt: now + config.windowMs };
-      this.buckets.set(key, bucket);
-    }
-    bucket.count += 1;
-
-    if (bucket.count > config.limit) {
-      const retryAfter = Math.max(1, Math.ceil((bucket.resetAt - now) / 1000));
+    if (count > config.limit) {
+      const now = Date.now();
+      const retryAfter = Math.max(1, Math.ceil((resetAt - now) / 1000));
       const response: Response = context.switchToHttp().getResponse();
       response.setHeader('Retry-After', String(retryAfter));
       throw new HttpException(
@@ -67,17 +57,5 @@ export class RateLimitGuard implements CanActivate {
       );
     }
     return true;
-  }
-
-  /** Drop expired buckets once the map grows large enough to matter. */
-  private sweep(now: number): void {
-    if (this.buckets.size < MAX_BUCKETS) {
-      return;
-    }
-    for (const [key, bucket] of this.buckets) {
-      if (bucket.resetAt <= now) {
-        this.buckets.delete(key);
-      }
-    }
   }
 }

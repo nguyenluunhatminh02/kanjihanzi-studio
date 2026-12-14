@@ -60,6 +60,8 @@ if (missing.length > 0) {
 }
 
 // Walk each declared directory for JSON files.
+// HIRAGANA and KATAKANA are reserved but not yet populated (no licensed data yet),
+// so empty directories are acceptable for those variants.
 const counts = {};
 const errors = [];
 let totalJson = 0;
@@ -85,6 +87,11 @@ for (const dir of declaredDirs) {
         totalJson += 1;
       }
     }
+  }
+
+  // HIRAGANA/KATAKANA are allowed to be empty (reserved for future licensed data)
+  if (counts[dir] === 0 && (dir === 'HIRAGANA' || dir === 'KATAKANA')) {
+    console.log(`  note: ${dir} directory is empty (reserved, not yet populated)`);
   }
 }
 
