@@ -457,6 +457,8 @@ export function usePracticeSession(options: UsePracticeSessionOptions): UsePract
     saveStatus,
     saveError,
     isSubmitting,
+    traceState,
+    animationState,
     strokeCountLabel,
     canSubmit,
     setMode,

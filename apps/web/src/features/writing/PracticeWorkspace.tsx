@@ -86,6 +86,8 @@ export interface PracticeWorkspaceProps {
   onStrokesChange: (strokes: UserStroke[]) => void;
   hasNextCharacter: boolean;
   nextCharacterHref: string | null;
+  /** Highlight stroke index for trace mode guidance. */
+  highlightStrokeIndex?: number | null;
 }
 
 function saveStatusNote(status: PracticeWorkspaceProps['saveStatus']): string | null {
@@ -132,6 +134,7 @@ export function PracticeWorkspace({
   onStrokesChange,
   hasNextCharacter,
   nextCharacterHref,
+  highlightStrokeIndex,
 }: PracticeWorkspaceProps) {
   const drawingActive = phase === 'drawing';
 
@@ -288,6 +291,7 @@ export function PracticeWorkspace({
           showGuide={showGuide}
           feedbackOverlay={feedbackOverlay}
           onStrokesChange={onStrokesChange}
+          highlightStrokeIndex={mode === 'TRACE' ? highlightStrokeIndex : null}
           className={mode === 'ANIMATION' ? 'pointer-events-none opacity-0' : ''}
         />
         {mode === 'ANIMATION' && glyph ? (

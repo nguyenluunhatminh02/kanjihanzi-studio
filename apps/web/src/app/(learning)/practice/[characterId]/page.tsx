@@ -85,6 +85,10 @@ export default function PracticeCharacterPage() {
 
   const lessonTitle = lesson?.title ?? null;
 
+  // Trace mode: highlight the expected stroke index
+  const highlightStrokeIndex =
+    session.mode === 'TRACE' ? session.traceState.expectedStrokeIndex : null;
+
   return (
     <div className="container mx-auto px-4 py-8">
       <h1 className="sr-only">Writing Practice</h1>
@@ -125,6 +129,7 @@ export default function PracticeCharacterPage() {
         onStrokesChange={session.onStrokesChange}
         hasNextCharacter={Boolean(nextCharacterHref)}
         nextCharacterHref={nextCharacterHref}
+        highlightStrokeIndex={highlightStrokeIndex}
       />
     </div>
   );

@@ -1,6 +1,5 @@
 'use client';
 
-import type { StrokeData } from '@/canvas/types';
 import { filterReadingsByLanguage } from './filterReadingsByLanguage';
 
 interface CharacterInfoPanelProps {
