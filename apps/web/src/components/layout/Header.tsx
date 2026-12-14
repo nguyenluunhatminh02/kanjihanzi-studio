@@ -8,7 +8,7 @@
  */
 
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { DesktopNav } from './DesktopNav';
 import { MobileNav } from './MobileNav';
 import { UserMenu } from './UserMenu';
@@ -17,6 +17,7 @@ import { SkipLink } from './SkipLink';
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const closeMobile = useCallback(() => setMobileOpen(false), []);
 
   return (
     <>
@@ -72,8 +73,11 @@ export function Header() {
           </div>
         </div>
 
-        <MobileNav isOpen={mobileOpen} onClose={() => setMobileOpen(false)} toggleRef={toggleRef} />
       </header>
+
+      {/* Rendered outside <header> so backdrop-blur does not create a
+          containing block that breaks the drawer's fixed positioning. */}
+      <MobileNav isOpen={mobileOpen} onClose={closeMobile} toggleRef={toggleRef} />
     </>
   );
 }

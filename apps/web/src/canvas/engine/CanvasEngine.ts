@@ -28,6 +28,7 @@ export class CanvasEngine {
   private state: CanvasState;
   private rafId: number | null = null;
   private needsRender = true;
+  private lastTimestamp = 0;
 
   private strokeData: CharacterStrokeData | null = null;
   private mode: CanvasMode = 'FREEHAND';
@@ -160,9 +161,12 @@ export class CanvasEngine {
     return this.state;
   }
 
-  /** Mark canvas as needing re-render. */
+  /** Mark canvas as needing re-render and wake the loop if idle. */
   invalidate(): void {
     this.needsRender = true;
+    if (this.rafId === null && this.canvas) {
+      this.startLoop();
+    }
   }
 
   /** Start animation playback. */
@@ -221,10 +225,16 @@ export class CanvasEngine {
     }
 
     const loop = (timestamp: number) => {
-      this.tick(timestamp);
+      // Schedule next frame first so a renderer exception cannot kill the loop.
       this.rafId = requestAnimationFrame(loop);
+      try {
+        this.tick(timestamp);
+      } catch (err) {
+        console.error('[CanvasEngine] render error:', err);
+      }
     };
 
+    this.lastTimestamp = performance.now();
     this.rafId = requestAnimationFrame(loop);
   }
 
@@ -242,8 +252,13 @@ export class CanvasEngine {
       this.needsRender = true;
     }
 
-    // Only render if needed
-    if (!this.needsRender || !this.ctx || !this.canvas) {
+    // Stop the loop when idle to avoid burning CPU/battery.
+    if (!this.needsRender && !this.state.animation.isPlaying) {
+      this.stopLoop();
+      return;
+    }
+
+    if (!this.ctx || !this.canvas) {
       return;
     }
 
@@ -259,9 +274,10 @@ export class CanvasEngine {
       return;
     }
 
-    // Time-based progress (approximately 1 second per stroke at speed 1)
-    const deltaTime = 16; // Approximate frame time
-    const speedFactor = anim.speed * 0.016;
+    // Real delta-time so animation speed is frame-rate independent.
+    const deltaMs = Math.min(timestamp - this.lastTimestamp, 100);
+    this.lastTimestamp = timestamp;
+    const speedFactor = anim.speed * (deltaMs / 1000);
     anim.progress += speedFactor;
 
     if (anim.progress >= 1) {
@@ -269,7 +285,6 @@ export class CanvasEngine {
       anim.currentStrokeIndex++;
 
       if (anim.currentStrokeIndex >= strokeData.strokes.length) {
-        // Animation complete
         anim.isPlaying = false;
         anim.currentStrokeIndex = strokeData.strokes.length - 1;
         anim.progress = 1;

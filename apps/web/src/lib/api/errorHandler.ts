@@ -1,33 +1,17 @@
 import { ApiClientError } from './client';
 
-/**
- * Map API error to user-friendly toast message.
- * Returns { title, description } for toast notification.
- */
 export function mapApiErrorToToast(error: unknown): {
   title: string;
   description: string;
   variant?: 'default' | 'destructive';
 } {
   if (error instanceof ApiClientError) {
-    // Map specific error codes to messages
     const errorMessages: Record<string, { title: string; description: string }> = {
       VALIDATION_ERROR: {
         title: 'Validation Error',
         description: error.details
-          ? Object.values(error.details)
-              .map((d) => {
-                if (typeof d === 'string') return d;
-                if (
-                  typeof d === 'object' &&
-                  d !== null &&
-                  'message' in d &&
-                  typeof (d as { message: unknown }).message === 'string'
-                ) {
-                  return (d as { message: string }).message;
-                }
-                return String(d ?? '');
-              })
+          ? error.details
+              .map((d) => d.message)
               .filter(Boolean)
               .join(', ')
           : error.message,
@@ -78,15 +62,13 @@ export function mapApiErrorToToast(error: unknown): {
       },
     };
 
-    // Try to match by error code first
-    if (error.error && errorMessages[error.error]) {
+    if (error.code && errorMessages[error.code]) {
       return {
-        ...errorMessages[error.error],
+        ...errorMessages[error.code],
         variant: 'destructive',
       };
     }
 
-    // Fallback to status code mapping
     if (error.statusCode >= 500) {
       return {
         title: 'Server Error',
@@ -103,7 +85,6 @@ export function mapApiErrorToToast(error: unknown): {
       };
     }
 
-    // Generic fallback
     return {
       title: 'Error',
       description: error.message || 'An unexpected error occurred.',
@@ -111,7 +92,6 @@ export function mapApiErrorToToast(error: unknown): {
     };
   }
 
-  // Handle non-API errors
   if (error instanceof Error) {
     return {
       title: 'Error',
@@ -124,29 +104,5 @@ export function mapApiErrorToToast(error: unknown): {
     title: 'Error',
     description: 'An unexpected error occurred.',
     variant: 'destructive',
-  };
-}
-
-/**
- * Hook to use error handling with toast notifications.
- * Usage in components:
- *
- * const mutation = useLogin();
- * const { showErrorToast } = useApiErrorToast();
- *
- * mutation.mutate(data, {
- *   onError: (error) => showErrorToast(error),
- * });
- */
-export function useApiErrorToast() {
-  // This would integrate with your toast library (e.g., sonner, react-hot-toast)
-  // For now, return a function that logs to console
-  return {
-    showErrorToast: (error: unknown) => {
-      const toast = mapApiErrorToToast(error);
-      console.error(`[${toast.title}] ${toast.description}`);
-      // TODO: Integrate with actual toast library
-      // toast.error(toast.description, { title: toast.title });
-    },
   };
 }

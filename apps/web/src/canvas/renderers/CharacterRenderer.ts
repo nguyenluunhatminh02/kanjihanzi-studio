@@ -104,6 +104,36 @@ export function buildOutlinePath(
   }
 }
 
+/**
+ * Resolves the transform that maps an asset's coordinate system onto the
+ * canvas while keeping the glyph centered: uniform scale + centering offset.
+ * Returns null when either dimension is non-positive (FR-020).
+ */
+export function resolveGlyphTransform(
+  width: number,
+  height: number,
+  coordinateSystem: { width: number; height: number },
+): { scaleX: number; scaleY: number; offsetX: number; offsetY: number } | null {
+  if (
+    width <= 0 ||
+    height <= 0 ||
+    coordinateSystem.width <= 0 ||
+    coordinateSystem.height <= 0
+  ) {
+    return null;
+  }
+
+  // Uniform scale keeps the glyph's proportions; offsets center it when the
+  // asset aspect ratio differs from the (square) canvas.
+  const scale = Math.min(width / coordinateSystem.width, height / coordinateSystem.height);
+  return {
+    scaleX: scale,
+    scaleY: scale,
+    offsetX: (width - coordinateSystem.width * scale) / 2,
+    offsetY: (height - coordinateSystem.height * scale) / 2,
+  };
+}
+
 /** Draws a single reference stroke as a faint outline or centerline. */
 export function drawReferenceGlyphStroke(
   ctx: CanvasRenderingContext2D,
@@ -119,15 +149,23 @@ export function drawReferenceGlyphStroke(
   // Prefer the outline asset when present; fall back to the centerline.
   const outlinePath = strokeData ? buildOutlinePath(stroke, strokeData.coordinateSystem) : null;
 
-  if (outlinePath) {
-    ctx.save();
-    const scaleX = width / strokeData!.coordinateSystem.width;
-    const scaleY = height / strokeData!.coordinateSystem.height;
-    ctx.transform(scaleX, 0, 0, scaleY, 0, 0);
-    ctx.fillStyle = color;
-    ctx.fill(outlinePath);
-    ctx.restore();
-    return;
+  if (outlinePath && strokeData) {
+    const transform = resolveGlyphTransform(width, height, strokeData.coordinateSystem);
+    if (transform) {
+      ctx.save();
+      ctx.transform(
+        transform.scaleX,
+        0,
+        0,
+        transform.scaleY,
+        transform.offsetX,
+        transform.offsetY,
+      );
+      ctx.fillStyle = color;
+      ctx.fill(outlinePath);
+      ctx.restore();
+      return;
+    }
   }
 
   if (stroke.centerline.length < 2) {

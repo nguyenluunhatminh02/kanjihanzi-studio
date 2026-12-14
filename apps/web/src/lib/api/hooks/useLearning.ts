@@ -13,10 +13,12 @@ import type {
 export function useTracks(filters?: ListTracksQuery) {
   return useQuery({
     queryKey: queryKeys.tracks.list(filters || {}),
-    queryFn: () =>
-      apiClient.get<ApiSuccess<TrackSummary[]>>('/tracks', {
-        // TODO: Add query params serialization
-      }),
+    queryFn: () => {
+      const params = new URLSearchParams();
+      if (filters?.language) params.set('language', filters.language);
+      const qs = params.toString();
+      return apiClient.get<ApiSuccess<TrackSummary[]>>(`/tracks${qs ? `?${qs}` : ''}`);
+    },
     select: (data) => data.data,
   });
 }

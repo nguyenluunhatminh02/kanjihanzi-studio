@@ -30,17 +30,17 @@ const resourceLinks = [
  */
 export function MarketingFooter() {
   return (
-    <footer className="border-t border-[#1a1a1a]/12 bg-[#f3efe6]">
+    <footer className="border-t border-[#1a1a1a]/12 bg-[#f3efe6] dark:bg-background dark:border-border">
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
             <div className="flex items-center gap-3">
               <InkSeal className="h-9 w-9 shrink-0" />
-              <span className="font-serif text-lg font-semibold tracking-tight text-[#1a1a1a]">
+              <span className="font-serif text-lg font-semibold tracking-tight text-[#1a1a1a] dark:text-foreground">
                 KanjiHanzi Studio
               </span>
             </div>
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-[#1a1a1a]/60">
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-[#1a1a1a]/60 dark:text-muted-foreground">
               Deliberate character-writing practice for Japanese Kanji and Chinese Hanzi —
               guest-first, stroke-accurate, script-aware.
             </p>
@@ -55,7 +55,7 @@ export function MarketingFooter() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-sm text-[#1a1a1a]/70 transition hover:text-[#1a1a1a]"
+                    className="text-sm text-[#1a1a1a]/70 transition hover:text-[#1a1a1a] dark:text-muted-foreground dark:hover:text-foreground"
                   >
                     {link.label}
                   </Link>
@@ -73,7 +73,7 @@ export function MarketingFooter() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-sm text-[#1a1a1a]/70 transition hover:text-[#1a1a1a]"
+                    className="text-sm text-[#1a1a1a]/70 transition hover:text-[#1a1a1a] dark:text-muted-foreground dark:hover:text-foreground"
                   >
                     {link.label}
                   </Link>
@@ -91,7 +91,7 @@ export function MarketingFooter() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-sm text-[#1a1a1a]/70 transition hover:text-[#1a1a1a]"
+                    className="text-sm text-[#1a1a1a]/70 transition hover:text-[#1a1a1a] dark:text-muted-foreground dark:hover:text-foreground"
                   >
                     {link.label}
                   </Link>
@@ -101,7 +101,7 @@ export function MarketingFooter() {
           </nav>
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-[#1a1a1a]/10 pt-6 text-sm text-[#1a1a1a]/50 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-3 border-t border-[#1a1a1a]/10 pt-6 text-sm text-[#1a1a1a]/50 dark:border-border dark:text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} KanjiHanzi Studio. All rights reserved.</p>
           <p className="text-[#1a1a1a]/40">
             Stroke geometry evaluation — not an aesthetic handwriting judgment.

@@ -143,17 +143,14 @@ function RegisterForm() {
       if (error instanceof ApiClientError) {
         const apiError = error as ApiClientError;
 
-        if (apiError.details && typeof apiError.details === 'object') {
-          const details = apiError.details as Record<string, unknown>;
-          if (Array.isArray(details.details)) {
-            const fieldErrs: Record<string, string> = {};
-            (details.details as Array<{ field?: string; message: string }>).forEach((err) => {
-              if (err.field) {
-                fieldErrs[err.field] = err.message;
-              }
-            });
-            setFieldErrors(fieldErrs);
-          }
+        if (apiError.details && Array.isArray(apiError.details)) {
+          const fieldErrs: Record<string, string> = {};
+          apiError.details.forEach((err) => {
+            if (err.field) {
+              fieldErrs[err.field] = err.message;
+            }
+          });
+          setFieldErrors(fieldErrs);
         }
 
         setSubmitError(apiError.message || 'Registration failed. Please try again.');

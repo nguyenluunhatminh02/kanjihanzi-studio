@@ -39,7 +39,7 @@ export function HowItWorks() {
     <section
       id="how-it-works"
       aria-labelledby="how-it-works-heading"
-      className="relative border-b bg-[#faf8f3]"
+      className="relative border-b bg-[#faf8f3] dark:bg-background dark:border-border"
     >
       <GridPaper className="opacity-70" />
       <div className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
@@ -49,7 +49,7 @@ export function HowItWorks() {
           </p>
           <h2
             id="how-it-works-heading"
-            className="mt-4 font-serif text-3xl font-semibold tracking-tight text-[#1a1a1a] sm:text-4xl"
+            className="mt-4 font-serif text-3xl font-semibold tracking-tight text-[#1a1a1a] dark:text-foreground sm:text-4xl"
           >
             Four steps to a better stroke
           </h2>
@@ -64,8 +64,8 @@ export function HowItWorks() {
           {steps.map((step) => (
             <li key={step.key} className="relative">
               <div className="flex items-center gap-3 lg:block">
-                <div className="relative z-10 flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-[#1a1a1a]/15 bg-[#faf8f3] shadow-[0_8px_24px_-16px_rgba(26,26,26,0.4)]">
-                  <span className="font-serif text-2xl font-semibold text-[#1a1a1a]">
+                <div className="relative z-10 flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-[#1a1a1a]/15 bg-[#faf8f3] shadow-[0_8px_24px_-16px_rgba(26,26,26,0.4)] dark:bg-card dark:border-border">
+                  <span className="font-serif text-2xl font-semibold text-[#1a1a1a] dark:text-card-foreground">
                     {step.glyph}
                   </span>
                 </div>
@@ -73,12 +73,12 @@ export function HowItWorks() {
                   <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#c23a2b]">
                     {step.index}
                   </span>
-                  <h3 className="mt-1 font-serif text-xl font-semibold text-[#1a1a1a]">
+                  <h3 className="mt-1 font-serif text-xl font-semibold text-[#1a1a1a] dark:text-foreground">
                     {step.title}
                   </h3>
                 </div>
               </div>
-              <p className="mt-3 text-sm leading-relaxed text-[#1a1a1a]/65">{step.body}</p>
+              <p className="mt-3 text-sm leading-relaxed text-[#1a1a1a]/65 dark:text-muted-foreground">{step.body}</p>
             </li>
           ))}
         </ol>

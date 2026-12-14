@@ -31,7 +31,7 @@ export function ProductExplainer() {
     <section
       id="product"
       aria-labelledby="product-heading"
-      className="relative border-b bg-[#faf8f3]"
+      className="relative border-b bg-[#faf8f3] dark:bg-background dark:border-border"
     >
       <GridPaper className="opacity-60" />
       <div className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
@@ -41,12 +41,12 @@ export function ProductExplainer() {
           </p>
           <h2
             id="product-heading"
-            className="mt-4 font-serif text-3xl font-semibold tracking-tight text-[#1a1a1a] sm:text-4xl"
+            className="mt-4 font-serif text-3xl font-semibold tracking-tight text-[#1a1a1a] dark:text-foreground sm:text-4xl"
           >
             Not another flashcard app
           </h2>
           <InkBrushStroke className="mx-auto mt-4 h-5 w-40" />
-          <p className="mt-6 text-base leading-relaxed text-[#1a1a1a]/70 sm:text-lg">
+          <p className="mt-6 text-base leading-relaxed text-[#1a1a1a]/70 dark:text-muted-foreground sm:text-lg">
             Recognition is not recall. KanjiHanzi Studio centers the handwriting workspace: watch,
             trace, write, and fix the exact stroke that went wrong.
           </p>
@@ -56,7 +56,7 @@ export function ProductExplainer() {
           {differentiators.map((item) => (
             <li
               key={item.title}
-              className="group relative rounded-2xl border border-[#1a1a1a]/10 bg-white/70 p-6 shadow-[0_1px_0_rgba(26,26,26,0.04)] backdrop-blur-sm transition hover:border-[#1a1a1a]/20 hover:bg-white"
+              className="group relative rounded-2xl border border-[#1a1a1a]/10 bg-white/70 p-6 shadow-[0_1px_0_rgba(26,26,26,0.04)] backdrop-blur-sm transition hover:border-[#1a1a1a]/20 hover:bg-white dark:bg-card dark:border-border dark:hover:bg-card/80"
             >
               <span
                 aria-hidden="true"
@@ -64,8 +64,8 @@ export function ProductExplainer() {
               >
                 {item.glyph}
               </span>
-              <h3 className="mt-4 font-serif text-lg font-semibold text-[#1a1a1a]">{item.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#1a1a1a]/65">{item.body}</p>
+              <h3 className="mt-4 font-serif text-lg font-semibold text-[#1a1a1a] dark:text-card-foreground">{item.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#1a1a1a]/65 dark:text-muted-foreground">{item.body}</p>
             </li>
           ))}
         </ul>

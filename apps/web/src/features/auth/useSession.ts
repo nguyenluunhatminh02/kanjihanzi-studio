@@ -21,10 +21,13 @@ export function useSession() {
     isLoading,
     error,
     refetch,
-  } = useQuery<UserProfile, Error>({
+  } = useQuery<UserProfile | null, Error>({
     queryKey: SESSION_QUERY_KEY,
     queryFn: getCurrentUser,
     retry: false,
+    refetchOnMount: false, // Don't refetch when component remounts
+    refetchOnWindowFocus: false, // Don't refetch on window focus
+    refetchOnReconnect: false, // Don't refetch on reconnect
     staleTime: 5 * 60 * 1000, // 5 minutes
     gcTime: 30 * 60 * 1000, // 30 minutes (formerly cacheTime)
   });

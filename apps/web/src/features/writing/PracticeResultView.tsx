@@ -159,6 +159,26 @@ export function PracticeResultView({
         <Badge variant={RESULT_BADGE_VARIANTS[evaluation.result]} className="mt-3">
           {RESULT_LABEL[evaluation.result]}
         </Badge>
+
+        {/* Result callout — explicit, non-color-only success/incomplete feedback. */}
+        {evaluation.result === 'PASSED' ? (
+          <div
+            role="status"
+            className="mx-auto mt-4 flex max-w-md items-start gap-2 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2.5 text-left text-sm text-emerald-700 dark:text-emerald-400"
+          >
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <div>
+              <p className="font-semibold">Character completed</p>
+              <p className="mt-0.5 text-emerald-700/90 dark:text-emerald-400/90">
+                Every stroke passed. Nice work — continue when you&apos;re ready.
+              </p>
+            </div>
+          </div>
+        ) : evaluation.result === 'INCOMPLETE' ? (
+          <p role="status" className="mt-3 text-sm text-muted-foreground">
+            Some strokes are still missing — draw every stroke, then submit again.
+          </p>
+        ) : null}
       </header>
 
       {/* Criteria summary (PRD 10.6 table) */}

@@ -61,7 +61,7 @@ export function CharacterCard({ character, onClick, disabled = false }: Characte
     <Card
       data-testid="character-card"
       className={cn(
-        'relative flex flex-col items-center justify-center p-3 transition-all',
+        'relative flex flex-col items-center justify-center p-3 text-center transition-all',
         isClickable && 'cursor-pointer hover:border-primary hover:shadow-md',
         !isPracticeable && 'opacity-60',
         disabled && 'cursor-not-allowed opacity-50',
@@ -89,28 +89,24 @@ export function CharacterCard({ character, onClick, disabled = false }: Characte
         <div className="text-xs text-muted-foreground mb-1">{strokeCount} strokes</div>
       )}
 
-      {/* Stroke data badge */}
-      <div className="flex items-center gap-1 mb-2">
-        {strokeDataAvailable ? (
-          <Badge
-            variant="outline"
-            className="text-[10px] bg-green-50 text-green-700 border-green-200 dark:bg-green-950 dark:text-green-300 dark:border-green-800"
-          >
-            Stroke data
-          </Badge>
-        ) : (
-          <Badge
-            variant="outline"
-            className="text-[10px] bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950 dark:text-orange-300 dark:border-orange-800"
-          >
-            No stroke data
-          </Badge>
+      {/* Stroke data availability — plain line so it never competes with the status pill */}
+      <div
+        className={cn(
+          'mb-2 text-[10px] leading-tight',
+          strokeDataAvailable
+            ? 'text-green-600 dark:text-green-400'
+            : 'text-orange-600 dark:text-orange-400',
         )}
+      >
+        {strokeDataAvailable ? 'Stroke data' : 'No stroke data'}
       </div>
 
-      {/* Status chip */}
-      <Badge variant={config.variant} className="text-[10px]">
-        {StatusIcon && <StatusIcon className="mr-1 h-3 w-3" />}
+      {/* Status chip — constrained to the card so it cannot spill past the border */}
+      <Badge
+        variant={config.variant}
+        className="max-w-full justify-center whitespace-normal break-words px-2 py-0.5 text-center text-[10px] leading-tight"
+      >
+        {StatusIcon && <StatusIcon className="mr-1 h-3 w-3 shrink-0" />}
         {config.label}
       </Badge>
 

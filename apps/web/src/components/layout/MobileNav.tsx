@@ -10,6 +10,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef } from 'react';
+import type { RefObject } from 'react';
 import { useSession } from '@/features/auth/useSession';
 import { cn } from '@/lib/utils';
 import { mainNavSections, accountMenuItems, isPathActive, isSectionActive } from './nav-config';
@@ -29,16 +30,29 @@ export function MobileNav({ isOpen, onClose, toggleRef }: MobileNavProps) {
   const drawerRef = useRef<HTMLDivElement>(null);
   const { user, isAuthenticated, logout } = useSession();
 
-  const closeAndRestoreFocus = useCallback(() => {
-    onClose();
-    toggleRef?.current?.focus();
-  }, [onClose, toggleRef]);
-
-  // Close when the route changes (navigation via a drawer link).
-  // onClose is intentionally omitted: we only want to react to pathname changes.
+  // Keep the latest close callback without destabilising effects: the focus
+  // trap and route-change effects must not re-run on every Header render.
+  const onCloseRef = useRef(onClose);
   useEffect(() => {
-    if (isOpen) onClose();
-  }, [pathname, isOpen, onClose]);
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  const closeAndRestoreFocus = useCallback(() => {
+    onCloseRef.current();
+    toggleRef?.current?.focus();
+  }, [toggleRef]);
+
+  // Close when the route actually changes (navigation via a drawer link).
+  // Tracking the previous pathname prevents the effect from firing when the
+  // drawer opens — the old implementation closed the drawer immediately
+  // because `isOpen` was in the dependency array.
+  const prevPathnameRef = useRef(pathname);
+  useEffect(() => {
+    if (prevPathnameRef.current !== pathname) {
+      prevPathnameRef.current = pathname;
+      onCloseRef.current();
+    }
+  }, [pathname]);
 
   // Focus trap + Escape + body scroll lock while open.
   useEffect(() => {
@@ -87,11 +101,23 @@ export function MobileNav({ isOpen, onClose, toggleRef }: MobileNavProps) {
     return () => {
       document.removeEventListener('keydown', onKeyDown, true);
       document.body.style.overflow = overflow;
-      // Prefer the header toggle; fall back to whatever had focus before.
-      if (toggleRef?.current) toggleRef.current.focus();
-      else previouslyFocused?.focus?.();
     };
-  }, [isOpen, closeAndRestoreFocus, toggleRef]);
+    // toggleRef and previouslyFocused are intentionally not deps: this trap
+    // must mount exactly once per open, not re-run on parent re-renders.
+  }, [isOpen, closeAndRestoreFocus]);
+
+  // Auto-close when the viewport grows past md while the drawer is open,
+  // otherwise an invisible trap (scroll lock + keydown listener) persists.
+  useEffect(() => {
+    if (!isOpen) return;
+    const mq = window.matchMedia('(min-width: 768px)');
+    if (!mq.matches) return;
+    const onChange = (event: MediaQueryListEvent) => {
+      if (event.matches) onCloseRef.current();
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 

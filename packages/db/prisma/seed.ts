@@ -1180,47 +1180,51 @@ async function upsertCharacter(
   });
 
   if (existing) {
-    const char = await client.character.update({
-      where: { id: existing.id },
-      data: {
-        glyph: data.glyph,
-        meaningSummary: data.meaningSummary,
-        radical: data.radical,
-        strokeCount: data.strokeCount,
-        vocabulary: (data.vocabulary ?? []) as unknown as Prisma.InputJsonValue,
-        sentences: (data.sentences ?? []) as unknown as Prisma.InputJsonValue,
-        mnemonic: data.mnemonic ?? null,
-        status: ContentStatus.PUBLISHED,
-      },
+    // Wrap the update + delete-then-create replacement in one transaction so
+    // a failure between deleteMany and the create loop cannot leave the
+    // character without readings/meanings.
+    return client.$transaction(async (tx) => {
+      const char = await tx.character.update({
+        where: { id: existing.id },
+        data: {
+          glyph: data.glyph,
+          meaningSummary: data.meaningSummary,
+          radical: data.radical,
+          strokeCount: data.strokeCount,
+          vocabulary: (data.vocabulary ?? []) as unknown as Prisma.InputJsonValue,
+          sentences: (data.sentences ?? []) as unknown as Prisma.InputJsonValue,
+          mnemonic: data.mnemonic ?? null,
+          status: ContentStatus.PUBLISHED,
+        },
+      });
+
+      await tx.characterReading.deleteMany({ where: { characterId: char.id } });
+      await tx.characterMeaning.deleteMany({ where: { characterId: char.id } });
+
+      for (const r of data.readings) {
+        await tx.characterReading.create({
+          data: {
+            characterId: char.id,
+            readingType: r.type,
+            reading: r.reading,
+            sortOrder: r.sortOrder,
+          },
+        });
+      }
+
+      for (const m of data.meanings) {
+        await tx.characterMeaning.create({
+          data: {
+            characterId: char.id,
+            meaning: m.meaning,
+            language: m.language,
+            sortOrder: m.sortOrder,
+          },
+        });
+      }
+
+      return char;
     });
-
-    // Replace readings and meanings
-    await client.characterReading.deleteMany({ where: { characterId: char.id } });
-    await client.characterMeaning.deleteMany({ where: { characterId: char.id } });
-
-    for (const r of data.readings) {
-      await client.characterReading.create({
-        data: {
-          characterId: char.id,
-          readingType: r.type,
-          reading: r.reading,
-          sortOrder: r.sortOrder,
-        },
-      });
-    }
-
-    for (const m of data.meanings) {
-      await client.characterMeaning.create({
-        data: {
-          characterId: char.id,
-          meaning: m.meaning,
-          language: m.language,
-          sortOrder: m.sortOrder,
-        },
-      });
-    }
-
-    return char;
   }
 
   return client.character.create({

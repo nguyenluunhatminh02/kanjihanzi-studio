@@ -1,5 +1,9 @@
-# Keep Docker build contexts small and prevent host artifacts from
+`# Keep Docker build contexts small and prevent host artifacts from
 # leaking into images (Dockerfiles COPY . . after installing deps).
+#
+# Docker ignore patterns are anchored to the context root and '*' does not
+# cross '/'. Use '**/' so exclusions also apply to nested workspace files
+# (e.g. apps/api/.env would otherwise be copied by COPY . .).
 
 # Dependencies (installed inside the image via npm ci)
 node_modules
@@ -16,25 +20,26 @@ build
 **/.turbo
 coverage
 **/coverage
-*.tsbuildinfo
+**/*.tsbuildinfo
 
 # VCS and CI
 .git
 .github
 .gitignore
 
-# Env and secrets — never bake into images
-.env
-.env.*
-!.env.example
+# Env and secrets — never bake into images (any depth)
+**/.env
+**/.env.*
+!**/.env.example
 
 # Local tooling state
 .claude
 .cache
-*.local
-*.log
+**/*.local
+**/*.log
 logs
 
 # Docs and specs not needed at runtime
 *.md
 kanjihanzi-studio-prd-system-design.md
+`

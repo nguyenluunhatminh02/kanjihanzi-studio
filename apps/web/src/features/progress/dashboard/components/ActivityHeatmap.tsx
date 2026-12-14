@@ -23,7 +23,7 @@ import { useActivityHeatmap } from '../hooks';
 import type { ActivityDay, ActivityHeatmapData, ActivityLevel } from '../types';
 
 const LEVEL_CLASSES: Record<ActivityLevel, string> = {
-  0: 'bg-muted',
+  0: 'bg-muted border border-border/60',
   1: 'bg-primary/25',
   2: 'bg-primary/50',
   3: 'bg-primary/75',
@@ -245,11 +245,7 @@ export function ActivityHeatmap({
             {([0, 1, 2, 3, 4] as ActivityLevel[]).map((level) => (
               <span
                 key={level}
-                className={cn(
-                  'h-3 w-3 rounded-[3px]',
-                  level === 0 && 'border border-border',
-                  LEVEL_CLASSES[level],
-                )}
+                className={cn('h-3 w-3 rounded-[3px]', LEVEL_CLASSES[level])}
               />
             ))}
             <span>More</span>

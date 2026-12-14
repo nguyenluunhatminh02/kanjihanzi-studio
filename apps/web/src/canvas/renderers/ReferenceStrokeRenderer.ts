@@ -39,6 +39,14 @@ export interface ReferenceStrokeStyle {
   endColor: string;
   /** Anchor radius in CSS pixels. */
   anchorRadius: number;
+  /** Opacity of non-highlighted reference strokes (faint context). */
+  normalOpacity: number;
+  /** Extra line width of the soft halo behind the highlighted stroke. */
+  highlightHaloWidth: number;
+  /** Opacity of the highlight halo. */
+  highlightHaloOpacity: number;
+  /** Opacity of non-highlighted stroke-number badges (subtle context). */
+  normalBadgeOpacity: number;
 }
 
 /** Default reference stroke style. */
@@ -56,6 +64,10 @@ export const DEFAULT_REFERENCE_STYLE: ReferenceStrokeStyle = {
   startColor: '#22c55e',
   endColor: '#ef4444',
   anchorRadius: 6,
+  normalOpacity: 0.55,
+  highlightHaloWidth: 10,
+  highlightHaloOpacity: 0.2,
+  normalBadgeOpacity: 0.7,
 };
 
 /** State required to draw the reference stroke layer. */
@@ -137,12 +149,19 @@ export function drawStrokeAnchors(
   ctx.beginPath();
   ctx.arc(start.x, start.y, radius, 0, Math.PI * 2);
   ctx.fill();
+  // White ring keeps the anchor readable over the highlighted stroke.
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
 
   const end = denormalizePoint(stroke.endAnchor, width, height);
   ctx.fillStyle = options.endColor;
   ctx.beginPath();
   ctx.arc(end.x, end.y, radius, 0, Math.PI * 2);
   ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
   ctx.restore();
 }
 
@@ -162,6 +181,10 @@ export function drawStrokeNumberBadge(
     textColor: string;
     fontSize: number;
     size: number;
+    /** Opacity of the badge (subtle for non-current strokes). */
+    opacity?: number;
+    /** Draw a white ring so the badge reads over any stroke color. */
+    ring?: boolean;
   },
 ): void {
   const anchor = stroke.startAnchor ?? stroke.centerline[0];
@@ -179,10 +202,18 @@ export function drawStrokeNumberBadge(
   const cy = Math.min(height - radius, Math.max(radius, origin.y + offsetY));
 
   ctx.save();
+  if (options.opacity !== undefined) {
+    ctx.globalAlpha = options.opacity;
+  }
   ctx.beginPath();
   ctx.arc(cx, cy, radius, 0, Math.PI * 2);
   ctx.fillStyle = options.background;
   ctx.fill();
+  if (options.ring) {
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
 
   ctx.fillStyle = options.textColor;
   ctx.font = `bold ${options.fontSize}px system-ui, sans-serif`;
@@ -216,9 +247,19 @@ export function referenceStrokeRenderer(
   for (const stroke of strokes) {
     const isHighlighted = highlightIndex !== null && stroke.index === highlightIndex;
 
+    // Soft halo behind the active stroke so it is unmistakably the current one.
+    if (isHighlighted && style.highlightHaloWidth > 0) {
+      drawReferenceStrokeCenterline(ctx, stroke, width, height, {
+        color: style.highlightColor,
+        lineWidth: style.highlightLineWidth + style.highlightHaloWidth,
+        opacity: style.highlightHaloOpacity,
+      });
+    }
+
     drawReferenceStrokeCenterline(ctx, stroke, width, height, {
       color: isHighlighted ? style.highlightColor : style.normalColor,
       lineWidth: isHighlighted ? style.highlightLineWidth : style.normalLineWidth,
+      opacity: isHighlighted ? 1 : style.normalOpacity,
     });
 
     // Anchors only on the highlighted stroke so the layer stays readable.
@@ -236,6 +277,8 @@ export function referenceStrokeRenderer(
         textColor: style.badgeTextColor,
         fontSize: style.badgeFontSize,
         size: style.badgeSize,
+        opacity: isHighlighted ? 1 : style.normalBadgeOpacity,
+        ring: isHighlighted,
       });
     }
   }

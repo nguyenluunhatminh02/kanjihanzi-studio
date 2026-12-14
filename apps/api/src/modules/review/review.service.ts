@@ -1,4 +1,10 @@
-import { Injectable, Logger, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  NotFoundException,
+  BadRequestException,
+  ConflictException,
+} from '@nestjs/common';
 import type {
   ReviewDueItem,
   CompleteReviewResponse,
@@ -11,6 +17,7 @@ import type {
 } from '@kanjihanzi/shared';
 import { ReviewRepository } from './review.repository';
 import { ReviewScheduler } from './review.scheduler';
+import { PrismaService } from '../../prisma/prisma.service';
 
 /** Default page size for review queue (PRD section 20.10). */
 const DEFAULT_LIMIT = 20;
@@ -37,6 +44,7 @@ export class ReviewService {
   constructor(
     private repository: ReviewRepository,
     private scheduler: ReviewScheduler,
+    private prisma: PrismaService,
   ) {}
 
   /**
@@ -108,13 +116,13 @@ export class ReviewService {
 
   /**
    * Complete a review and update schedule (PRD section 20.8, 24.3).
+   * Wrapped in a transaction to prevent concurrent double-completions.
    */
   async completeReview(
     userId: string,
     characterId: string,
     outcome: string,
   ): Promise<CompleteReviewResponse> {
-    // Validate outcome
     const validOutcomes = ['FAILED', 'DIFFICULT', 'GOOD', 'EASY'];
     if (!validOutcomes.includes(outcome)) {
       throw new BadRequestException({
@@ -123,45 +131,64 @@ export class ReviewService {
       });
     }
 
-    // Get current schedule
-    const currentSchedule = await this.repository.findSchedule(userId, characterId);
-    if (!currentSchedule) {
-      throw new NotFoundException({
-        code: 'REVIEW_ITEM_NOT_FOUND',
-        message: 'Review schedule not found for this character',
+    return this.prisma.$transaction(async (tx) => {
+      const currentSchedule = await tx.reviewSchedule.findUnique({
+        where: { userId_characterId: { userId, characterId } },
+        select: {
+          id: true,
+          nextReviewAt: true,
+          intervalDays: true,
+          easeFactor: true,
+          repetitionCount: true,
+          lapseCount: true,
+        },
       });
-    }
 
-    // Calculate next schedule
-    const nextSchedule = this.scheduler.calculateNextSchedule({
-      outcome: outcome as ReviewOutcome,
-      currentInterval: currentSchedule.intervalDays,
-      currentEaseFactor: Number(currentSchedule.easeFactor),
-      repetitionCount: currentSchedule.repetitionCount,
-      lapseCount: currentSchedule.lapseCount,
+      if (!currentSchedule) {
+        throw new NotFoundException({
+          code: 'REVIEW_ITEM_NOT_FOUND',
+          message: 'Review schedule not found for this character',
+        });
+      }
+
+      const now = new Date();
+      if (currentSchedule.nextReviewAt > now) {
+        throw new ConflictException({
+          code: 'REVIEW_NOT_DUE',
+          message: 'This review is not yet due',
+        });
+      }
+
+      const nextSchedule = this.scheduler.calculateNextSchedule({
+        outcome: outcome as ReviewOutcome,
+        currentInterval: currentSchedule.intervalDays,
+        currentEaseFactor: Number(currentSchedule.easeFactor),
+        repetitionCount: currentSchedule.repetitionCount,
+        lapseCount: currentSchedule.lapseCount,
+      });
+
+      await tx.reviewSchedule.update({
+        where: { userId_characterId: { userId, characterId } },
+        data: {
+          nextReviewAt: nextSchedule.nextReviewAt,
+          intervalDays: nextSchedule.intervalDays,
+          easeFactor: nextSchedule.easeFactor,
+          repetitionCount: nextSchedule.repetitionCount,
+          lapseCount: nextSchedule.lapseCount,
+        },
+      });
+
+      this.logger.log(
+        `Completed review for user ${userId} character ${characterId} outcome=${outcome} nextReview=${nextSchedule.nextReviewAt.toISOString()}`,
+      );
+
+      return {
+        characterId,
+        outcome: outcome as ReviewOutcome,
+        nextReviewAt: nextSchedule.nextReviewAt.toISOString(),
+        intervalDays: nextSchedule.intervalDays,
+      };
     });
-
-    // Update schedule
-    await this.repository.upsertSchedule({
-      userId,
-      characterId,
-      nextReviewAt: nextSchedule.nextReviewAt,
-      intervalDays: nextSchedule.intervalDays,
-      easeFactor: nextSchedule.easeFactor,
-      repetitionCount: nextSchedule.repetitionCount,
-      lapseCount: nextSchedule.lapseCount,
-    });
-
-    this.logger.log(
-      `Completed review for user ${userId} character ${characterId} outcome=${outcome} nextReview=${nextSchedule.nextReviewAt.toISOString()}`,
-    );
-
-    return {
-      characterId,
-      outcome: outcome as ReviewOutcome,
-      nextReviewAt: nextSchedule.nextReviewAt.toISOString(),
-      intervalDays: nextSchedule.intervalDays,
-    };
   }
 
   /**

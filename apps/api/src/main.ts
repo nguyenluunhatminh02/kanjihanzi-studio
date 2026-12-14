@@ -2,6 +2,8 @@ import { NestFactory } from '@nestjs/core';
 import { ValidationPipe, Logger } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const helmet = require('helmet');
 import { AppModule } from './app.module';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { RequestIdInterceptor } from './common/interceptors/request-id.interceptor';
@@ -27,12 +29,22 @@ async function bootstrap() {
     origin: corsOrigins,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key', 'X-Sentence-Guest-Token'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key', 'X-Sentence-Guest-Token', 'X-Request-Id'],
   });
 
   // Honor X-Forwarded-For from reverse proxies so rate limits key on real client IP.
   // Nest wraps Express; cast to access the underlying app.set('trust proxy', ...).
   (app as unknown as { set(key: string, value: unknown): void }).set('trust proxy', 1);
+
+  // Security headers (H-8: CSP, HSTS, frame protection, etc.)
+  app.use(helmet());
+
+  // Fail fast if SESSION_SECRET is missing — without it signed cookies are
+  // silently unsigned (common-layer M5).
+  if (!process.env.SESSION_SECRET) {
+    logger.error('SESSION_SECRET environment variable is required');
+    process.exit(1);
+  }
 
   // Cookie parser middleware
   app.use(cookieParser(process.env.SESSION_SECRET));
@@ -44,6 +56,9 @@ async function bootstrap() {
       forbidNonWhitelisted: true,
       transform: true,
       transformOptions: {
+        // Kept true: many controllers use raw @Query strings with manual
+        // Number() coercion. Disabling requires explicit @Type() on every
+        // query DTO first (tracked as Phase 3 follow-up).
         enableImplicitConversion: true,
       },
     }),
@@ -95,4 +110,8 @@ async function bootstrap() {
   }
 }
 
-bootstrap();
+bootstrap().catch((err) => {
+  // eslint-disable-next-line no-console
+  console.error('Fatal bootstrap error:', err);
+  process.exit(1);
+});

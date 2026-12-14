@@ -12,6 +12,8 @@ export function GridPaper({ className }: { className?: string }) {
         'pointer-events-none absolute inset-0',
         'bg-[linear-gradient(to_right,rgba(26,26,26,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(26,26,26,0.07)_1px,transparent_1px)]',
         'bg-[size:28px_28px]',
+        // Dark-mode grid uses a faint light line instead of an invisible dark one.
+        'dark:bg-[linear-gradient(to_right,rgba(250,248,243,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(250,248,243,0.06)_1px,transparent_1px)]',
         className,
       )}
     />
@@ -92,7 +94,7 @@ export function CharacterWatermark({
     <span
       aria-hidden="true"
       className={cn(
-        'pointer-events-none select-none font-serif leading-none text-[#1a1a1a]',
+        'pointer-events-none select-none font-serif leading-none text-[#1a1a1a] dark:text-foreground',
         className,
       )}
     >

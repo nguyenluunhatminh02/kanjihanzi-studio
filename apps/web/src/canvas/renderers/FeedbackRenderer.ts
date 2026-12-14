@@ -257,7 +257,16 @@ export function drawOverallStatus(
   ctx.textBaseline = 'middle';
 
   const text = feedback.overallPassed ? 'Passed' : feedback.message || 'Needs Improvement';
-  ctx.fillText(text, width / 2, y + badgeHeight / 2);
+  // Truncate long messages so the banner never overflows the badge.
+  const maxWidth = badgeWidth - padding;
+  let displayText = text;
+  if (ctx.measureText(displayText).width > maxWidth) {
+    while (displayText.length > 1 && ctx.measureText(`${displayText}…`).width > maxWidth) {
+      displayText = displayText.slice(0, -1);
+    }
+    displayText = `${displayText}…`;
+  }
+  ctx.fillText(displayText, width / 2, y + badgeHeight / 2);
   ctx.restore();
 }
 

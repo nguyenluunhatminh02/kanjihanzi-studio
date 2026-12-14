@@ -19,6 +19,11 @@ export interface UserStrokeStyle {
   activeColor: string;
   /** Line width in CSS pixels. */
   lineWidth: number;
+  /**
+   * Soft casing drawn under completed strokes so ink stays legible over
+   * the grid and the faint reference glyph.
+   */
+  casingColor: string;
 }
 
 /** Default user stroke style (dark ink, blue while drawing). */
@@ -26,6 +31,7 @@ export const DEFAULT_USER_STROKE_STYLE: UserStrokeStyle = {
   completedColor: '#1f2937',
   activeColor: '#2563eb',
   lineWidth: 3,
+  casingColor: 'rgba(255, 255, 255, 0.75)',
 };
 
 /** State required to draw the user stroke layers. */
@@ -43,33 +49,26 @@ export interface UserStrokeRenderState {
 }
 
 /**
- * Draws a single user stroke as a smooth path through its samples.
- * A single-sample stroke renders as a dot (a tap with no movement).
+ * Builds the path for a user stroke (smooth quadratic curves through
+ * segment midpoints). Shared between the casing pass and the ink pass so
+ * both layers follow the same geometry.
  */
-export function drawUserStroke(
+function buildStrokePath(
   ctx: CanvasRenderingContext2D,
   stroke: UserStroke,
   width: number,
   height: number,
-  style: { color: string; lineWidth: number },
-): void {
+): boolean {
   const points = stroke.points;
   if (points.length === 0) {
-    return;
+    return false;
   }
-
-  ctx.strokeStyle = style.color;
-  ctx.fillStyle = style.color;
-  ctx.lineWidth = style.lineWidth;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
 
   if (points.length === 1) {
     const pt = denormalizePoint({ x: points[0]!.x, y: points[0]!.y }, width, height);
     ctx.beginPath();
-    ctx.arc(pt.x, pt.y, style.lineWidth / 2, 0, Math.PI * 2);
-    ctx.fill();
-    return;
+    ctx.arc(pt.x, pt.y, ctx.lineWidth / 2, 0, Math.PI * 2);
+    return true;
   }
 
   ctx.beginPath();
@@ -80,7 +79,6 @@ export function drawUserStroke(
     const second = denormalizePoint({ x: points[1]!.x, y: points[1]!.y }, width, height);
     ctx.lineTo(second.x, second.y);
   } else {
-    // Quadratic curves through segment midpoints for a smooth ink feel.
     for (let i = 1; i < points.length - 1; i++) {
       const current = denormalizePoint({ x: points[i]!.x, y: points[i]!.y }, width, height);
       const next = denormalizePoint({ x: points[i + 1]!.x, y: points[i + 1]!.y }, width, height);
@@ -96,8 +94,54 @@ export function drawUserStroke(
     );
     ctx.lineTo(last.x, last.y);
   }
+  return true;
+}
 
-  ctx.stroke();
+/**
+ * Draws a single user stroke as a smooth path through its samples.
+ * A single-sample stroke renders as a dot (a tap with no movement).
+ *
+ * When `casingColor` is provided, a wider translucent pass is drawn under
+ * the ink so the stroke stays legible over the grid and the faint
+ * reference glyph.
+ */
+export function drawUserStroke(
+  ctx: CanvasRenderingContext2D,
+  stroke: UserStroke,
+  width: number,
+  height: number,
+  style: { color: string; lineWidth: number; casingColor?: string },
+): void {
+  if (stroke.points.length === 0) {
+    return;
+  }
+
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = style.lineWidth;
+
+  // Casing pass — wider, translucent, drawn first so ink sits on top.
+  if (style.casingColor && stroke.points.length > 1) {
+    ctx.strokeStyle = style.casingColor;
+    ctx.lineWidth = style.lineWidth + 3;
+    if (buildStrokePath(ctx, stroke, width, height)) {
+      ctx.stroke();
+    }
+    ctx.lineWidth = style.lineWidth;
+  }
+
+  // Ink pass.
+  ctx.strokeStyle = style.color;
+  ctx.fillStyle = style.color;
+  if (buildStrokePath(ctx, stroke, width, height)) {
+    if (stroke.points.length === 1) {
+      ctx.fill();
+    } else {
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
 }
 
 /**
@@ -113,15 +157,16 @@ export function userStrokeRenderer(
 
   ctx.save();
 
-  // Layer 3: Completed user strokes.
+  // Layer 3: Completed user strokes (with casing so ink reads over the grid).
   for (const stroke of completedStrokes) {
     drawUserStroke(ctx, stroke, width, height, {
       color: style.completedColor,
       lineWidth: style.lineWidth,
+      casingColor: style.casingColor,
     });
   }
 
-  // Layer 4: Active stroke (current pointer path).
+  // Layer 4: Active stroke (current pointer path) — no casing, keeps it crisp.
   if (activeStroke && activeStroke.points.length > 0) {
     drawUserStroke(ctx, activeStroke, width, height, {
       color: style.activeColor,

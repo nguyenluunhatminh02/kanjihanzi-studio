@@ -22,6 +22,7 @@ import type {
 } from '@kanjihanzi/shared';
 import { evaluateAttempt } from '@/canvas/evaluators';
 import type { AttemptEvaluation } from '@/canvas/evaluators';
+import type { AnimationSpeed } from '@/canvas/animation/types';
 import { useSession } from '@/features/auth/useSession';
 import { generateIdempotencyKey, submitPracticeAttempt } from './api';
 import { saveGuestAttempt } from './guestAttempts';
@@ -35,6 +36,15 @@ import {
   trackStrokeAnimationPlayed,
   trackTraceStarted,
 } from './analytics';
+import {
+  canSubmitTrace,
+  initialTraceState,
+  onTraceClear,
+  onTracePenUp,
+  onTraceUndo,
+  strokesForTraceSubmit,
+  type TraceModeState,
+} from '@/features/sentence-practice/traceMode';
 
 /** Practice modes exposed by the workspace toggle (PRD 10.5, 16.7). */
 export type WorkspaceMode = 'TRACE' | 'FREEHAND' | 'ANIMATION';
@@ -55,6 +65,13 @@ export interface PracticeSessionState {
   saveError: string | null;
   /** True while the Submit pipeline (evaluate + save) is running. */
   isSubmitting: boolean;
+  /** Trace mode state (expected stroke index, passed strokes, feedback). */
+  traceState: TraceModeState;
+  /** Animation playback state (only meaningful in ANIMATION mode). */
+  animationState: {
+    isPlaying: boolean;
+    speed: AnimationSpeed;
+  };
 }
 
 export interface UsePracticeSessionOptions {
@@ -78,6 +95,8 @@ export interface UsePracticeSessionResult extends PracticeSessionState {
   submit: () => Promise<void>;
   /** Return from the result view and clear strokes for another try. */
   retry: () => void;
+  /** Re-POST the same attempt with the same idempotency key after a transient failure. */
+  retrySave: () => Promise<void>;
 }
 
 function buildStrokeResults(evaluation: AttemptEvaluation): AttemptStrokeResult[] {
@@ -138,9 +157,20 @@ export function usePracticeSession(options: UsePracticeSessionOptions): UsePract
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
   const [saveError, setSaveError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [traceState, setTraceState] = useState<TraceModeState>(initialTraceState());
+  const [animationState, setAnimationState] = useState<{
+    isPlaying: boolean;
+    speed: AnimationSpeed;
+  }>({
+    isPlaying: initialMode === 'ANIMATION',
+    speed: 1,
+  });
 
   /** Epoch ms when the current drawing attempt started (for durationMs). */
   const attemptStartedAtRef = useRef<number>(Date.now());
+  // Stable idempotency key per attempt — survives retries so the server
+  // deduplicates re-submissions instead of creating duplicates.
+  const idempotencyKeyRef = useRef(generateIdempotencyKey());
 
   // Reset the session when the learner navigates to another character.
   useEffect(() => {
@@ -152,6 +182,11 @@ export function usePracticeSession(options: UsePracticeSessionOptions): UsePract
     setSaveStatus('idle');
     setSaveError(null);
     setIsSubmitting(false);
+    setTraceState(initialTraceState());
+    setAnimationState({
+      isPlaying: initialMode === 'ANIMATION',
+      speed: 1,
+    });
     attemptStartedAtRef.current = Date.now();
   }, [characterId, initialMode]);
 
@@ -175,6 +210,7 @@ export function usePracticeSession(options: UsePracticeSessionOptions): UsePract
       } else {
         // ANIMATION: autoplay reference; no guide overlay.
         setShowGuide(false);
+        setAnimationState((prev) => ({ ...prev, isPlaying: true }));
       }
       return next;
     });
@@ -202,27 +238,82 @@ export function usePracticeSession(options: UsePracticeSessionOptions): UsePract
     trackStrokeAnimationPlayed({ characterId });
     const root = document.querySelector<HTMLElement>('[data-canvas-root]');
     root?.dispatchEvent(new CustomEvent('canvas:replay'));
-  }, [characterId]);
-
-  const onStrokesChange = useCallback((next: UserStroke[]) => {
-    setStrokes(next);
-    // Redrawing invalidates a previous result view overlay.
-    setEvaluation((prev) => (prev ? null : prev));
-    if (next.length === 0) {
-      attemptStartedAtRef.current = Date.now();
+    if (mode === 'ANIMATION') {
+      setAnimationState((prev) => ({ ...prev, isPlaying: true }));
     }
+  }, [characterId, mode]);
+
+  const playAnimation = useCallback(() => {
+    const root = document.querySelector<HTMLElement>('[data-canvas-root]');
+    root?.dispatchEvent(new CustomEvent('canvas:play'));
+    setAnimationState((prev) => ({ ...prev, isPlaying: true }));
   }, []);
+
+  const pauseAnimation = useCallback(() => {
+    const root = document.querySelector<HTMLElement>('[data-canvas-root]');
+    root?.dispatchEvent(new CustomEvent('canvas:pause'));
+    setAnimationState((prev) => ({ ...prev, isPlaying: false }));
+  }, []);
+
+  const setAnimationSpeed = useCallback((speed: AnimationSpeed) => {
+    setAnimationState((prev) => ({ ...prev, speed }));
+    // Dispatch speed change event for the canvas engine
+    const root = document.querySelector<HTMLElement>('[data-canvas-root]');
+    root?.dispatchEvent(new CustomEvent('canvas:setSpeed', { detail: { speed } }));
+  }, []);
+
+  const onStrokesChange = useCallback(
+    (next: UserStroke[]) => {
+      const prevLength = strokes.length;
+
+      setStrokes(next);
+      // Redrawing invalidates a previous result view overlay.
+      setEvaluation((prev) => (prev ? null : prev));
+      if (next.length === 0) {
+        attemptStartedAtRef.current = Date.now();
+        if (mode === 'TRACE') {
+          setTraceState(onTraceClear());
+        }
+        return;
+      }
+
+      // Strict trace mode: evaluate each stroke as it's committed
+      if (mode !== 'TRACE') return;
+
+      if (next.length > prevLength) {
+        // New stroke committed — evaluate against the expected reference.
+        const latest = next[next.length - 1];
+        if (latest && strokeData) {
+          const result = onTracePenUp(traceState, latest, strokeData);
+          setTraceState(result.state);
+        }
+      } else if (next.length < prevLength && prevLength > 0) {
+        // Undo removed the last committed stroke — un-pass it if needed.
+        const removed = strokes[prevLength - 1];
+        if (removed) {
+          setTraceState((prev) => onTraceUndo(prev, removed.id));
+        }
+      }
+    },
+    [mode, strokes, strokeData, traceState],
+  );
 
   const strokeCountLabel = useMemo(
     () => ({
-      current: strokes.length,
+      // Trace mode counts passed strokes (expected index); freehand counts committed strokes.
+      current: mode === 'TRACE' ? traceState.expectedStrokeIndex : strokes.length,
       total: strokeData?.strokeCount ?? strokeData?.strokes.length ?? 0,
     }),
-    [strokes.length, strokeData],
+    [mode, traceState.expectedStrokeIndex, strokes.length, strokeData],
   );
 
-  const canSubmit =
-    !isSubmitting && phase === 'drawing' && strokes.length > 0 && strokeData !== null;
+  const canSubmit = useMemo(() => {
+    if (isSubmitting || phase !== 'drawing' || !strokeData) return false;
+    if (mode === 'TRACE') {
+      return canSubmitTrace(traceState, strokeData);
+    }
+    return strokes.length > 0;
+  }, [isSubmitting, phase, strokeData, mode, traceState, strokes.length]);
 
   const submit = useCallback(async () => {
     if (!strokeData || strokes.length === 0 || isSubmitting) return;
@@ -233,7 +324,9 @@ export function usePracticeSession(options: UsePracticeSessionOptions): UsePract
 
     try {
       // Step: client-side evaluation (PRD 17.12).
-      const result = evaluateAttempt(strokes, strokeData);
+      // Trace mode submits only the passed strokes; freehand submits all.
+      const strokesToEvaluate = mode === 'TRACE' ? strokesForTraceSubmit(strokes, traceState) : strokes;
+      const result = evaluateAttempt(strokesToEvaluate, strokeData);
       setEvaluation(result);
       setPhase('result');
 
@@ -271,12 +364,14 @@ export function usePracticeSession(options: UsePracticeSessionOptions): UsePract
           strokeData,
           evaluation: result,
           durationMs,
-          idempotencyKey: generateIdempotencyKey(),
+          idempotencyKey: idempotencyKeyRef.current,
           userStrokes: strokes,
         });
 
         await submitPracticeAttempt(payload);
         setSaveStatus('saved');
+        // New key for the next attempt only after successful save.
+        idempotencyKeyRef.current = generateIdempotencyKey();
       } else {
         await saveGuestAttempt({
           characterId,
@@ -313,10 +408,45 @@ export function usePracticeSession(options: UsePracticeSessionOptions): UsePract
     setSaveError(null);
     setStrokes([]);
     attemptStartedAtRef.current = Date.now();
+    // Fresh key for a brand-new attempt (retry starts over from scratch).
+    idempotencyKeyRef.current = generateIdempotencyKey();
     // Clear the canvas through the engine's imperative event bus.
     const root = document.querySelector<HTMLElement>('[data-canvas-root]');
     root?.dispatchEvent(new CustomEvent('canvas:clear'));
   }, []);
+
+  /**
+   * Re-POST the same attempt with the same idempotency key after a
+   * transient network failure — no redraw required.
+   */
+  const retrySave = useCallback(async () => {
+    if (!evaluation || !strokeData || isSubmitting) return;
+    setIsSubmitting(true);
+    setSaveStatus('saving');
+    setSaveError(null);
+    try {
+      const durationMs = Date.now() - attemptStartedAtRef.current;
+      const payload = buildAttemptPayload({
+        characterId,
+        lessonId,
+        mode,
+        strokeData,
+        evaluation,
+        durationMs,
+        idempotencyKey: idempotencyKeyRef.current,
+        userStrokes: strokes,
+      });
+      await submitPracticeAttempt(payload);
+      setSaveStatus('saved');
+      idempotencyKeyRef.current = generateIdempotencyKey();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to save attempt';
+      setSaveStatus('error');
+      setSaveError(message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  }, [evaluation, strokeData, isSubmitting, characterId, lessonId, mode, strokes]);
 
   return {
     mode,
@@ -336,5 +466,6 @@ export function usePracticeSession(options: UsePracticeSessionOptions): UsePract
     replayAnimation,
     submit,
     retry,
+    retrySave,
   };
 }

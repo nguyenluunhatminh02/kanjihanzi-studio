@@ -24,6 +24,16 @@ const BASE_INTERVALS: Record<ReviewOutcome, number> = {
 const MIN_EASE_FACTOR = 1.3;
 
 /**
+ * Maximum ease factor to prevent unbounded interval growth.
+ */
+const MAX_EASE_FACTOR = 2.8;
+
+/**
+ * Maximum interval in days to prevent items from being scheduled years out.
+ */
+const MAX_INTERVAL_DAYS = 365;
+
+/**
  * Default starting ease factor.
  */
 const DEFAULT_EASE_FACTOR = 2.5;
@@ -94,8 +104,8 @@ export class ReviewScheduler {
           BASE_INTERVALS.EASY,
         );
         newRepetitionCount = repetitionCount + 1;
-        // Increase ease factor on easy
-        newEaseFactor = currentEaseFactor + 0.1;
+        // Increase ease factor on easy (capped)
+        newEaseFactor = Math.min(MAX_EASE_FACTOR, currentEaseFactor + 0.1);
         break;
     }
 
@@ -119,7 +129,7 @@ export class ReviewScheduler {
 
   /**
    * Calculate progressed interval based on current interval and ease factor.
-   * Uses simplified exponential growth model.
+   * Uses simplified exponential growth model with a hard ceiling.
    */
   private calculateProgressedInterval(
     currentInterval: number,
@@ -127,15 +137,11 @@ export class ReviewScheduler {
     baseInterval: number,
   ): number {
     if (currentInterval === 0) {
-      // First successful review
       return baseInterval;
     }
 
-    // Exponential growth: interval * easeFactor
     const progressed = Math.round(currentInterval * easeFactor);
-
-    // Ensure minimum progression
-    return Math.max(baseInterval, progressed);
+    return Math.min(MAX_INTERVAL_DAYS, Math.max(baseInterval, progressed));
   }
 
   /**

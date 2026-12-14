@@ -73,18 +73,14 @@ function LoginForm() {
         // Handle API error envelope
         const apiError = error as ApiClientError;
 
-        if (apiError.details && typeof apiError.details === 'object') {
-          // Field-level errors
-          const details = apiError.details as Record<string, unknown>;
-          if (Array.isArray(details.details)) {
-            const fieldErrs: Record<string, string> = {};
-            (details.details as Array<{ field?: string; message: string }>).forEach((err) => {
-              if (err.field) {
-                fieldErrs[err.field] = err.message;
-              }
-            });
-            setFieldErrors(fieldErrs);
-          }
+        if (apiError.details && Array.isArray(apiError.details)) {
+          const fieldErrs: Record<string, string> = {};
+          apiError.details.forEach((err) => {
+            if (err.field) {
+              fieldErrs[err.field] = err.message;
+            }
+          });
+          setFieldErrors(fieldErrs);
         }
 
         setSubmitError(apiError.message || 'Login failed. Please try again.');

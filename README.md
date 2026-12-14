@@ -158,7 +158,7 @@ configuration.
 
 ## Prerequisites
 
-- **Node.js** >= 20 (LTS recommended; CI uses 22)
+- **Node.js** >= 24 (see `.nvmrc`; CI uses 24)
 - **npm** >= 10
 - **Docker** + Docker Compose (for local PostgreSQL)
 - **Git**
@@ -218,12 +218,11 @@ table below.
 # Generate the Prisma client (required before typecheck/build/run)
 npm run db:generate --workspace=@kanjihanzi/db
 
-# Create the schema in your local database.
-# The repo ships no Prisma migrations, so use db push for local development:
-npm run db:push --workspace=@kanjihanzi/db
+# Apply migrations to your local database:
+npm run db:deploy --workspace=@kanjihanzi/db
 
-# (Alternative once migrations exist)
-# npm run db:migrate --workspace=@kanjihanzi/db
+# (Alternative for rapid prototyping — skips migration history)
+# npm run db:push --workspace=@kanjihanzi/db
 ```
 
 ### 5. Seed the database
@@ -242,7 +241,10 @@ Seed data includes:
 - Lessons per level with 5–10 ordered characters each.
 - Characters drawn from the `packages/stroke-data` seed indexes, with readings
   and meanings for the most common characters.
-- A dataset source plus stroke-set rows (synthetic, `UNVERIFIED`).
+- A dataset source plus stroke-set rows. The seed corpus combines licensed
+  KanjiVG assets (CC BY-SA 3.0, Japanese) and hanzi-writer-data assets
+  (Arphic Public License, Chinese) marked `REVIEWED`/`VERIFIED`; the synthetic
+  generator exists only as a fallback for missing glyphs.
 - One admin user: **`admin@kanjihanzi.local` / `ChangeMe123!`** (change it
   outside local development).
 
@@ -358,7 +360,8 @@ npm run test --workspace=@kanjihanzi/api
 ```
 
 CI ([.github/workflows/ci.yml](./.github/workflows/ci.yml)) runs install →
-`prisma generate` → typecheck → lint → unit tests → build on Node 22.
+`prisma generate` → typecheck → lint → format check → stroke asset verify →
+migrations + seed → unit/integration tests → build + Docker on Node 24.
 
 ## Code quality
 
@@ -379,6 +382,17 @@ CI ([.github/workflows/ci.yml](./.github/workflows/ci.yml)) runs install →
 
 ## License
 
-UNLICENSED — internal project. Character stroke data carried in the repository is
-synthetic seed data for development and must be replaced with a licensed corpus
-before production use.
+UNLICENSED — internal project.
+
+Character stroke data carried in the repository is **licensed third-party
+content** and must be attributed, not replaced:
+
+- **KanjiVG** (Japanese stroke data) — © Ulrich Apel, licensed under
+  [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+- **hanzi-writer-data** (Chinese stroke data) — derived from the
+  Make Me a Hanzi project, licensed under the
+  [Arphic Public License](http://ftp.gnu.org/gnu/non-gnu/Arphic_Public_License).
+
+See `packages/stroke-data/sources/*/SOURCES.md` for full provenance.
+When redistributing or serving this data, preserve the attribution and
+share-alike obligations of both licenses.

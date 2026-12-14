@@ -1,18 +1,27 @@
+import type { ApiErrorCode } from '@kanjihanzi/shared';
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+
+export interface ApiErrorDetail {
+  field?: string;
+  message: string;
+}
 
 export interface ApiError {
   statusCode: number;
-  error: string;
+  code: string;
   message: string;
-  details?: Record<string, unknown>;
+  details?: ApiErrorDetail[];
+  timestamp?: string;
+  path?: string;
 }
 
 export class ApiClientError extends Error {
   constructor(
     public statusCode: number,
-    public error: string,
+    public code: string,
     public message: string,
-    public details?: Record<string, unknown>,
+    public details?: ApiErrorDetail[],
   ) {
     super(message);
     this.name = 'ApiClientError';
@@ -27,35 +36,40 @@ async function handleResponse<T>(response: Response): Promise<T> {
     } catch {
       throw new ApiClientError(
         response.status,
-        response.statusText,
+        'INTERNAL_ERROR',
         'An unexpected error occurred',
       );
     }
     throw new ApiClientError(
-      errorData.statusCode,
-      errorData.error,
-      errorData.message,
+      errorData.statusCode ?? response.status,
+      errorData.code ?? 'INTERNAL_ERROR',
+      errorData.message ?? 'An unexpected error occurred',
       errorData.details,
     );
   }
 
   if (response.status === 204) {
-    return {} as T;
+    return undefined as T;
   }
 
-  return response.json();
+  try {
+    return await response.json();
+  } catch {
+    return undefined as T;
+  }
 }
 
 export const apiClient = {
   async get<T>(endpoint: string, options?: RequestInit): Promise<T> {
+    const { headers: optionHeaders, ...rest } = options ?? {};
     const response = await fetch(`${API_URL}${endpoint}`, {
       method: 'GET',
       credentials: 'include',
+      ...rest,
       headers: {
         'Content-Type': 'application/json',
-        ...options?.headers,
+        ...optionHeaders,
       },
-      ...options,
     });
     return handleResponse<T>(response);
   },
@@ -106,14 +120,15 @@ export const apiClient = {
   },
 
   async delete<T>(endpoint: string, options?: RequestInit): Promise<T> {
+    const { headers: optionHeaders, ...rest } = options ?? {};
     const response = await fetch(`${API_URL}${endpoint}`, {
       method: 'DELETE',
       credentials: 'include',
+      ...rest,
       headers: {
         'Content-Type': 'application/json',
-        ...options?.headers,
+        ...optionHeaders,
       },
-      ...options,
     });
     return handleResponse<T>(response);
   },

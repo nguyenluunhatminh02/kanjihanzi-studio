@@ -43,17 +43,15 @@ export class ReviewRepository {
       ];
     }
 
-    // Priority ordering (PRD 24.4):
-    // 1. Overdue (most overdue first)
-    // 2. Repeated failed attempts (lapseCount desc)
-    // 3. Low mastery score (join with user_character_progress)
-    // 4. Stale (lastPracticedAt asc)
+    // Priority ordering (PRD 24.4): most overdue first, then repeated fails.
+    // NOTE: the cursor encodes (nextReviewAt, id) so the orderBy must end
+    // with id — a lapseCount/repetitionCount sort between them would cause
+    // rows to be skipped or duplicated across pages.
     const rows = await this.prisma.reviewSchedule.findMany({
       where,
       orderBy: [
         { nextReviewAt: 'asc' }, // Most overdue first
-        { lapseCount: 'desc' }, // Repeated fails
-        { repetitionCount: 'asc' }, // Low mastery indicator
+        { id: 'asc' }, // Stable tiebreaker matching the cursor
       ],
       take: params.limit + 1,
       select: {

@@ -7,9 +7,13 @@
 import { describe, it, expect, vi } from 'vitest';
 import type { CharacterStrokeData, ReferenceStroke, StrokeEvaluation } from '@kanjihanzi/shared';
 import { gridRenderer, DEFAULT_GRID_STYLE } from './GridRenderer';
-import { characterRenderer } from './CharacterRenderer';
-import { referenceStrokeRenderer, drawStrokeNumberBadge } from './ReferenceStrokeRenderer';
-import { userStrokeRenderer } from './UserStrokeRenderer';
+import { characterRenderer, resolveGlyphTransform } from './CharacterRenderer';
+import {
+  referenceStrokeRenderer,
+  drawStrokeNumberBadge,
+  DEFAULT_REFERENCE_STYLE,
+} from './ReferenceStrokeRenderer';
+import { userStrokeRenderer, DEFAULT_USER_STROKE_STYLE } from './UserStrokeRenderer';
 import { feedbackRenderer, drawPassFailMarker } from './FeedbackRenderer';
 import type { FeedbackOverlay } from '../types';
 
@@ -39,17 +43,38 @@ function createMockCtx() {
     transform: record('transform'),
     roundRect: record('roundRect'),
     clearRect: record('clearRect'),
-    globalAlpha: 1,
+    measureText: (text: string) => {
+      calls.push({ method: 'measureText', args: [text] });
+      return { width: text.length * 7 };
+    },
+    calls,
+  };
+
+  // Record style-property assignments as `set:<name>` calls so tests can
+  // assert styling (lineWidth, globalAlpha, colors) without a real canvas.
+  const styleValues: Record<string, unknown> = {
     fillStyle: '',
     strokeStyle: '',
     lineWidth: 1,
+    globalAlpha: 1,
     lineCap: 'butt',
     lineJoin: 'miter',
     font: '',
     textAlign: 'start',
     textBaseline: 'alphabetic',
-    calls,
   };
+  for (const name of Object.keys(styleValues)) {
+    Object.defineProperty(ctx, name, {
+      get: () => styleValues[name],
+      set: (value: unknown) => {
+        styleValues[name] = value;
+        calls.push({ method: `set:${name}`, args: [value] });
+      },
+      enumerable: true,
+      configurable: true,
+    });
+  }
+
   return ctx as unknown as CanvasRenderingContext2D & { calls: typeof calls };
 }
 
@@ -119,6 +144,30 @@ describe('gridRenderer', () => {
     // Non-overridden fields keep defaults.
     expect(DEFAULT_GRID_STYLE.borderColor).toBe('#d1d5db');
   });
+
+  it('keeps grid guidelines visible but subtle against the background', () => {
+    const relativeLuminance = (hex: string): number => {
+      const channels = [0, 2, 4].map((i) => parseInt(hex.slice(i + 1, i + 3), 16) / 255);
+      const linear = channels.map((c) =>
+        c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4),
+      );
+      return 0.2126 * linear[0]! + 0.7152 * linear[1]! + 0.0722 * linear[2]!;
+    };
+    const contrastAgainstBackground = (hex: string): number => {
+      const bg = relativeLuminance(DEFAULT_GRID_STYLE.background);
+      return (bg + 0.05) / (relativeLuminance(hex) + 0.05);
+    };
+
+    const centerRatio = contrastAgainstBackground(DEFAULT_GRID_STYLE.centerLineColor);
+    const diagonalRatio = contrastAgainstBackground(DEFAULT_GRID_STYLE.diagonalColor);
+
+    // Visible enough to guide composition…
+    expect(centerRatio).toBeGreaterThan(1.4);
+    expect(diagonalRatio).toBeGreaterThan(1.2);
+    // …but still faint, not decorative.
+    expect(centerRatio).toBeLessThan(4);
+    expect(diagonalRatio).toBeLessThan(4);
+  });
 });
 
 describe('characterRenderer', () => {
@@ -176,6 +225,32 @@ describe('characterRenderer', () => {
   });
 });
 
+describe('resolveGlyphTransform', () => {
+  it('centers a wide asset in the square canvas with uniform scale', () => {
+    const transform = resolveGlyphTransform(400, 400, { width: 2048, height: 1024 });
+    expect(transform).not.toBeNull();
+    expect(transform!.scaleX).toBeCloseTo(400 / 2048);
+    expect(transform!.scaleY).toBeCloseTo(400 / 2048);
+    expect(transform!.offsetX).toBeCloseTo(0);
+    expect(transform!.offsetY).toBeCloseTo(100);
+  });
+
+  it('produces no offset for a square asset on a square canvas', () => {
+    const transform = resolveGlyphTransform(400, 400, { width: 1024, height: 1024 });
+    expect(transform).toEqual({
+      scaleX: 400 / 1024,
+      scaleY: 400 / 1024,
+      offsetX: 0,
+      offsetY: 0,
+    });
+  });
+
+  it('returns null for invalid dimensions', () => {
+    expect(resolveGlyphTransform(400, 400, { width: 0, height: 1024 })).toBeNull();
+    expect(resolveGlyphTransform(0, 400, { width: 1024, height: 1024 })).toBeNull();
+  });
+});
+
 describe('referenceStrokeRenderer', () => {
   it('highlights stroke k and draws number badges for every stroke', () => {
     const ctx = createMockCtx();
@@ -186,8 +261,10 @@ describe('referenceStrokeRenderer', () => {
       highlightIndex: 1,
     });
 
-    // Two centerlines drawn.
-    expect(ctx.calls.filter((c) => c.method === 'stroke').length).toBe(2);
+    // Stroke() passes: halo + centerline for highlighted stroke, centerline
+    // for the other stroke, white outline on each anchor (2), and the
+    // highlighted badge ring = 6 total.
+    expect(ctx.calls.filter((c) => c.method === 'stroke').length).toBe(6);
     // Anchors for highlighted stroke (2 arcs) + badges for both strokes (2 arcs) = 4 arcs total.
     const arcs = ctx.calls.filter((c) => c.method === 'arc');
     expect(arcs.length).toBe(4);
@@ -243,6 +320,57 @@ describe('referenceStrokeRenderer', () => {
     });
     expect(ctx.calls).toHaveLength(0);
   });
+
+  it('draws the highlighted stroke bolder with a halo and fades other strokes', () => {
+    const ctx = createMockCtx();
+    referenceStrokeRenderer(ctx, {
+      width: 400,
+      height: 400,
+      strokes: createStrokeData().strokes,
+      highlightIndex: 1,
+    });
+
+    const lineWidths = ctx.calls
+      .filter((c) => c.method === 'set:lineWidth')
+      .map((c) => c.args[0] as number);
+    const alphas = ctx.calls
+      .filter((c) => c.method === 'set:globalAlpha')
+      .map((c) => c.args[0] as number);
+
+    // Halo (highlight width + halo width), highlight, and normal widths present.
+    expect(lineWidths).toContain(
+      DEFAULT_REFERENCE_STYLE.highlightLineWidth + DEFAULT_REFERENCE_STYLE.highlightHaloWidth,
+    );
+    expect(lineWidths).toContain(DEFAULT_REFERENCE_STYLE.highlightLineWidth);
+    expect(lineWidths).toContain(DEFAULT_REFERENCE_STYLE.normalLineWidth);
+
+    // Non-highlighted stroke and its badge are faint; highlight is opaque.
+    expect(alphas).toContain(DEFAULT_REFERENCE_STYLE.normalOpacity);
+    expect(alphas).toContain(DEFAULT_REFERENCE_STYLE.normalBadgeOpacity);
+    expect(alphas).toContain(1);
+  });
+
+  it('moves the highlight with highlightIndex (style order flips)', () => {
+    const firstLineWidthFor = (index: number | null): number | undefined => {
+      const ctx = createMockCtx();
+      referenceStrokeRenderer(ctx, {
+        width: 400,
+        height: 400,
+        strokes: createStrokeData().strokes,
+        highlightIndex: index,
+      });
+      return ctx.calls
+        .filter((c) => c.method === 'set:lineWidth')
+        .map((c) => c.args[0] as number)[0];
+    };
+
+    // Stroke 0 highlighted → its halo is drawn first; stroke 1 highlighted →
+    // stroke 0's normal (thin) line comes first.
+    expect(firstLineWidthFor(0)).toBe(
+      DEFAULT_REFERENCE_STYLE.highlightLineWidth + DEFAULT_REFERENCE_STYLE.highlightHaloWidth,
+    );
+    expect(firstLineWidthFor(1)).toBe(DEFAULT_REFERENCE_STYLE.normalLineWidth);
+  });
 });
 
 describe('userStrokeRenderer', () => {
@@ -273,8 +401,17 @@ describe('userStrokeRenderer', () => {
         endedAt: 40,
       },
     });
-    // Two stroke() calls: one completed, one active.
-    expect(ctx.calls.filter((c) => c.method === 'stroke').length).toBe(2);
+    // Three stroke() calls: casing pass + ink pass for the completed stroke,
+    // then the active stroke ink (active has no casing).
+    expect(ctx.calls.filter((c) => c.method === 'stroke').length).toBe(3);
+
+    // Casing, completed ink, and active ink all applied their colors.
+    const strokeStyles = ctx.calls
+      .filter((c) => c.method === 'set:strokeStyle')
+      .map((c) => c.args[0]);
+    expect(strokeStyles).toContain(DEFAULT_USER_STROKE_STYLE.casingColor);
+    expect(strokeStyles).toContain(DEFAULT_USER_STROKE_STYLE.completedColor);
+    expect(strokeStyles).toContain(DEFAULT_USER_STROKE_STYLE.activeColor);
   });
 
   it('renders a single-point stroke as a dot', () => {
@@ -379,5 +516,24 @@ describe('feedbackRenderer', () => {
     expect(lineTos.length).toBe(2);
     const moveTos = ctx.calls.filter((c) => c.method === 'moveTo');
     expect(moveTos.length).toBe(2);
+  });
+
+  it('truncates long overall banner messages to the badge width', () => {
+    const ctx = createMockCtx();
+    const message =
+      'This attempt produced a very long feedback message that would otherwise overflow the narrow status banner';
+    feedbackRenderer(ctx, {
+      width: 400,
+      height: 400,
+      feedback: { evaluations: [], overallPassed: false, message },
+      strokeData,
+    });
+
+    const texts = ctx.calls
+      .filter((c) => c.method === 'fillText')
+      .map((c) => c.args[0] as string);
+    const banner = texts[texts.length - 1]!;
+    expect(banner.endsWith('…')).toBe(true);
+    expect(banner.length).toBeLessThan(message.length);
   });
 });

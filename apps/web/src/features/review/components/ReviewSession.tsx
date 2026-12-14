@@ -59,6 +59,9 @@ export function ReviewSession({ session, onExit }: ReviewSessionProps) {
 
   const [showGuide, setShowGuide] = useState(false);
   const [strokes, setStrokes] = useState<UserStroke[]>([]);
+  // The glyph must stay hidden until the learner chooses to reveal it so a
+  // "write from memory" recall cannot simply copy a visible character.
+  const [revealed, setRevealed] = useState(false);
 
   const strokeQuery = useReviewStrokeData(current?.characterId ?? '');
   const strokeData: CharacterStrokeData | null = strokeQuery.data ?? null;
@@ -67,6 +70,7 @@ export function ReviewSession({ session, onExit }: ReviewSessionProps) {
   useEffect(() => {
     setStrokes([]);
     setShowGuide(false);
+    setRevealed(false);
   }, [current?.characterId]);
 
   const handleStrokesChange = useCallback((next: UserStroke[]) => {
@@ -117,13 +121,23 @@ export function ReviewSession({ session, onExit }: ReviewSessionProps) {
       {/* Character under review */}
       <Card className="mb-4">
         <CardContent className="flex flex-wrap items-center gap-4 py-4">
-          <div
-            aria-hidden="true"
-            className="flex h-20 w-20 shrink-0 items-center justify-center rounded-md border bg-muted/40 text-5xl"
-            style={{ fontFamily: 'var(--font-noto-serif-jp), serif' }}
-          >
-            {current.glyph}
-          </div>
+          {revealed ? (
+            <div
+              aria-hidden="true"
+              className="flex h-20 w-20 shrink-0 items-center justify-center rounded-md border bg-muted/40 text-5xl"
+              style={{ fontFamily: 'var(--font-noto-serif-jp), serif' }}
+            >
+              {current.glyph}
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setRevealed(true)}
+              className="flex h-20 w-20 shrink-0 items-center justify-center rounded-md border border-dashed bg-muted/20 text-sm text-muted-foreground transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Show character
+            </button>
+          )}
           <div className="min-w-0 flex-1">
             <p className="text-lg font-semibold">{formatMeanings(current.meanings)}</p>
             <div className="mt-1.5 flex flex-wrap gap-1.5">

@@ -54,7 +54,9 @@ const MODE_OPTIONS: { value: CanvasMode; label: string }[] = [
 ];
 
 export default function PracticePage() {
-  const [mode, setMode] = useState<CanvasMode>('TRACE');
+  // Default to Animation so the canvas immediately plays the stroke-order
+  // demo for the starter character instead of loading as a blank grid.
+  const [mode, setMode] = useState<CanvasMode>('ANIMATION');
   const [showGuide, setShowGuide] = useState(true);
   const [strokes, setStrokes] = useState<UserStroke[]>([]);
   const [feedbackOverlay, setFeedbackOverlay] = useState<FeedbackOverlay | null>(null);
@@ -124,6 +126,13 @@ export default function PracticePage() {
         />
         Show reference guide
       </label>
+
+      {/* Which character is on the canvas right now */}
+      <p className="mb-3 text-sm text-muted-foreground">
+        Practicing{' '}
+        <span className="font-semibold text-foreground">一</span> — watch the stroke-order
+        animation, then trace or write it freehand.
+      </p>
 
       {/* Canvas root: imperative control events bubble from here */}
       <div data-canvas-root>

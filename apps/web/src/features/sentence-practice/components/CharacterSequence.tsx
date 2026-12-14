@@ -69,16 +69,23 @@ export function CharacterSequence({ characters, onCharacterClick }: CharacterSeq
 
       {/* Selection mode */}
       <div className="space-y-2">
-        <Label>Practice Mode</Label>
-        <Tabs
-          value={selectionMode}
-          onValueChange={(value) => setSelectionMode(value as 'sequential' | 'free')}
-        >
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="sequential">Sequential</TabsTrigger>
-            <TabsTrigger value="free">Free Selection</TabsTrigger>
-          </TabsList>
-        </Tabs>
+        <div className="flex flex-wrap items-center gap-3">
+          <Label className="shrink-0">Practice Mode</Label>
+          <Tabs
+            value={selectionMode}
+            onValueChange={(value) => setSelectionMode(value as 'sequential' | 'free')}
+          >
+            {/* inline-flex (not grid) keeps both triggers side-by-side as one segmented control */}
+            <TabsList className="h-9">
+              <TabsTrigger value="sequential" className="px-4">
+                Sequential
+              </TabsTrigger>
+              <TabsTrigger value="free" className="px-4">
+                Free Selection
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </div>
         <p className="text-xs text-muted-foreground">
           {selectionMode === 'sequential'
             ? 'Practice characters in order from first to last.'

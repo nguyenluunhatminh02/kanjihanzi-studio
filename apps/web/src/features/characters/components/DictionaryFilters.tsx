@@ -6,6 +6,10 @@
  * - Level: dynamic based on selected language
  *
  * All filters are optional; undefined means "no filter".
+ *
+ * Radix Select reserves the empty string for clearing the selection and
+ * throws when a Select.Item uses value="". A sentinel value stands in for
+ * "no filter" and is mapped back to undefined on change.
  */
 
 'use client';
@@ -26,14 +30,16 @@ interface DictionaryFiltersProps {
   onQueryChange: (next: CharacterDictionaryQuery) => void;
 }
 
-const LANGUAGE_OPTIONS: { value: LanguageCode | ''; label: string }[] = [
-  { value: '', label: 'All languages' },
+const ALL = '__all__';
+
+const LANGUAGE_OPTIONS: { value: LanguageCode | typeof ALL; label: string }[] = [
+  { value: ALL, label: 'All languages' },
   { value: 'ja', label: 'Japanese' },
   { value: 'zh', label: 'Chinese' },
 ];
 
-const SCRIPT_OPTIONS: { value: ScriptVariant | ''; label: string }[] = [
-  { value: '', label: 'All scripts' },
+const SCRIPT_OPTIONS: { value: ScriptVariant | typeof ALL; label: string }[] = [
+  { value: ALL, label: 'All scripts' },
   { value: 'JAPANESE_KANJI', label: 'Japanese Kanji' },
   { value: 'CHINESE_SIMPLIFIED', label: 'Simplified Chinese' },
   { value: 'CHINESE_TRADITIONAL', label: 'Traditional Chinese' },
@@ -56,7 +62,7 @@ const CHINESE_LEVELS: { value: string; label: string }[] = [
   { value: 'ADVANCED', label: 'Advanced' },
 ];
 
-function getLevelOptions(language: LanguageCode | undefined | '') {
+function getLevelOptions(language: LanguageCode | undefined) {
   if (language === 'ja') return JAPANESE_LEVELS;
   if (language === 'zh') return CHINESE_LEVELS;
   return [...JAPANESE_LEVELS, ...CHINESE_LEVELS];
@@ -86,11 +92,11 @@ export function DictionaryFilters({ query, onQueryChange }: DictionaryFiltersPro
       {/* Filter row */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Select
-          value={query.language ?? ''}
+          value={query.language ?? ALL}
           onValueChange={(value) =>
             onQueryChange({
               ...query,
-              language: (value || undefined) as LanguageCode | undefined,
+              language: (value === ALL ? undefined : value) as LanguageCode | undefined,
               // Reset level when language changes (level is language-specific)
               level: undefined,
             })
@@ -109,11 +115,11 @@ export function DictionaryFilters({ query, onQueryChange }: DictionaryFiltersPro
         </Select>
 
         <Select
-          value={query.scriptVariant ?? ''}
+          value={query.scriptVariant ?? ALL}
           onValueChange={(value) =>
             onQueryChange({
               ...query,
-              scriptVariant: (value || undefined) as ScriptVariant | undefined,
+              scriptVariant: (value === ALL ? undefined : value) as ScriptVariant | undefined,
             })
           }
         >
@@ -130,14 +136,16 @@ export function DictionaryFilters({ query, onQueryChange }: DictionaryFiltersPro
         </Select>
 
         <Select
-          value={query.level ?? ''}
-          onValueChange={(value) => onQueryChange({ ...query, level: value || undefined })}
+          value={query.level ?? ALL}
+          onValueChange={(value) =>
+            onQueryChange({ ...query, level: value === ALL ? undefined : value })
+          }
         >
           <SelectTrigger aria-label="Filter by level">
             <SelectValue placeholder="All levels" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="">All levels</SelectItem>
+            <SelectItem value={ALL}>All levels</SelectItem>
             {levelOptions.map((opt) => (
               <SelectItem key={opt.value} value={opt.value}>
                 {opt.label}

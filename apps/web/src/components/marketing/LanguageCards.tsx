@@ -41,7 +41,7 @@ export function LanguageCards() {
     <section
       id="choose-language"
       aria-labelledby="choose-language-heading"
-      className="relative border-b bg-[#f3efe6]"
+      className="relative border-b bg-[#f3efe6] dark:bg-background dark:border-border"
     >
       <GridPaper />
       <div className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
@@ -51,7 +51,7 @@ export function LanguageCards() {
           </p>
           <h2
             id="choose-language-heading"
-            className="mt-4 font-serif text-3xl font-semibold tracking-tight text-[#1a1a1a] sm:text-4xl"
+            className="mt-4 font-serif text-3xl font-semibold tracking-tight text-[#1a1a1a] dark:text-foreground sm:text-4xl"
           >
             Pick your path
           </h2>
@@ -66,7 +66,7 @@ export function LanguageCards() {
           {languages.map((lang) => (
             <article
               key={lang.id}
-              className="group relative flex flex-col overflow-hidden rounded-3xl border border-[#1a1a1a]/12 bg-[#faf8f3] shadow-[0_20px_50px_-30px_rgba(26,26,26,0.35)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_28px_60px_-28px_rgba(26,26,26,0.4)]"
+              className="group relative flex flex-col overflow-hidden rounded-3xl border border-[#1a1a1a]/12 bg-[#faf8f3] shadow-[0_20px_50px_-30px_rgba(26,26,26,0.35)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_28px_60px_-28px_rgba(26,26,26,0.4)] dark:bg-card dark:border-border"
             >
               <div className="flex items-start justify-between px-7 pt-7">
                 <div>
@@ -79,7 +79,7 @@ export function LanguageCards() {
                   >
                     {lang.badge}
                   </span>
-                  <p className="mt-5 font-serif text-5xl font-semibold leading-none tracking-tight text-[#1a1a1a] sm:text-6xl">
+                  <p className="mt-5 font-serif text-5xl font-semibold leading-none tracking-tight text-[#1a1a1a] dark:text-card-foreground sm:text-6xl">
                     {lang.nativeLabel}
                   </p>
                   <p className="mt-3 text-sm font-medium uppercase tracking-[0.18em] text-[#1a1a1a]/50">
@@ -95,9 +95,9 @@ export function LanguageCards() {
               </div>
 
               <div className="flex flex-1 flex-col px-7 pb-7 pt-6">
-                <h3 className="font-serif text-2xl font-semibold text-[#1a1a1a]">{lang.title}</h3>
+                <h3 className="font-serif text-2xl font-semibold text-[#1a1a1a] dark:text-card-foreground">{lang.title}</h3>
                 <p className="mt-1 text-sm font-medium text-[#c23a2b]">{lang.track}</p>
-                <p className="mt-4 flex-1 text-sm leading-relaxed text-[#1a1a1a]/65">
+                <p className="mt-4 flex-1 text-sm leading-relaxed text-[#1a1a1a]/65 dark:text-muted-foreground">
                   {lang.description}
                 </p>
                 <Link

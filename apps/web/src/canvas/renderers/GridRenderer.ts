@@ -23,13 +23,13 @@ export interface GridStyle {
   diagonalDash: number[];
 }
 
-/** Default grid style: light paper with faint guidelines. */
+/** Default grid style: light paper with faint but visible guidelines. */
 export const DEFAULT_GRID_STYLE: GridStyle = {
   background: '#ffffff',
   borderColor: '#d1d5db',
   borderWidth: 1,
-  centerLineColor: '#e5e7eb',
-  diagonalColor: '#f3f4f6',
+  centerLineColor: '#d1d5db',
+  diagonalColor: '#e5e7eb',
   centerDash: [6, 6],
   diagonalDash: [3, 6],
 };

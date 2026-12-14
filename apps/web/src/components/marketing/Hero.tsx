@@ -7,7 +7,7 @@ import { CharacterWatermark, GridPaper, InkBrushStroke, InkSeal } from './decora
  */
 export function Hero() {
   return (
-    <section className="relative overflow-hidden border-b bg-[#faf8f3]">
+    <section className="relative overflow-hidden border-b bg-[#faf8f3] dark:bg-background dark:border-border">
       <GridPaper />
       <CharacterWatermark
         character="書"
@@ -27,7 +27,7 @@ export function Hero() {
             </span>
           </div>
 
-          <h1 className="font-serif text-5xl font-semibold leading-[1.08] tracking-tight text-[#1a1a1a] sm:text-6xl lg:text-7xl">
+          <h1 className="font-serif text-5xl font-semibold leading-[1.08] tracking-tight text-[#1a1a1a] dark:text-foreground sm:text-6xl lg:text-7xl">
             Master Every
             <span className="relative ml-3 inline-block">
               Stroke
@@ -35,7 +35,7 @@ export function Hero() {
             </span>
           </h1>
 
-          <p className="mt-8 max-w-xl text-lg leading-relaxed text-[#1a1a1a]/70 sm:text-xl">
+          <p className="mt-8 max-w-xl text-lg leading-relaxed text-[#1a1a1a]/70 dark:text-muted-foreground sm:text-xl">
             Learn Japanese Kanji and Chinese Hanzi from beginner to advanced. Watch stroke order,
             trace the reference, write from memory, and get clear stroke-level feedback — not a
             vague score.
@@ -44,19 +44,19 @@ export function Hero() {
           <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
             <Link
               href="/learn/japanese"
-              className="inline-flex h-12 items-center justify-center whitespace-nowrap rounded-full bg-[#1a1a1a] px-8 text-base font-medium text-[#faf8f3] shadow-[0_10px_30px_-12px_rgba(26,26,26,0.55)] transition-colors hover:bg-[#1a1a1a]/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a1a1a] focus-visible:ring-offset-2 focus-visible:ring-offset-[#faf8f3]"
+              className="inline-flex h-12 items-center justify-center whitespace-nowrap rounded-full bg-[#1a1a1a] px-8 text-base font-medium text-[#faf8f3] shadow-[0_10px_30px_-12px_rgba(26,26,26,0.55)] transition-colors hover:bg-[#1a1a1a]/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a1a1a] focus-visible:ring-offset-2 focus-visible:ring-offset-[#faf8f3] dark:bg-foreground dark:text-background dark:hover:bg-foreground/90 dark:focus-visible:ring-foreground dark:focus-visible:ring-offset-background"
             >
               Start Learning
             </Link>
             <Link
               href="#how-it-works"
-              className="inline-flex h-12 items-center justify-center whitespace-nowrap rounded-full border border-[#1a1a1a]/20 bg-transparent px-8 text-base font-medium text-[#1a1a1a] transition-colors hover:border-[#1a1a1a]/40 hover:bg-[#1a1a1a]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a1a1a] focus-visible:ring-offset-2 focus-visible:ring-offset-[#faf8f3]"
+              className="inline-flex h-12 items-center justify-center whitespace-nowrap rounded-full border border-[#1a1a1a]/20 bg-transparent px-8 text-base font-medium text-[#1a1a1a] transition-colors hover:border-[#1a1a1a]/40 hover:bg-[#1a1a1a]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a1a1a] focus-visible:ring-offset-2 focus-visible:ring-offset-[#faf8f3] dark:border-border dark:text-foreground dark:hover:bg-accent dark:focus-visible:ring-foreground dark:focus-visible:ring-offset-background"
             >
               How it works
             </Link>
           </div>
 
-          <p className="mt-6 text-sm text-[#1a1a1a]/55">
+          <p className="mt-6 text-sm text-[#1a1a1a]/55 dark:text-muted-foreground">
             Guest-first — no account needed to start practicing. Progress saves locally until you
             create one.
           </p>

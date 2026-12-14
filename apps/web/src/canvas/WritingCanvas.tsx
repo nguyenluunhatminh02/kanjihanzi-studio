@@ -18,6 +18,16 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useCanvas, useStrokeOperations } from './hooks/useCanvas';
 import type { CanvasMode, FeedbackOverlay, UserStroke, WritingCanvasProps } from './types';
 
+/**
+ * Whether the canvas accepts pointer input for the given mode.
+ *
+ * ANIMATION is strictly read-only: the stroke-order demo never records user
+ * strokes (strict mode separation). TRACE and FREEHAND accept input.
+ */
+export function acceptsDrawingInput(mode: CanvasMode, disabled = false): boolean {
+  return !disabled && mode !== 'ANIMATION';
+}
+
 export function WritingCanvas({
   strokeData,
   mode,
@@ -35,13 +45,22 @@ export function WritingCanvas({
   // Completed strokes mirrored for lightweight badge UI (commit frequency only).
   const [completedCount, setCompletedCount] = useState(0);
 
+  // Strict mode separation: ANIMATION must never record user strokes.
+  // Defense in depth — pointer events are also blocked via style below, but
+  // this guard covers any programmatic stroke commits (undo/clear races).
+  const modeRef = useRef(mode);
+  modeRef.current = mode;
+
   const handleStrokesChange = useCallback((strokes: UserStroke[]) => {
+    if (modeRef.current === 'ANIMATION') return;
     setCompletedCount(strokes.length);
     onStrokesChangeRef.current?.(strokes);
   }, []);
 
+  const inputEnabled = acceptsDrawingInput(mode, disabled);
+
   const { canvasRef, containerRef, engine, input } = useCanvas({
-    enabled: !disabled,
+    enabled: inputEnabled,
     onStrokesChange: handleStrokesChange,
     inputOptions: {
       onStrokeEnd: () => {
@@ -142,12 +161,13 @@ export function WritingCanvas({
         ref={canvasRef}
         className="block w-full h-full rounded-lg shadow-sm touch-none"
         style={{
-          cursor: disabled ? 'not-allowed' : 'crosshair',
+          cursor: disabled || mode === 'ANIMATION' ? 'default' : 'crosshair',
           opacity: disabled ? 0.6 : 1,
         }}
-        aria-label="Character writing canvas"
+        aria-label={mode === 'ANIMATION' ? 'Stroke order animation' : 'Character writing canvas'}
         role="img"
         aria-describedby="canvas-description"
+        aria-busy={!strokeData || undefined}
       />
       <p id="canvas-description" className="sr-only">
         Interactive canvas for practicing character writing. Draw strokes with mouse, touch, or
@@ -156,15 +176,30 @@ export function WritingCanvas({
         attempt.
       </p>
 
+      {/* Loading state while the stroke asset loads (PRD interaction states). */}
+      {!strokeData && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 rounded-lg bg-background/70 backdrop-blur-[1px]"
+        >
+          <span
+            aria-hidden="true"
+            className="h-6 w-6 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-muted-foreground"
+          />
+          <p className="text-sm text-muted-foreground">Loading character…</p>
+        </div>
+      )}
+
       {/* Mode indicator badge */}
-      <div className="absolute top-2 left-2 px-2 py-1 text-xs font-medium rounded bg-background/80 backdrop-blur-sm border border-border">
+      <div className="pointer-events-none absolute top-2 left-2 px-2 py-1 text-xs font-medium rounded bg-background/80 backdrop-blur-sm border border-border">
         {mode === 'ANIMATION' && 'Animation'}
         {mode === 'TRACE' && 'Trace'}
         {mode === 'FREEHAND' && 'Freehand'}
       </div>
 
-      {/* Completed stroke count */}
-      {completedCount > 0 && (
+      {/* Completed stroke count — hidden in Animation mode (read-only, PRD 16.7 Mode A). */}
+      {mode !== 'ANIMATION' && completedCount > 0 && (
         <div className="absolute top-2 right-2 px-2 py-1 text-xs font-medium rounded bg-background/80 backdrop-blur-sm border border-border">
           {completedCount} stroke{completedCount !== 1 ? 's' : ''}
         </div>

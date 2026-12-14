@@ -3,10 +3,11 @@
 /**
  * Stroke instruction panel for sentence practice workspace.
  *
- * Shows current stroke guidance: stroke number, start/end anchors, and a
- * direction arrow only when the reference direction is verified (F-10).
- * Unverified references show an "approximate hint" label instead of a
- * directional claim the data cannot support.
+ * Shows current stroke guidance: stroke number, human-friendly start/end
+ * positions (e.g. "top-left"), and a direction arrow only when the
+ * reference direction is verified (F-10). Unverified references show an
+ * "approximate hint" label instead of a directional claim the data cannot
+ * support. Raw coordinates are available behind a disclosure for debugging.
  *
  * The current stroke index comes from the guided-trace state machine
  * (expectedStrokeIndex), not strokes.length — failed attempts do not
@@ -47,6 +48,21 @@ function getDirectionArrow(
   }
 }
 
+/**
+ * Describe a normalized anchor point in learner-friendly terms
+ * (e.g. "top-left", "bottom-center") instead of raw coordinates.
+ * Coordinates are normalized to 0..1 with (0,0) at the top-left.
+ */
+function describeAnchor(point: { x: number; y: number }): string {
+  const horizontal = point.x < 0.35 ? 'left' : point.x > 0.65 ? 'right' : 'center';
+  const vertical = point.y < 0.35 ? 'top' : point.y > 0.65 ? 'bottom' : 'middle';
+
+  if (vertical === 'middle' && horizontal === 'center') return 'center';
+  if (vertical === 'middle') return horizontal;
+  if (horizontal === 'center') return `${vertical}-center`;
+  return `${vertical}-${horizontal}`;
+}
+
 export function StrokeInstruction({ strokeData, currentStrokeIndex }: StrokeInstructionProps) {
   if (!strokeData || strokeData.strokes.length === 0) {
     return null;
@@ -74,18 +90,14 @@ export function StrokeInstruction({ strokeData, currentStrokeIndex }: StrokeInst
         {stroke.startAnchor && (
           <div className="flex items-center gap-2">
             <span className="text-muted-foreground">Start:</span>
-            <span className="font-mono text-xs">
-              ({stroke.startAnchor.x.toFixed(2)}, {stroke.startAnchor.y.toFixed(2)})
-            </span>
+            <span>{describeAnchor(stroke.startAnchor)}</span>
           </div>
         )}
 
         {stroke.endAnchor && (
           <div className="flex items-center gap-2">
             <span className="text-muted-foreground">End:</span>
-            <span className="font-mono text-xs">
-              ({stroke.endAnchor.x.toFixed(2)}, {stroke.endAnchor.y.toFixed(2)})
-            </span>
+            <span>{describeAnchor(stroke.endAnchor)}</span>
           </div>
         )}
 
@@ -108,6 +120,25 @@ export function StrokeInstruction({ strokeData, currentStrokeIndex }: StrokeInst
             <span className="inline-block h-1.5 w-1.5 rounded-full bg-amber-500" />
             <span>Approximate hint — direction not verified</span>
           </div>
+        )}
+
+        {/* Raw coordinates hidden by default — debugging detail only */}
+        {(stroke.startAnchor || stroke.endAnchor) && (
+          <details className="text-xs text-muted-foreground">
+            <summary className="cursor-pointer select-none">Exact coordinates</summary>
+            <div className="mt-1 space-y-0.5 font-mono">
+              {stroke.startAnchor && (
+                <div>
+                  Start: ({stroke.startAnchor.x.toFixed(2)}, {stroke.startAnchor.y.toFixed(2)})
+                </div>
+              )}
+              {stroke.endAnchor && (
+                <div>
+                  End: ({stroke.endAnchor.x.toFixed(2)}, {stroke.endAnchor.y.toFixed(2)})
+                </div>
+              )}
+            </div>
+          </details>
         )}
       </div>
     </div>
