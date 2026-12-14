@@ -1,4 +1,5 @@
-import Link from 'next/link';
+'use client';
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { FileQuestion } from 'lucide-react';
@@ -16,7 +17,7 @@ export default function NotFound() {
             <CardTitle>Page not found</CardTitle>
           </div>
           <CardDescription>
-            The page you're looking for doesn't exist or has been moved.
+            The page you are looking for does not exist or has been moved.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -25,9 +26,7 @@ export default function NotFound() {
           </p>
         </CardContent>
         <CardFooter>
-          <Button asChild>
-            <Link href="/">Go home</Link>
-          </Button>
+          <Button onClick={() => (window.location.href = '/')}>Go home</Button>
         </CardFooter>
       </Card>
     </div>

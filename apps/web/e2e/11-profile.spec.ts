@@ -1,20 +1,13 @@
-import { test, expect, waitForPageLoad } from './helpers/fixtures';
+import { test, expect, registerUser, waitForPageLoad } from './helpers/fixtures';
 
 /**
  * PRD 28.4 Scenario 11: Profile page — user can view basic profile (E06-06).
  */
 test.describe('PRD 28.4 Scenario 11: Profile page', () => {
-  test('authenticated user sees profile page with their info', async ({
-    page,
-  }) => {
-    const email = `profile-${Date.now()}@test.local`;
-    const password = 'TestPassword123!';
-    await page.goto('/register');
-    await waitForPageLoad(page);
-    await page.fill('input[type="email"]', email);
-    await page.fill('input[type="password"]', password);
-    await page.click('button[type="submit"]');
-    await page.waitForURL(/\\/(dashboard|learn|\\?)/, { timeout: 15_000 });
+  test('authenticated user sees profile page with their info', async ({ page }) => {
+    const timestamp = Date.now();
+    const email = `profile${timestamp}@example.com`;
+    await registerUser(page, email, 'TestPass123!', 'Profile User');
 
     await page.goto('/profile');
     await waitForPageLoad(page);
@@ -32,14 +25,12 @@ test.describe('PRD 28.4 Scenario 11: Profile page', () => {
 
   test('profile page redirects unauthenticated users', async ({ page }) => {
     await page.goto('/profile');
-    await waitForPageLoad(page);
+    // ProtectedRoute redirects client-side after the session check resolves.
+    await page.waitForURL(/\/login/, { timeout: 15_000 });
 
-    const url = page.url();
-    const hasLoginPrompt =
-      url.includes('/login') ||
-      url.includes('/register') ||
-      (await page.locator('text=/sign in|log in|register/i').first().isVisible().catch(() => false));
-
-    expect(hasLoginPrompt).toBe(true);
+    expect(page.url()).toContain('/login');
+    await expect(page.locator('#email, input[type="email"]').first()).toBeVisible({
+      timeout: 10_000,
+    });
   });
 });

@@ -17,9 +17,10 @@ export default function GlobalError({
 }) {
   useEffect(() => {
     console.error('[GlobalError]', error);
-    if (typeof window !== 'undefined' && (window as any).__reportError) {
-      (window as any).__reportError(error);
-    }
+    const reporter = (window as Window & {
+      __reportError?: (err: Error) => void;
+    }).__reportError;
+    if (reporter) reporter(error);
   }, [error]);
 
   return (

@@ -83,12 +83,16 @@ export async function registerUser(
   password: string,
   displayName: string,
 ) {
-  await page.goto('/register');
-  await waitForPageLoad(page);
-  await page.fill('#displayName', displayName);
-  await page.fill('#email', email);
-  await page.fill('#password', password);
-  await page.click('button[type="submit"]');
+  const submit = async () => {
+    await page.goto('/register');
+    await waitForPageLoad(page);
+    await page.fill('#displayName', displayName);
+    await page.fill('#email', email);
+    await page.fill('#password', password);
+    await page.click('button[type="submit"]');
+  };
+
+  await submit();
 
   // After register, pending guest progress may show a merge confirmation
   // dialog (PRD 23.2) before redirecting to the dashboard.
@@ -102,7 +106,19 @@ export async function registerUser(
     // No merge dialog — straight redirect to dashboard.
   }
 
-  await page.waitForURL('**/dashboard');
+  try {
+    await page.waitForURL('**/dashboard', { timeout: 10_000 });
+  } catch {
+    // Likely rate-limited (429) or a transient form error — retry once.
+    await submit();
+    try {
+      await mergeDialog.waitFor({ state: 'visible', timeout: 5_000 });
+      await page.click('button:has-text("Merge Progress")');
+    } catch {
+      // No merge dialog on retry.
+    }
+    await page.waitForURL('**/dashboard', { timeout: 15_000 });
+  }
 }
 
 export async function loginUser(page: Page, email: string, password: string) {

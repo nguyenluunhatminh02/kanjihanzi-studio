@@ -26,7 +26,9 @@ export class AuthController {
 
   /** POST /auth/register — create account and open a session. */
   @Post('register')
-  @RateLimit(5, 60_000)
+  // Env override so local E2E suites (many registers from one IP) are not
+  // throttled; production keeps the PRD default of 5/min per IP.
+  @RateLimit(Number(process.env.AUTH_REGISTER_RATE_LIMIT ?? 5), 60_000)
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Create account' })
   @ApiResponse({ status: 201, description: 'Account created; session cookie set' })

@@ -20,9 +20,10 @@ export default function Error({
   useEffect(() => {
     // Log to error reporting service when available (PRD E10-03)
     console.error('[RouteError]', error);
-    if (typeof window !== 'undefined' && (window as any).__reportError) {
-      (window as any).__reportError(error);
-    }
+    const reporter = (window as Window & {
+      __reportError?: (err: Error) => void;
+    }).__reportError;
+    if (reporter) reporter(error);
   }, [error]);
 
   return (
