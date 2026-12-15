@@ -16,10 +16,13 @@ test.describe('PRD 28.4 Scenario 2: Guest opens character and plays stroke anima
     await page.waitForURL('**/practice/**?mode=animation');
     await waitForPageLoad(page);
 
-    await expect(page.locator('canvas[aria-label="Character writing canvas"]')).toBeVisible({
-      timeout: 15_000,
-    });
-    // Mode badge only (sr-only text also contains "Animation").
-    await expect(page.getByText('Animation', { exact: true })).toBeVisible();
+    // ANIMATION mode renames the canvas aria-label (read-only demo).
+    await expect(
+      page.locator(
+        'canvas[aria-label="Stroke order animation"], canvas[aria-label="Character writing canvas"]',
+      ),
+    ).toBeVisible({ timeout: 15_000 });
+    // Mode badge + radio button both say "Animation" — take the badge (first).
+    await expect(page.getByText('Animation', { exact: true }).first()).toBeVisible();
   });
 });

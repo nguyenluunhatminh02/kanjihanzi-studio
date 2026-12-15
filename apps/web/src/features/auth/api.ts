@@ -25,15 +25,8 @@ export async function logoutUser(): Promise<void> {
 
 /** GET /users/me — fetch current user profile. Returns null on 401 (unauthenticated). */
 export async function getCurrentUser(): Promise<UserProfile | null> {
-  // Skip fetch if no session cookie exists (guest user) — prevents 401 spam
-  if (typeof window !== 'undefined') {
-    const hasSessionCookie = document.cookie
-      .split(';')
-      .some((c) => c.trim().startsWith('kh_session='));
-    if (!hasSessionCookie) {
-      return null;
-    }
-  }
+  // NOTE: do not gate on document.cookie — the session cookie is HttpOnly,
+  // so JS can never see it. Guests simply get a 401 which we map to null.
 
   try {
     const response = await apiClient.get<{ data: UserProfile }>('/users/me');

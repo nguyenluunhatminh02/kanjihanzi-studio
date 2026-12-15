@@ -30,6 +30,12 @@ export interface SentencePracticeState {
   sessionId: string | null;
   characters: SentenceAnalysisCharacter[];
   originalText: string;
+  /**
+   * True after the learner explicitly left a session ("New Sentence").
+   * Blocks the URL→store restore effect from re-hydrating the abandoned
+   * session while `?session=` is still in the address bar.
+   */
+  abandoned: boolean;
 
   // UI state
   filters: CharacterFilters;
@@ -56,6 +62,7 @@ const initialState = {
   sessionId: null,
   characters: [],
   originalText: '',
+  abandoned: false,
   filters: {
     hideUnsupported: false,
     hideCompleted: false,
@@ -76,7 +83,8 @@ export const useSentencePracticeStore = create<SentencePracticeState>((set) => (
 
   setScriptVariant: (scriptVariant) => set({ scriptVariant }),
 
-  setSession: (sessionId, characters, originalText) => set({ sessionId, characters, originalText }),
+  setSession: (sessionId, characters, originalText) =>
+    set({ sessionId, characters, originalText, abandoned: false }),
 
   setFilters: (filters) =>
     set((state) => ({
@@ -85,5 +93,5 @@ export const useSentencePracticeStore = create<SentencePracticeState>((set) => (
 
   setSelectionMode: (selectionMode) => set({ selectionMode }),
 
-  reset: () => set(initialState),
+  reset: () => set({ ...initialState, abandoned: true }),
 }));

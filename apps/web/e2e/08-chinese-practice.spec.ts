@@ -28,6 +28,10 @@ test.describe('PRD 28.4 Scenario 8: User opens Chinese and practices Simplified 
       timeout: 15_000,
     });
 
+    // FREEHAND: TRACE gates Submit until every stroke passes; this test
+    // draws a single quick stroke and expects Submit to be enabled.
+    await page.getByRole('radio', { name: 'Freehand' }).click();
+
     await drawStroke(page, 0.2, 0.5, 0.8, 0.5);
     await page.waitForTimeout(500);
 

@@ -18,16 +18,14 @@ export function SentenceAnalysis() {
   const { originalText, characters, sessionId, reset } = useSentencePracticeStore();
 
   const handleBack = () => {
-    // Clear session from URL
-    const url = new URL(window.location.href);
-    url.searchParams.delete('session');
-    window.history.pushState({}, '', url.toString());
-
     // Drop the guest secret so the abandoned session is not reused.
     if (sessionId) {
       clearGuestToken(sessionId);
     }
     reset();
+    // Use the Next router so useSearchParams re-renders (raw pushState
+    // does not notify the App Router and leaves the analysis view mounted).
+    router.replace('/practice/sentence');
   };
 
   const handleCharacterClick = (character: SentenceAnalysisCharacter) => {

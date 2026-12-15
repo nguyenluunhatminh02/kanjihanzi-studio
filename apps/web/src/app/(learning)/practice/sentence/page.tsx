@@ -18,11 +18,12 @@ function SentencePracticeContent() {
   const searchParams = useSearchParams();
   const sessionId = searchParams.get('session');
 
-  const { sessionId: storeSessionId, setSession } = useSentencePracticeStore();
+  const { sessionId: storeSessionId, abandoned, setSession } = useSentencePracticeStore();
   const { data: sessionData, isLoading: isLoadingSession } = useSentenceSession(sessionId);
 
-  // Restore session from URL on mount
+  // Restore session from URL on mount (skipped after an intentional "New Sentence")
   useEffect(() => {
+    if (abandoned) return;
     if (sessionId && !storeSessionId && sessionData) {
       setSession(
         sessionData.session.id,
@@ -41,10 +42,10 @@ function SentencePracticeContent() {
         sessionData.session.originalText,
       );
     }
-  }, [sessionId, storeSessionId, sessionData, setSession]);
+  }, [sessionId, storeSessionId, sessionData, setSession, abandoned]);
 
-  // Show analysis view if we have a session
-  const hasSession = storeSessionId || sessionId;
+  // Show analysis view if we have a live session (not an abandoned one)
+  const hasSession = (storeSessionId || sessionId) && !abandoned;
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-4xl">
