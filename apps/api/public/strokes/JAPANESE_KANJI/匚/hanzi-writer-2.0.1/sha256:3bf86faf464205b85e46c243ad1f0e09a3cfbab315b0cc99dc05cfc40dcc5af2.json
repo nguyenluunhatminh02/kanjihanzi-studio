@@ -1,0 +1,124 @@
+{
+  "characterId": "匚",
+  "scriptVariant": "JAPANESE_KANJI",
+  "writingStandard": "JAPANESE_STANDARD",
+  "datasetVersion": "hanzi-writer-2.0.1",
+  "coordinateSystem": {
+    "width": 1024,
+    "height": 1024
+  },
+  "strokeCount": 2,
+  "strokes": [
+    {
+      "index": 0,
+      "centerline": [
+        {
+          "x": 0.3076171875,
+          "y": 0.6669921875
+        },
+        {
+          "x": 0.333984375,
+          "y": 0.6513671875
+        },
+        {
+          "x": 0.3857421875,
+          "y": 0.65234375
+        },
+        {
+          "x": 0.740234375,
+          "y": 0.70703125
+        },
+        {
+          "x": 0.77734375,
+          "y": 0.705078125
+        }
+      ],
+      "startAnchor": {
+        "x": 0.3076171875,
+        "y": 0.6669921875
+      },
+      "endAnchor": {
+        "x": 0.77734375,
+        "y": 0.705078125
+      },
+      "outlinePath": "M 315 653 Q 357 635 406 643 Q 560 665 720 687 Q 793 699 804 708 Q 814 717 811 726 Q 804 741 771 751 Q 741 758 634 731 Q 468 695 310 689 Q 309 689 309 688 C 279 685 287 663 315 653 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    },
+    {
+      "index": 1,
+      "centerline": [
+        {
+          "x": 0.2255859375,
+          "y": 0.68359375
+        },
+        {
+          "x": 0.2529296875,
+          "y": 0.6650390625
+        },
+        {
+          "x": 0.267578125,
+          "y": 0.6376953125
+        },
+        {
+          "x": 0.26953125,
+          "y": 0.5224609375
+        },
+        {
+          "x": 0.2578125,
+          "y": 0.208984375
+        },
+        {
+          "x": 0.2421875,
+          "y": 0.0810546875
+        },
+        {
+          "x": 0.2431640625,
+          "y": 0.0478515625
+        },
+        {
+          "x": 0.29296875,
+          "y": 0.0439453125
+        },
+        {
+          "x": 0.505859375,
+          "y": 0.0712890625
+        },
+        {
+          "x": 0.7509765625,
+          "y": 0.083984375
+        },
+        {
+          "x": 0.80078125,
+          "y": 0.0810546875
+        },
+        {
+          "x": 0.861328125,
+          "y": 0.0625
+        }
+      ],
+      "startAnchor": {
+        "x": 0.2255859375,
+        "y": 0.68359375
+      },
+      "endAnchor": {
+        "x": 0.861328125,
+        "y": 0.0625
+      },
+      "outlinePath": "M 309 688 L 309 689 Q 263 714 242 716 Q 229 717 220 710 Q 210 703 224 685 Q 246 655 245 383 Q 242 149 205 73 Q 199 67 195 62 Q 173 43 186 24 Q 193 6 209 -7 Q 225 -20 245 -6 Q 252 3 318 26 Q 414 47 595 52 Q 779 55 844 46 Q 869 42 883 49 Q 895 55 895 63 Q 894 79 858 102 Q 822 123 801 122 Q 758 121 425 82 Q 298 61 288 75 Q 279 84 290 226 Q 284 257 306 546 Q 309 628 315 653 C 319 683 319 683 309 688 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    }
+  ],
+  "checksum": "sha256:3bf86faf464205b85e46c243ad1f0e09a3cfbab315b0cc99dc05cfc40dcc5af2",
+  "assetPath": "/home/kronosss2002/Desktop/luyenvietchuhan/apps/api/public/strokes/JAPANESE_KANJI/匚/hanzi-writer-2.0.1/sha256:3bf86faf464205b85e46c243ad1f0e09a3cfbab315b0cc99dc05cfc40dcc5af2.json",
+  "provenance": {
+    "name": "hanzi-writer-data",
+    "sourceUrl": "https://github.com/chanind/hanzi-writer-data",
+    "licenseName": "Arphic Public License (APL)",
+    "licenseUrl": "https://github.com/chanind/hanzi-writer-data/blob/master/ARPHICPL.TXT",
+    "copyrightNotice": "Copyright (C) 1999 Arphic Technology Co., Ltd. Stroke data by Make Me A Hanzi.",
+    "version": "hanzi-writer-2.0.1",
+    "importedAt": "2026-12-15T04:29:32.883Z"
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "characterId": "刀",
+  "scriptVariant": "CHINESE_SIMPLIFIED",
+  "writingStandard": "GB_standard",
+  "datasetVersion": "hanzi-writer-2.0.1",
+  "coordinateSystem": {
+    "width": 1024,
+    "height": 1024
+  },
+  "strokeCount": 2,
+  "strokes": [
+    {
+      "index": 0,
+      "centerline": [
+        {
+          "x": 0.25390625,
+          "y": 0.6142578125
+        },
+        {
+          "x": 0.296875,
+          "y": 0.5986328125
+        },
+        {
+          "x": 0.328125,
+          "y": 0.5986328125
+        },
+        {
+          "x": 0.7197265625,
+          "y": 0.6689453125
+        },
+        {
+          "x": 0.7509765625,
+          "y": 0.6552734375
+        },
+        {
+          "x": 0.7666015625,
+          "y": 0.6376953125
+        },
+        {
+          "x": 0.720703125,
+          "y": 0.35546875
+        },
+        {
+          "x": 0.7041015625,
+          "y": 0.2880859375
+        },
+        {
+          "x": 0.662109375,
+          "y": 0.17578125
+        },
+        {
+          "x": 0.6357421875,
+          "y": 0.1376953125
+        },
+        {
+          "x": 0.6025390625,
+          "y": 0.115234375
+        },
+        {
+          "x": 0.5009765625,
+          "y": 0.181640625
+        }
+      ],
+      "startAnchor": {
+        "x": 0.25390625,
+        "y": 0.6142578125
+      },
+      "endAnchor": {
+        "x": 0.5009765625,
+        "y": 0.181640625
+      },
+      "outlinePath": "M 484 621 Q 599 646 707 656 Q 732 657 737 645 Q 746 623 739 568 Q 715 366 671 259 Q 649 192 625 172 Q 612 160 586 169 Q 552 179 521 192 Q 496 201 513 177 Q 559 122 582 81 Q 592 59 614 64 Q 638 67 668 99 Q 755 187 792 517 Q 799 590 829 634 Q 848 659 838 671 Q 820 693 779 711 Q 751 727 719 713 Q 622 677 474 655 Q 347 637 273 640 Q 248 644 248 630 Q 247 618 272 600 Q 303 576 335 586 Q 389 601 442 611 L 484 621 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    },
+    {
+      "index": 1,
+      "centerline": [
+        {
+          "x": 0.4404296875,
+          "y": 0.5888671875
+        },
+        {
+          "x": 0.4697265625,
+          "y": 0.5654296875
+        },
+        {
+          "x": 0.4716796875,
+          "y": 0.5498046875
+        },
+        {
+          "x": 0.435546875,
+          "y": 0.439453125
+        },
+        {
+          "x": 0.3798828125,
+          "y": 0.3291015625
+        },
+        {
+          "x": 0.3330078125,
+          "y": 0.263671875
+        },
+        {
+          "x": 0.263671875,
+          "y": 0.193359375
+        },
+        {
+          "x": 0.1513671875,
+          "y": 0.109375
+        },
+        {
+          "x": 0.1171875,
+          "y": 0.091796875
+        }
+      ],
+      "startAnchor": {
+        "x": 0.4404296875,
+        "y": 0.5888671875
+      },
+      "endAnchor": {
+        "x": 0.1171875,
+        "y": 0.091796875
+      },
+      "outlinePath": "M 442 611 Q 442 410 281 247 Q 233 192 116 100 Q 107 91 115 88 Q 122 85 136 90 Q 314 168 401 307 Q 450 377 496 494 Q 511 530 531 563 Q 540 573 533 586 Q 518 610 484 621 C 456 633 443 638 442 611 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    }
+  ],
+  "checksum": "sha256:b686561a0b305be7e9f632cd5b26990f61617f5f1a8cd938815712dc5b294620",
+  "assetPath": "/home/kronosss2002/Desktop/luyenvietchuhan/apps/api/public/strokes/CHINESE_SIMPLIFIED/刀/hanzi-writer-2.0.1/sha256:b686561a0b305be7e9f632cd5b26990f61617f5f1a8cd938815712dc5b294620.json",
+  "provenance": {
+    "name": "hanzi-writer-data",
+    "sourceUrl": "https://github.com/chanind/hanzi-writer-data",
+    "licenseName": "Arphic Public License (APL)",
+    "licenseUrl": "https://github.com/chanind/hanzi-writer-data/blob/master/ARPHICPL.TXT",
+    "copyrightNotice": "Copyright (C) 1999 Arphic Technology Co., Ltd. Stroke data extracted by Make Me A Hanzi.",
+    "version": "hanzi-writer-2.0.1",
+    "importedAt": "2026-12-15T04:05:00.743Z"
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "characterId": "凵",
+  "scriptVariant": "JAPANESE_KANJI",
+  "writingStandard": "JAPANESE_STANDARD",
+  "datasetVersion": "hanzi-writer-2.0.1",
+  "coordinateSystem": {
+    "width": 1024,
+    "height": 1024
+  },
+  "strokeCount": 2,
+  "strokes": [
+    {
+      "index": 0,
+      "centerline": [
+        {
+          "x": 0.1875,
+          "y": 0.4091796875
+        },
+        {
+          "x": 0.2177734375,
+          "y": 0.376953125
+        },
+        {
+          "x": 0.234375,
+          "y": 0.341796875
+        },
+        {
+          "x": 0.236328125,
+          "y": 0.2353515625
+        },
+        {
+          "x": 0.21875,
+          "y": 0.1103515625
+        },
+        {
+          "x": 0.2197265625,
+          "y": 0.0751953125
+        },
+        {
+          "x": 0.2578125,
+          "y": 0.072265625
+        },
+        {
+          "x": 0.443359375,
+          "y": 0.1103515625
+        },
+        {
+          "x": 0.5810546875,
+          "y": 0.12890625
+        },
+        {
+          "x": 0.7451171875,
+          "y": 0.1396484375
+        },
+        {
+          "x": 0.7646484375,
+          "y": 0.158203125
+        }
+      ],
+      "startAnchor": {
+        "x": 0.1875,
+        "y": 0.4091796875
+      },
+      "endAnchor": {
+        "x": 0.7646484375,
+        "y": 0.158203125
+      },
+      "outlinePath": "M 792 167 Q 503 155 285 107 Q 251 100 260 139 Q 267 238 275 341 Q 279 372 265 390 Q 244 412 213 429 Q 197 436 185 433 Q 170 426 182 402 Q 225 309 213 217 Q 204 127 169 87 Q 144 65 154 47 Q 167 26 189 12 Q 207 3 222 13 Q 268 64 601 110 Q 751 129 781 115 C 811 110 822 168 792 167 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    },
+    {
+      "index": 1,
+      "centerline": [
+        {
+          "x": 0.7724609375,
+          "y": 0.458984375
+        },
+        {
+          "x": 0.7890625,
+          "y": 0.4482421875
+        },
+        {
+          "x": 0.81640625,
+          "y": 0.4091796875
+        },
+        {
+          "x": 0.7978515625,
+          "y": 0.05078125
+        }
+      ],
+      "startAnchor": {
+        "x": 0.7724609375,
+        "y": 0.458984375
+      },
+      "endAnchor": {
+        "x": 0.7978515625,
+        "y": 0.05078125
+      },
+      "outlinePath": "M 781 115 Q 781 94 804 49 Q 814 31 828 45 Q 855 76 854 172 Q 863 376 872 399 Q 873 408 877 414 Q 886 432 872 447 Q 850 463 811 483 Q 796 490 783 483 Q 774 479 778 463 Q 814 408 794 178 Q 793 174 792 167 L 781 115 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    }
+  ],
+  "checksum": "sha256:e60969e3f833e63aca76f2b036174af598169479a11ddf7572a1bd7792c7861c",
+  "assetPath": "/home/kronosss2002/Desktop/luyenvietchuhan/apps/api/public/strokes/JAPANESE_KANJI/凵/hanzi-writer-2.0.1/sha256:e60969e3f833e63aca76f2b036174af598169479a11ddf7572a1bd7792c7861c.json",
+  "provenance": {
+    "name": "hanzi-writer-data",
+    "sourceUrl": "https://github.com/chanind/hanzi-writer-data",
+    "licenseName": "Arphic Public License (APL)",
+    "licenseUrl": "https://github.com/chanind/hanzi-writer-data/blob/master/ARPHICPL.TXT",
+    "copyrightNotice": "Copyright (C) 1999 Arphic Technology Co., Ltd. Stroke data by Make Me A Hanzi.",
+    "version": "hanzi-writer-2.0.1",
+    "importedAt": "2026-12-15T04:29:25.319Z"
+  }
+}

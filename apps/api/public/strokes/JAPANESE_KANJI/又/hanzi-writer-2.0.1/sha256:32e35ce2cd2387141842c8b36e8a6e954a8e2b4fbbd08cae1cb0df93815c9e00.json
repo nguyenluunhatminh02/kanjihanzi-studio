@@ -1,0 +1,152 @@
+{
+  "characterId": "又",
+  "scriptVariant": "JAPANESE_KANJI",
+  "writingStandard": "JAPANESE_STANDARD",
+  "datasetVersion": "hanzi-writer-2.0.1",
+  "coordinateSystem": {
+    "width": 1024,
+    "height": 1024
+  },
+  "strokeCount": 2,
+  "strokes": [
+    {
+      "index": 0,
+      "centerline": [
+        {
+          "x": 0.259765625,
+          "y": 0.6103515625
+        },
+        {
+          "x": 0.302734375,
+          "y": 0.5986328125
+        },
+        {
+          "x": 0.3408203125,
+          "y": 0.603515625
+        },
+        {
+          "x": 0.576171875,
+          "y": 0.66015625
+        },
+        {
+          "x": 0.615234375,
+          "y": 0.6533203125
+        },
+        {
+          "x": 0.6328125,
+          "y": 0.6376953125
+        },
+        {
+          "x": 0.564453125,
+          "y": 0.4365234375
+        },
+        {
+          "x": 0.509765625,
+          "y": 0.33984375
+        },
+        {
+          "x": 0.4658203125,
+          "y": 0.2822265625
+        },
+        {
+          "x": 0.412109375,
+          "y": 0.2275390625
+        },
+        {
+          "x": 0.330078125,
+          "y": 0.16796875
+        },
+        {
+          "x": 0.2275390625,
+          "y": 0.11328125
+        },
+        {
+          "x": 0.1416015625,
+          "y": 0.080078125
+        }
+      ],
+      "startAnchor": {
+        "x": 0.259765625,
+        "y": 0.6103515625
+      },
+      "endAnchor": {
+        "x": 0.1416015625,
+        "y": 0.080078125
+      },
+      "outlinePath": "M 532 313 Q 539 325 549 337 Q 616 430 658 564 Q 673 612 708 643 Q 730 662 711 678 Q 686 696 653 704 Q 626 716 551 686 Q 404 646 283 635 Q 262 635 258 629 Q 254 616 280 599 Q 311 578 384 603 Q 568 658 589 652 Q 601 652 601 632 Q 568 473 491 354 L 468 322 Q 438 288 405 254 Q 317 175 148 91 Q 130 82 140 76 Q 147 72 175 81 Q 400 151 503 276 L 532 313 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    },
+    {
+      "index": 1,
+      "centerline": [
+        {
+          "x": 0.2646484375,
+          "y": 0.5341796875
+        },
+        {
+          "x": 0.3046875,
+          "y": 0.5146484375
+        },
+        {
+          "x": 0.3369140625,
+          "y": 0.4873046875
+        },
+        {
+          "x": 0.5341796875,
+          "y": 0.2548828125
+        },
+        {
+          "x": 0.6123046875,
+          "y": 0.1787109375
+        },
+        {
+          "x": 0.6728515625,
+          "y": 0.1298828125
+        },
+        {
+          "x": 0.712890625,
+          "y": 0.107421875
+        },
+        {
+          "x": 0.7431640625,
+          "y": 0.099609375
+        },
+        {
+          "x": 0.9150390625,
+          "y": 0.0751953125
+        },
+        {
+          "x": 0.9248046875,
+          "y": 0.0693359375
+        },
+        {
+          "x": 0.951171875,
+          "y": 0.0703125
+        }
+      ],
+      "startAnchor": {
+        "x": 0.2646484375,
+        "y": 0.5341796875
+      },
+      "endAnchor": {
+        "x": 0.951171875,
+        "y": 0.0703125
+      },
+      "outlinePath": "M 503 276 Q 669 62 732 58 Q 844 49 936 57 Q 984 61 980 74 Q 979 80 932 96 Q 749 153 725 166 Q 623 221 532 313 L 491 354 Q 428 423 364 503 Q 327 549 289 553 Q 270 554 265 550 Q 262 543 278 530 Q 344 485 468 322 L 503 276 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    }
+  ],
+  "checksum": "sha256:32e35ce2cd2387141842c8b36e8a6e954a8e2b4fbbd08cae1cb0df93815c9e00",
+  "assetPath": "/home/kronosss2002/Desktop/luyenvietchuhan/apps/api/public/strokes/JAPANESE_KANJI/又/hanzi-writer-2.0.1/sha256:32e35ce2cd2387141842c8b36e8a6e954a8e2b4fbbd08cae1cb0df93815c9e00.json",
+  "provenance": {
+    "name": "hanzi-writer-data",
+    "sourceUrl": "https://github.com/chanind/hanzi-writer-data",
+    "licenseName": "Arphic Public License (APL)",
+    "licenseUrl": "https://github.com/chanind/hanzi-writer-data/blob/master/ARPHICPL.TXT",
+    "copyrightNotice": "Copyright (C) 1999 Arphic Technology Co., Ltd. Stroke data by Make Me A Hanzi.",
+    "version": "hanzi-writer-2.0.1",
+    "importedAt": "2026-12-15T04:29:27.807Z"
+  }
+}
