@@ -15,7 +15,11 @@ interface CharacterCardProps {
 
 export function CharacterCard({ character, className }: CharacterCardProps) {
   const readings = formatReadingsPreview(character);
-  const primaryMeaning = character.meanings[0];
+  const rawPrimaryMeaning = character.meanings[0];
+  const primaryMeaning =
+    rawPrimaryMeaning && rawPrimaryMeaning !== character.glyph
+      ? rawPrimaryMeaning
+      : null;
 
   return (
     <Link
@@ -35,7 +39,7 @@ export function CharacterCard({ character, className }: CharacterCardProps) {
         {character.glyph}
       </div>
       <div className="flex flex-1 flex-col gap-1 border-t border-border px-3 py-3">
-        <p className="line-clamp-1 text-sm font-medium">{primaryMeaning ?? character.glyph}</p>
+        <p className="line-clamp-1 text-sm font-medium">{primaryMeaning ?? '—'}</p>
         {character.meanings.length > 1 ? (
           <p className="line-clamp-1 text-xs text-muted-foreground">
             {character.meanings.slice(1).join(', ')}

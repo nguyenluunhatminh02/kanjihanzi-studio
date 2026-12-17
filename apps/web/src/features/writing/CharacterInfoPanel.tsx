@@ -40,7 +40,11 @@ export function CharacterInfoPanel({
         <div className="text-6xl font-bold text-foreground leading-none">{glyph}</div>
         <div className="flex-1 space-y-1">
           {meanings.length > 0 && (
-            <p className="text-lg text-muted-foreground">{meanings.join(', ')}</p>
+            <p className="text-lg text-muted-foreground">
+              {meanings
+                .filter((m) => m && m !== glyph)
+                .join(', ') || '—'}
+            </p>
           )}
           <p className="text-sm text-muted-foreground">
             {strokeCount} {strokeCount === 1 ? 'stroke' : 'strokes'}

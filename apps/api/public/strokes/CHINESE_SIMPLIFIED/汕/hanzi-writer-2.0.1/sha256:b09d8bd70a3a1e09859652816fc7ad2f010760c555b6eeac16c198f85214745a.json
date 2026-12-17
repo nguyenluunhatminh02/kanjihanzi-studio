@@ -1,0 +1,248 @@
+{
+  "characterId": "汕",
+  "scriptVariant": "CHINESE_SIMPLIFIED",
+  "writingStandard": "CHINESE_SIMPLIFIED_STANDARD",
+  "datasetVersion": "hanzi-writer-2.0.1",
+  "coordinateSystem": {
+    "width": 1024,
+    "height": 1024
+  },
+  "strokeCount": 6,
+  "strokes": [
+    {
+      "index": 0,
+      "centerline": [
+        {
+          "x": 0.2236328125,
+          "y": 0.265625
+        },
+        {
+          "x": 0.30078125,
+          "y": 0.3125
+        },
+        {
+          "x": 0.3203125,
+          "y": 0.333984375
+        },
+        {
+          "x": 0.3330078125,
+          "y": 0.359375
+        }
+      ],
+      "startAnchor": {
+        "x": 0.2236328125,
+        "y": 0.265625
+      },
+      "endAnchor": {
+        "x": 0.3330078125,
+        "y": 0.359375
+      },
+      "outlinePath": "M 252 316 Q 282 341 313 373 Q 328 386 344 386 Q 354 385 361 371 Q 365 356 356 325 Q 350 303 317 287 Q 238 259 224 265 Q 218 269 220 283 Q 224 293 252 316 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    },
+    {
+      "index": 1,
+      "centerline": [
+        {
+          "x": 0.1328125,
+          "y": 0.462890625
+        },
+        {
+          "x": 0.1962890625,
+          "y": 0.5068359375
+        },
+        {
+          "x": 0.2158203125,
+          "y": 0.5244140625
+        },
+        {
+          "x": 0.2265625,
+          "y": 0.5439453125
+        }
+      ],
+      "startAnchor": {
+        "x": 0.1328125,
+        "y": 0.462890625
+      },
+      "endAnchor": {
+        "x": 0.2265625,
+        "y": 0.5439453125
+      },
+      "outlinePath": "M 142 504 Q 190 561 226 577 Q 242 581 251 567 Q 258 554 255 537 Q 243 491 158 466 Q 157 465 156 465 Q 140 461 129 464 Q 123 465 125 478 Q 126 490 142 504 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    },
+    {
+      "index": 2,
+      "centerline": [
+        {
+          "x": 0.1845703125,
+          "y": 0.984375
+        },
+        {
+          "x": 0.169921875,
+          "y": 0.9443359375
+        },
+        {
+          "x": 0.166015625,
+          "y": 0.9013671875
+        },
+        {
+          "x": 0.1943359375,
+          "y": 0.8505859375
+        },
+        {
+          "x": 0.298828125,
+          "y": 0.6103515625
+        }
+      ],
+      "startAnchor": {
+        "x": 0.1845703125,
+        "y": 0.984375
+      },
+      "endAnchor": {
+        "x": 0.298828125,
+        "y": 0.6103515625
+      },
+      "outlinePath": "M 131 898 Q 119 902 122 921 Q 144 999 177 1015 Q 184 1022 195 1018 Q 202 1017 203 990 Q 207 944 232 873 Q 311 629 312 626 Q 311 616 301 623 Q 292 629 174 847 Q 161 872 131 898 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    },
+    {
+      "index": 3,
+      "centerline": [
+        {
+          "x": 0.572265625,
+          "y": 0.2568359375
+        },
+        {
+          "x": 0.6123046875,
+          "y": 0.2861328125
+        },
+        {
+          "x": 0.6220703125,
+          "y": 0.296875
+        },
+        {
+          "x": 0.623046875,
+          "y": 0.3125
+        },
+        {
+          "x": 0.609375,
+          "y": 0.7197265625
+        },
+        {
+          "x": 0.607421875,
+          "y": 0.7431640625
+        },
+        {
+          "x": 0.5888671875,
+          "y": 0.763671875
+        }
+      ],
+      "startAnchor": {
+        "x": 0.572265625,
+        "y": 0.2568359375
+      },
+      "endAnchor": {
+        "x": 0.5888671875,
+        "y": 0.763671875
+      },
+      "outlinePath": "M 643 781 Q 664 382 669 359 Q 670 347 683 299 Q 687 286 664 270 Q 625 249 599 245 Q 581 241 572 251 Q 563 258 573 276 Q 603 319 603 350 Q 610 554 597 790 C 595 820 641 811 643 781 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    },
+    {
+      "index": 4,
+      "centerline": [
+        {
+          "x": 0.3681640625,
+          "y": 0.591796875
+        },
+        {
+          "x": 0.3896484375,
+          "y": 0.6142578125
+        },
+        {
+          "x": 0.4052734375,
+          "y": 0.646484375
+        },
+        {
+          "x": 0.4072265625,
+          "y": 0.689453125
+        },
+        {
+          "x": 0.39453125,
+          "y": 0.8291015625
+        },
+        {
+          "x": 0.4384765625,
+          "y": 0.828125
+        },
+        {
+          "x": 0.59375,
+          "y": 0.787109375
+        },
+        {
+          "x": 0.78515625,
+          "y": 0.7568359375
+        },
+        {
+          "x": 0.80078125,
+          "y": 0.7421875
+        }
+      ],
+      "startAnchor": {
+        "x": 0.3681640625,
+        "y": 0.591796875
+      },
+      "endAnchor": {
+        "x": 0.80078125,
+        "y": 0.7421875
+      },
+      "outlinePath": "M 828 754 Q 729 764 643 781 L 597 790 Q 518 803 451 824 Q 427 830 433 802 Q 437 738 444 671 Q 448 646 436 631 Q 420 612 394 599 Q 381 593 371 596 Q 361 600 369 621 Q 399 685 390 752 Q 383 815 358 843 Q 339 862 347 877 Q 359 893 377 904 Q 392 913 404 902 Q 440 854 728 802 Q 792 790 821 794 C 851 795 858 751 828 754 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    },
+    {
+      "index": 5,
+      "centerline": [
+        {
+          "x": 0.8037109375,
+          "y": 0.5126953125
+        },
+        {
+          "x": 0.8427734375,
+          "y": 0.5576171875
+        },
+        {
+          "x": 0.8291015625,
+          "y": 0.87109375
+        }
+      ],
+      "startAnchor": {
+        "x": 0.8037109375,
+        "y": 0.5126953125
+      },
+      "endAnchor": {
+        "x": 0.8291015625,
+        "y": 0.87109375
+      },
+      "outlinePath": "M 821 794 Q 811 845 836 895 Q 848 913 860 899 Q 885 869 884 777 Q 893 603 901 587 Q 901 583 904 579 Q 911 561 899 547 Q 877 531 840 512 Q 825 505 812 513 Q 805 517 808 532 Q 830 562 831 688 Q 828 736 828 754 L 821 794 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    }
+  ],
+  "checksum": "sha256:b09d8bd70a3a1e09859652816fc7ad2f010760c555b6eeac16c198f85214745a",
+  "assetPath": "/home/kronosss2002/Desktop/luyenvietchuhan/apps/api/public/strokes/CHINESE_SIMPLIFIED/汕/hanzi-writer-2.0.1/sha256:b09d8bd70a3a1e09859652816fc7ad2f010760c555b6eeac16c198f85214745a.json",
+  "provenance": {
+    "name": "hanzi-writer-data",
+    "sourceUrl": "https://github.com/chanind/hanzi-writer-data",
+    "licenseName": "Arphic Public License (APL)",
+    "licenseUrl": "https://github.com/chanind/hanzi-writer-data/blob/master/ARPHICPL.TXT",
+    "copyrightNotice": "Copyright (C) 1999 Arphic Technology Co., Ltd. Stroke data extracted by Make Me A Hanzi.",
+    "version": "hanzi-writer-2.0.1",
+    "importedAt": "2026-12-17T03:03:23.171Z"
+  }
+}

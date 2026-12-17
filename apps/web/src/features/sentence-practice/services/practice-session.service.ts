@@ -75,6 +75,9 @@ export async function analyzeSentence(
 /**
  * Create a sentence practice session (optional, same as analyze).
  * POST /sentence-practice/sessions
+ *
+ * Guest sessions return the raw guestToken once — persist it like analyze
+ * does so later X-Sentence-Guest-Token calls can authorize the session.
  */
 export async function createSentenceSession(
   request: AnalyzeSentenceRequest,
@@ -83,7 +86,11 @@ export async function createSentenceSession(
     '/sentence-practice/sessions',
     request,
   );
-  return response.data;
+  const data = response.data;
+  if (data.guestToken) {
+    setGuestToken(data.session.id, data.guestToken);
+  }
+  return data;
 }
 
 /**

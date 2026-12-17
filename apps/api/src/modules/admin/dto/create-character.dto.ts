@@ -10,7 +10,7 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
-import type { LanguageCode, ReadingType, ScriptVariant } from '@kanjihanzi/shared';
+import type { LanguageCode, ReadingType, ScriptVariant, ContentStatus } from '@kanjihanzi/shared';
 
 /**
  * Reading row DTO for character create/update (PRD sections 19.2, 29.1).
@@ -105,6 +105,34 @@ export class CharacterSentenceDto {
 }
 
 /**
+ * Curriculum mapping row DTO for character create/update.
+ * Maps to curriculum_character_mappings.
+ */
+export class CurriculumMappingDto {
+  @ApiProperty({ description: 'Learning track UUID' })
+  @IsString()
+  @IsNotEmpty()
+  trackId!: string;
+
+  @ApiProperty({ description: 'Learning level UUID' })
+  @IsString()
+  @IsNotEmpty()
+  levelId!: string;
+
+  @ApiProperty({ description: 'Curriculum version label', example: 'v1' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(50)
+  curriculumVersion!: string;
+
+  @ApiProperty({ description: 'Classification label', example: 'CORE' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(50)
+  classification!: string;
+}
+
+/**
  * POST /admin/characters body (PRD sections 20.9, 29.1).
  * Creates character metadata plus optional readings, meanings and
  * example sentences.
@@ -170,6 +198,14 @@ export class CreateCharacterDto {
   writingStandard?: string;
 
   @ApiPropertyOptional({
+    description: 'Content publication status (DRAFT | PUBLISHED | ARCHIVED)',
+    enum: ['DRAFT', 'PUBLISHED', 'ARCHIVED'],
+  })
+  @IsOptional()
+  @IsIn(['DRAFT', 'PUBLISHED', 'ARCHIVED'])
+  status?: ContentStatus;
+
+  @ApiPropertyOptional({
     description: 'Readings to create with the character',
     type: [CharacterReadingDto],
   })
@@ -196,4 +232,13 @@ export class CreateCharacterDto {
   @IsArray()
   @ValidateNested({ each: true })
   sentences?: CharacterSentenceDto[];
+
+  @ApiPropertyOptional({
+    description: 'Curriculum mappings to create with the character',
+    type: [CurriculumMappingDto],
+  })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  curriculumMappings?: CurriculumMappingDto[];
 }

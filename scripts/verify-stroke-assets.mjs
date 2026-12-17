@@ -7,15 +7,25 @@
  *     MANIFEST.directoryStructure (no undeclared directories).
  *  2. Every declared directory exists.
  *  3. Every .json asset file lives under a declared directory.
- *  4. Per-file schema: characterId (uuid), glyph (string), non-empty strokes,
- *     coordinateSystem width/height numbers, strokeCount === strokes.length
- *     when present, top-level medians (if any) length === strokes.length,
- *     each stroke has a non-empty centerline (or medians) point list.
+ *  4. Per-file schema — two layouts are accepted:
+ *     - seed:  {SV}/{uuid}/{datasetVersion}/{checksum}.json
+ *       characterId is a uuid, glyph is a required non-empty string.
+ *     - bulk:  {SV}/{glyph}/{datasetVersion}/{checksum}.json
+ *       characterId equals the glyph-named directory, glyph is optional and
+ *       derived from the directory name when absent.
+ *     Common invariants for both: non-empty strokes with a centerline/medians
+ *     point list, coordinateSystem width/height numbers, strokeCount ===
+ *     strokes.length when present, top-level medians (if any) length ===
+ *     strokes.length, and — when a `checksum` field is present — it must equal
+ *     the canonical sha256 of the payload (document minus checksum/assetPath/
+ *     provenance, recursively key-sorted JSON).
  *  5. File's declared scriptVariant matches its parent top-level directory.
- *  6. Glyph is unique within each scriptVariant directory (FAIL on duplicate).
+ *  6. Glyph is unique within each scriptVariant directory per layout class
+ *     (seed vs bulk); the same glyph present in both classes is expected
+ *     (seed + expanded bulk coverage) and only WARNs.
  *  7. Duplicate content (same SHA-256 under different paths) -> WARN only.
  *
- * Reports per-variant: files, distinct glyphs, invalid count.
+ * Reports per-variant: seed/bulk files, distinct glyphs, invalid count.
  * Exits 0 when data is structurally valid (warnings allowed);
  * exits 1 on schema/structure violations or manifest mismatch. No dependencies.
  */
@@ -70,19 +80,61 @@ if (missing.length > 0) {
   fail(`declared directories missing from public/strokes: ${missing.join(', ')}`);
 }
 
+/** Recursively sort object keys so serialization is order-independent. */
+function canonicalize(value) {
+  if (Array.isArray(value)) return value.map(canonicalize);
+  if (value !== null && typeof value === 'object') {
+    const result = {};
+    for (const key of Object.keys(value).sort()) {
+      const entry = value[key];
+      if (entry !== undefined) result[key] = canonicalize(entry);
+    }
+    return result;
+  }
+  return value;
+}
+
+/** Content checksum matching packages/stroke-data/src/checksum.ts. */
+function computeChecksum(value) {
+  const json = JSON.stringify(canonicalize(value)) ?? 'null';
+  return `sha256:${createHash('sha256').update(json, 'utf8').digest('hex')}`;
+}
+
 /**
- * Validate one asset JSON document.
+ * Validate one asset JSON document against the layout it was found in.
+ * @param {Record<string, unknown>} data parsed JSON document
+ * @param {string} relPath path relative to strokesRoot (for messages)
+ * @param {{ topDir: string, dirName: string, isSeedDir: boolean }} ctx
+ *   topDir: scriptVariant directory; dirName: immediate child directory
+ *   (uuid for seed assets, glyph for bulk assets).
  * @returns {{ errors: string[], glyph: string|null, scriptVariant: string|null }}
  */
-function validateAssetDoc(data, relPath) {
+function validateAssetDoc(data, relPath, ctx) {
+  const { topDir, dirName, isSeedDir } = ctx;
   const errors = [];
 
-  if (typeof data.characterId !== 'string' || !UUID_RE.test(data.characterId)) {
-    errors.push(`${relPath}: characterId must be a uuid string`);
+  if (isSeedDir) {
+    // Seed layout: UUID directory, UUID characterId, glyph required.
+    if (typeof data.characterId !== 'string' || !UUID_RE.test(data.characterId)) {
+      errors.push(`${relPath}: characterId must be a uuid string (seed asset)`);
+    }
+    if (typeof data.glyph !== 'string' || data.glyph.length === 0) {
+      errors.push(`${relPath}: glyph must be a non-empty string (seed asset)`);
+    }
+  } else {
+    // Bulk layout: glyph-named directory, characterId === glyph === directory.
+    if (typeof data.characterId !== 'string' || data.characterId.length === 0) {
+      errors.push(`${relPath}: characterId must be a non-empty string (bulk asset)`);
+    } else if (data.characterId !== dirName) {
+      errors.push(
+        `${relPath}: characterId "${data.characterId}" must match directory "${dirName}"`,
+      );
+    }
+    if (data.glyph !== undefined && data.glyph !== dirName) {
+      errors.push(`${relPath}: glyph "${data.glyph}" must match directory "${dirName}"`);
+    }
   }
-  if (typeof data.glyph !== 'string' || data.glyph.length === 0) {
-    errors.push(`${relPath}: glyph must be a non-empty string`);
-  }
+
   if (!Array.isArray(data.strokes) || data.strokes.length === 0) {
     errors.push(`${relPath}: strokes must be a non-empty array`);
   } else {
@@ -114,9 +166,33 @@ function validateAssetDoc(data, relPath) {
     errors.push(`${relPath}: coordinateSystem.height (or height) must be a number`);
   }
 
+  // Content-addressed assets: when a checksum is declared it must match the
+  // canonical sha256 of the payload (envelope fields excluded).
+  if (data.checksum !== undefined) {
+    if (typeof data.checksum !== 'string' || !/^sha256:[0-9a-f]{64}$/i.test(data.checksum)) {
+      errors.push(`${relPath}: checksum must be a "sha256:<64 hex>" string`);
+    } else {
+      const payload = { ...data };
+      delete payload.checksum;
+      delete payload.assetPath;
+      delete payload.provenance;
+      if (computeChecksum(payload) !== data.checksum) {
+        errors.push(`${relPath}: checksum does not match sha256 of the asset payload`);
+      }
+    }
+  }
+
+  // Glyph used for uniqueness reporting: field when present, else directory name.
+  const glyph =
+    typeof data.glyph === 'string' && data.glyph.length > 0
+      ? data.glyph
+      : isSeedDir
+        ? null
+        : dirName;
+
   return {
     errors,
-    glyph: typeof data.glyph === 'string' ? data.glyph : null,
+    glyph,
     scriptVariant: typeof data.scriptVariant === 'string' ? data.scriptVariant : null,
   };
 }
@@ -125,18 +201,26 @@ function validateAssetDoc(data, relPath) {
 // HIRAGANA and KATAKANA are reserved but not yet populated (no licensed data yet),
 // so empty directories are acceptable for those variants.
 const counts = {};
+const seedCounts = {};
+const bulkCounts = {};
 const distinctGlyphs = {};
 const invalidCounts = {};
 const errors = [];
 const warnings = [];
-const glyphByVariant = {}; // variant -> Map(glyph -> [relPaths])
+const glyphByClass = {}; // `${variant}::${seed|bulk}` -> Map(glyph -> [relPaths])
+const identityByClass = {}; // `${variant}::${seed|bulk}` -> Map(glyph::standard::dataset -> [relPaths])
 const shaByDigest = new Map(); // sha256 -> [relPaths]
 let totalJson = 0;
 
 for (const dir of declaredDirs) {
   counts[dir] = 0;
+  seedCounts[dir] = 0;
+  bulkCounts[dir] = 0;
   invalidCounts[dir] = 0;
-  glyphByVariant[dir] = new Map();
+  glyphByClass[`${dir}::seed`] = new Map();
+  glyphByClass[`${dir}::bulk`] = new Map();
+  identityByClass[`${dir}::seed`] = new Map();
+  identityByClass[`${dir}::bulk`] = new Map();
   const stack = [join(strokesRoot, dir)];
   while (stack.length > 0) {
     const current = stack.pop();
@@ -149,6 +233,20 @@ for (const dir of declaredDirs) {
         const relPath = relative(strokesRoot, full).split(sep).join('/');
         counts[dir] += 1;
         totalJson += 1;
+
+        // {topDir}/{dirName}/... — dirName is the uuid (seed) or glyph (bulk).
+        const segments = relPath.split('/');
+        const dirName = segments[1];
+        if (!dirName || segments.length < 3) {
+          errors.push(
+            `${relPath}: asset JSON must live in a character directory ({variant}/{characterId|glyph}/{datasetVersion}/...)`,
+          );
+          invalidCounts[dir] += 1;
+          continue;
+        }
+        const isSeedDir = UUID_RE.test(dirName);
+        if (isSeedDir) seedCounts[dir] += 1;
+        else bulkCounts[dir] += 1;
 
         // Content hash for duplicate detection (WARN only).
         const raw = readFileSync(full);
@@ -165,14 +263,14 @@ for (const dir of declaredDirs) {
           continue;
         }
 
-        const result = validateAssetDoc(data, relPath);
+        const result = validateAssetDoc(data, relPath, { topDir: dir, dirName, isSeedDir });
         if (result.errors.length > 0) {
           errors.push(...result.errors);
           invalidCounts[dir] += 1;
         }
 
         // Parent top-level directory must match declared scriptVariant.
-        const topDir = relPath.split('/')[0];
+        const topDir = segments[0];
         if (result.scriptVariant && result.scriptVariant !== topDir) {
           errors.push(
             `${relPath}: scriptVariant "${result.scriptVariant}" does not match directory "${topDir}"`,
@@ -180,21 +278,48 @@ for (const dir of declaredDirs) {
           invalidCounts[dir] += 1;
         }
 
-        // Glyph uniqueness within the scriptVariant directory.
+        // Uniqueness is per (glyph, writingStandard, datasetVersion) within the
+        // scriptVariant directory and layout class: the same glyph may carry
+        // several assets (e.g. GB_standard vs CHINESE_SIMPLIFIED_STANDARD, or
+        // hanzi-writer vs KanjiVG datasets) — those are distinct stroke sets,
+        // matching the DB's (character_id, writing_standard) uniqueness. Two
+        // files claiming the same identity with different content is a real
+        // conflict and still FAILs.
         if (result.glyph) {
-          const seen = glyphByVariant[dir];
-          const existing = seen.get(result.glyph);
+          const classKey = `${dir}::${isSeedDir ? 'seed' : 'bulk'}`;
+          const writingStandard =
+            typeof data.writingStandard === 'string' ? data.writingStandard : '';
+          const datasetVersion =
+            typeof data.datasetVersion === 'string' ? data.datasetVersion : '';
+          const identity = `${result.glyph}::${writingStandard}::${datasetVersion}`;
+
+          const seenGlyphs = glyphByClass[classKey];
+          if (!seenGlyphs.has(result.glyph)) seenGlyphs.set(result.glyph, []);
+          seenGlyphs.get(result.glyph).push(relPath);
+
+          const seenIdentity = identityByClass[classKey];
+          const existing = seenIdentity.get(identity);
           if (existing) {
             errors.push(
-              `${dir}: duplicate glyph "${result.glyph}" in ${relPath} (also in ${existing.join(', ')})`,
+              `${dir}: duplicate glyph "${result.glyph}" (writingStandard=${writingStandard || '-'}, datasetVersion=${datasetVersion || '-'}) in ${relPath} (also in ${existing.join(', ')})`,
             );
             invalidCounts[dir] += 1;
             existing.push(relPath);
           } else {
-            seen.set(result.glyph, [relPath]);
+            seenIdentity.set(identity, [relPath]);
           }
         }
       }
+    }
+  }
+
+  // Same glyph in both layouts (seed copy + expanded bulk coverage) is expected.
+  for (const [glyph, seedPaths] of glyphByClass[`${dir}::seed`]) {
+    const bulkPaths = glyphByClass[`${dir}::bulk`].get(glyph);
+    if (bulkPaths) {
+      warnings.push(
+        `${dir}: glyph "${glyph}" present in seed and bulk layouts (${seedPaths.join(', ')} | ${bulkPaths.join(', ')})`,
+      );
     }
   }
 
@@ -202,7 +327,8 @@ for (const dir of declaredDirs) {
   if (counts[dir] === 0 && (dir === 'HIRAGANA' || dir === 'KATAKANA')) {
     console.log(`  note: ${dir} directory is empty (reserved, not yet populated)`);
   }
-  distinctGlyphs[dir] = glyphByVariant[dir].size;
+  distinctGlyphs[dir] =
+    glyphByClass[`${dir}::seed`].size + glyphByClass[`${dir}::bulk`].size;
 }
 
 // Also catch JSON files sitting directly under strokesRoot (not inside any directory).
@@ -225,7 +351,7 @@ for (const [digest, paths] of shaByDigest) {
 console.log('verify-stroke-assets: summary (per scriptVariant directory)');
 for (const dir of declaredDirs) {
   console.log(
-    `  ${dir}: files=${counts[dir]} distinctGlyphs=${distinctGlyphs[dir]} invalid=${invalidCounts[dir]}`,
+    `  ${dir}: files=${counts[dir]} seed=${seedCounts[dir]} bulk=${bulkCounts[dir]} distinctGlyphs=${distinctGlyphs[dir]} invalid=${invalidCounts[dir]}`,
   );
 }
 console.log(`  TOTAL: ${totalJson}`);

@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import type {
   CharacterDetail,
   CharacterMeaning,
@@ -17,6 +17,14 @@ import type { ListCharactersQueryDto } from './dto/list-characters.query';
 /** Default / maximum page sizes for the dictionary grid (PRD 20.10). */
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
+
+/**
+ * Escape LIKE/ILIKE wildcards so the search term matches literally.
+ * Without this, `%` and `_` in `q` act as wildcards (and `\` breaks patterns).
+ */
+function escapeLike(term: string): string {
+  return term.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+}
 
 /** Reading categories grouped for compact list rendering. */
 type ReadingGroupKey = keyof CharacterReadingsGroup;
@@ -43,8 +51,50 @@ export class CharactersService {
    * stable across pages and matches the dictionary's grouped display order.
    */
   async findAll(query: ListCharactersQueryDto): Promise<PaginatedApiSuccess<CharacterSummary>> {
-    const limit = Math.min(Math.max(query.limit ?? DEFAULT_LIMIT, 1), MAX_LIMIT);
+    const limit = resolveLimit(query.limit);
     const cursor = query.cursor ? this.decodeCursor(query.cursor) : undefined;
+    const search = query.q ? escapeLike(query.q) : undefined;
+
+    // q and cursor both need OR clauses. Spreading both at the top level would
+    // overwrite the search OR on page 2+ (last key wins), so nest them under AND.
+    const and: Record<string, unknown>[] = [];
+    if (search) {
+      and.push({
+        OR: [
+          { glyph: { contains: search, mode: 'insensitive' as const } },
+          {
+            meanings: {
+              some: {
+                meaning: { contains: search, mode: 'insensitive' as const },
+              },
+            },
+          },
+          {
+            readings: {
+              some: {
+                reading: { contains: search, mode: 'insensitive' as const },
+              },
+            },
+          },
+        ],
+      });
+    }
+    if (cursor) {
+      and.push({
+        OR: [
+          { languageCode: { gt: cursor.languageCode } },
+          {
+            languageCode: cursor.languageCode,
+            unicodeSequence: { gt: cursor.unicodeSequence },
+          },
+          {
+            languageCode: cursor.languageCode,
+            unicodeSequence: cursor.unicodeSequence,
+            id: { gt: cursor.id },
+          },
+        ],
+      });
+    }
 
     const where = {
       // Public dictionary only shows PUBLISHED characters (PRD 8.3, 20.4).
@@ -53,43 +103,7 @@ export class CharactersService {
       ...(query.language ? { languageCode: query.language } : {}),
       ...(query.scriptVariant ? { scriptVariant: query.scriptVariant } : {}),
       ...(query.level ? { curriculumMappings: { some: { level: { code: query.level } } } } : {}),
-      ...(query.q
-        ? {
-            OR: [
-              { glyph: { contains: query.q, mode: 'insensitive' as const } },
-              {
-                meanings: {
-                  some: {
-                    meaning: { contains: query.q, mode: 'insensitive' as const },
-                  },
-                },
-              },
-              {
-                readings: {
-                  some: {
-                    reading: { contains: query.q, mode: 'insensitive' as const },
-                  },
-                },
-              },
-            ],
-          }
-        : {}),
-      ...(cursor
-        ? {
-            OR: [
-              { languageCode: { gt: cursor.languageCode } },
-              {
-                languageCode: cursor.languageCode,
-                unicodeSequence: { gt: cursor.unicodeSequence },
-              },
-              {
-                languageCode: cursor.languageCode,
-                unicodeSequence: cursor.unicodeSequence,
-                id: { gt: cursor.id },
-              },
-            ],
-          }
-        : {}),
+      ...(and.length > 0 ? { AND: and } : {}),
     };
 
     const rows = await this.prisma.character.findMany({
@@ -139,8 +153,9 @@ export class CharactersService {
    * optional example-sentence list from the characters.sentences JSONB column.
    */
   async findOne(id: string): Promise<CharacterDetail> {
+    // Public detail is guest-facing — never expose DRAFT/ARCHIVED rows (PRD 8.3).
     const character = await this.prisma.character.findUnique({
-      where: { id },
+      where: { id, status: 'PUBLISHED' },
       select: {
         id: true,
         glyph: true,
@@ -252,9 +267,9 @@ export class CharactersService {
    * limited to 10 results. Excludes the character itself.
    */
   async findRelated(characterId: string): Promise<RelatedCharacterItem[]> {
-    // First, get the target character to find its radical and curriculum levels
+    // Public related list is guest-facing — only PUBLISHED targets/results (PRD 8.3).
     const character = await this.prisma.character.findUnique({
-      where: { id: characterId },
+      where: { id: characterId, status: 'PUBLISHED' },
       select: {
         id: true,
         radical: true,
@@ -280,6 +295,7 @@ export class CharactersService {
     // Find related characters: same radical OR shared curriculum level
     const relatedCharacters = await this.prisma.character.findMany({
       where: {
+        status: 'PUBLISHED',
         id: { not: characterId }, // Exclude self
         OR: [
           // Same radical (if character has a radical)
@@ -350,14 +366,15 @@ export class CharactersService {
     return Buffer.from(JSON.stringify(cursor), 'utf8').toString('base64url');
   }
 
-  /** Decode the keyset cursor; malformed cursors are treated as page one. */
-  private decodeCursor(raw: string):
-    | {
-        languageCode: string;
-        unicodeSequence: string;
-        id: string;
-      }
-    | undefined {
+  /**
+   * Decode the keyset cursor. Malformed cursors are a client error (400),
+   * not a silent fallback to page one — otherwise clients can loop forever.
+   */
+  private decodeCursor(raw: string): {
+    languageCode: string;
+    unicodeSequence: string;
+    id: string;
+  } {
     try {
       const parsed = JSON.parse(Buffer.from(raw, 'base64url').toString('utf8')) as {
         languageCode?: unknown;
@@ -375,11 +392,29 @@ export class CharactersService {
           id: parsed.id,
         };
       }
-      return undefined;
+      throw new Error('invalid cursor payload');
     } catch {
-      return undefined;
+      throw new BadRequestException({
+        code: 'INVALID_CURSOR',
+        message: 'Malformed cursor',
+      });
     }
   }
+}
+
+/**
+ * Coerce/validate `limit` before it reaches Prisma `take`.
+ * Non-integers (e.g. `limit=abc` → NaN) must 400, not 500.
+ */
+function resolveLimit(raw: unknown): number {
+  const value = raw === undefined || raw === null || raw === '' ? DEFAULT_LIMIT : Number(raw);
+  if (!Number.isInteger(value) || value < 1 || value > MAX_LIMIT) {
+    throw new BadRequestException({
+      code: 'INVALID_LIMIT',
+      message: 'limit must be an integer between 1 and 100',
+    });
+  }
+  return value;
 }
 
 /** Narrow the character language column to the shared contract. */

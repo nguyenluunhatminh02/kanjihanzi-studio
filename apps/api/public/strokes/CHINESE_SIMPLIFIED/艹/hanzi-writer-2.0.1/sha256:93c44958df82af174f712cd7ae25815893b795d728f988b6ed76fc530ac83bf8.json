@@ -1,0 +1,136 @@
+{
+  "characterId": "艹",
+  "scriptVariant": "CHINESE_SIMPLIFIED",
+  "writingStandard": "CHINESE_SIMPLIFIED_STANDARD",
+  "datasetVersion": "hanzi-writer-2.0.1",
+  "coordinateSystem": {
+    "width": 1024,
+    "height": 1024
+  },
+  "strokeCount": 3,
+  "strokes": [
+    {
+      "index": 0,
+      "centerline": [
+        {
+          "x": 0.1552734375,
+          "y": 0.6171875
+        },
+        {
+          "x": 0.185546875,
+          "y": 0.625
+        },
+        {
+          "x": 0.2509765625,
+          "y": 0.6259765625
+        },
+        {
+          "x": 0.4541015625,
+          "y": 0.599609375
+        },
+        {
+          "x": 0.7412109375,
+          "y": 0.576171875
+        },
+        {
+          "x": 0.7998046875,
+          "y": 0.5830078125
+        },
+        {
+          "x": 0.8349609375,
+          "y": 0.5986328125
+        }
+      ],
+      "startAnchor": {
+        "x": 0.1552734375,
+        "y": 0.6171875
+      },
+      "endAnchor": {
+        "x": 0.8349609375,
+        "y": 0.5986328125
+      },
+      "outlinePath": "M 636 628 Q 742 619 846 630 Q 864 633 870 621 Q 876 608 861 591 Q 809 542 712 564 Q 684 567 653 573 L 595 581 Q 505 591 405 603 L 353 608 Q 265 615 167 623 Q 133 626 156 644 Q 201 674 287 663 Q 323 654 361 649 L 407 642 Q 437 632 586 629 L 636 628 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    },
+    {
+      "index": 1,
+      "centerline": [
+        {
+          "x": 0.3173828125,
+          "y": 0.5009765625
+        },
+        {
+          "x": 0.3525390625,
+          "y": 0.5244140625
+        },
+        {
+          "x": 0.3603515625,
+          "y": 0.5361328125
+        },
+        {
+          "x": 0.3876953125,
+          "y": 0.72265625
+        }
+      ],
+      "startAnchor": {
+        "x": 0.3173828125,
+        "y": 0.5009765625
+      },
+      "endAnchor": {
+        "x": 0.3876953125,
+        "y": 0.72265625
+      },
+      "outlinePath": "M 405 603 Q 404 569 403 541 Q 406 519 384 513 Q 345 489 319 497 Q 300 506 315 527 Q 342 564 353 608 L 361 649 Q 365 677 368 705 Q 374 727 387 743 Q 400 756 406 743 Q 410 727 407 642 L 405 603 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    },
+    {
+      "index": 2,
+      "centerline": [
+        {
+          "x": 0.583984375,
+          "y": 0.451171875
+        },
+        {
+          "x": 0.5966796875,
+          "y": 0.455078125
+        },
+        {
+          "x": 0.6240234375,
+          "y": 0.4892578125
+        },
+        {
+          "x": 0.5966796875,
+          "y": 0.6171875
+        },
+        {
+          "x": 0.5654296875,
+          "y": 0.7177734375
+        }
+      ],
+      "startAnchor": {
+        "x": 0.583984375,
+        "y": 0.451171875
+      },
+      "endAnchor": {
+        "x": 0.5654296875,
+        "y": 0.7177734375
+      },
+      "outlinePath": "M 586 629 Q 568 723 569 736 Q 572 752 588 738 Q 603 722 636 628 L 653 573 Q 660 545 679 510 Q 692 494 681 483 Q 666 467 628 450 Q 610 441 592 452 Q 582 459 591 471 Q 606 501 595 581 L 586 629 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    }
+  ],
+  "checksum": "sha256:93c44958df82af174f712cd7ae25815893b795d728f988b6ed76fc530ac83bf8",
+  "assetPath": "/home/kronosss2002/Desktop/luyenvietchuhan/apps/api/public/strokes/CHINESE_SIMPLIFIED/艹/hanzi-writer-2.0.1/sha256:93c44958df82af174f712cd7ae25815893b795d728f988b6ed76fc530ac83bf8.json",
+  "provenance": {
+    "name": "hanzi-writer-data",
+    "sourceUrl": "https://github.com/chanind/hanzi-writer-data",
+    "licenseName": "Arphic Public License (APL)",
+    "licenseUrl": "https://github.com/chanind/hanzi-writer-data/blob/master/ARPHICPL.TXT",
+    "copyrightNotice": "Copyright (C) 1999 Arphic Technology Co., Ltd. Stroke data extracted by Make Me A Hanzi.",
+    "version": "hanzi-writer-2.0.1",
+    "importedAt": "2026-12-17T03:03:47.726Z"
+  }
+}

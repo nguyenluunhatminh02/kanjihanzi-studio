@@ -20,16 +20,22 @@ import {
   usePracticeStrokeData,
 } from '@/features/writing/api';
 
-/** Meaning shown in the header: first English gloss, else summary. */
+/** Meaning shown in the header: first English gloss, else summary.
+ *  Returns null when the meaning is empty or equals the glyph (placeholder). */
 function pickMeaning(
+  glyph: string,
   meanings: { meaning: string; language: string }[] | undefined,
   meaningSummary: string | undefined,
 ): string | null {
+  let candidate: string | null = null;
   if (meanings && meanings.length > 0) {
     const english = meanings.find((m) => m.language === 'en');
-    return (english ?? meanings[0]).meaning;
+    candidate = (english ?? meanings[0]).meaning;
+  } else {
+    candidate = meaningSummary ?? null;
   }
-  return meaningSummary ?? null;
+  if (!candidate || candidate === glyph) return null;
+  return candidate;
 }
 
 export default function PracticeCharacterPage() {
@@ -73,7 +79,7 @@ export default function PracticeCharacterPage() {
   }, [lesson, characterId, lessonId]);
 
   const glyph = character?.glyph ?? '';
-  const meaning = pickMeaning(character?.meanings, character?.meaningSummary);
+  const meaning = pickMeaning(glyph, character?.meanings, character?.meaningSummary);
 
   const isLoading = strokeQuery.isLoading || (Boolean(lessonId) && lessonQuery.isLoading);
 

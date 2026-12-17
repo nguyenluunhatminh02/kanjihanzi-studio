@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '../client';
 import { queryKeys } from './queryKeys';
 import type {
@@ -8,6 +8,7 @@ import type {
   LevelSummary,
   LessonSummary,
   LessonDetail,
+  CompleteLessonResponse,
 } from '@kanjihanzi/shared';
 
 export function useTracks(filters?: ListTracksQuery) {
@@ -47,5 +48,23 @@ export function useLesson(lessonId: string) {
     queryFn: () => apiClient.get<ApiSuccess<LessonDetail>>(`/lessons/${lessonId}`),
     select: (data) => data.data,
     enabled: !!lessonId,
+  });
+}
+
+/**
+ * POST /lessons/:id/complete — mark a published lesson complete (auth required).
+ * Idempotent on the API side; invalidates progress so lesson lists update.
+ */
+export function useCompleteLesson() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (lessonId: string) =>
+      apiClient.post<ApiSuccess<CompleteLessonResponse>>(
+        `/lessons/${encodeURIComponent(lessonId)}/complete`,
+      ),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.progress.all });
+    },
   });
 }

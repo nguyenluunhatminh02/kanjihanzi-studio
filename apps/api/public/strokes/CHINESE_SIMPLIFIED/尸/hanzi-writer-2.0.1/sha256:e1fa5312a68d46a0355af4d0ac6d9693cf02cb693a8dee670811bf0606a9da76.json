@@ -1,0 +1,164 @@
+{
+  "characterId": "尸",
+  "scriptVariant": "CHINESE_SIMPLIFIED",
+  "writingStandard": "CHINESE_SIMPLIFIED_STANDARD",
+  "datasetVersion": "hanzi-writer-2.0.1",
+  "coordinateSystem": {
+    "width": 1024,
+    "height": 1024
+  },
+  "strokeCount": 3,
+  "strokes": [
+    {
+      "index": 0,
+      "centerline": [
+        {
+          "x": 0.3779296875,
+          "y": 0.3212890625
+        },
+        {
+          "x": 0.3896484375,
+          "y": 0.3310546875
+        },
+        {
+          "x": 0.423828125,
+          "y": 0.3271484375
+        },
+        {
+          "x": 0.6328125,
+          "y": 0.2783203125
+        },
+        {
+          "x": 0.6650390625,
+          "y": 0.2744140625
+        },
+        {
+          "x": 0.6826171875,
+          "y": 0.2802734375
+        },
+        {
+          "x": 0.716796875,
+          "y": 0.310546875
+        },
+        {
+          "x": 0.6826171875,
+          "y": 0.416015625
+        },
+        {
+          "x": 0.6552734375,
+          "y": 0.435546875
+        }
+      ],
+      "startAnchor": {
+        "x": 0.3779296875,
+        "y": 0.3212890625
+      },
+      "endAnchor": {
+        "x": 0.6552734375,
+        "y": 0.435546875
+      },
+      "outlinePath": "M 719 456 Q 749 363 786 337 Q 805 316 788 296 Q 706 233 647 262 Q 533 302 378 325 C 348 330 361 368 390 362 Q 400 361 415 356 Q 530 332 639 309 Q 667 302 679 313 Q 689 323 687 346 Q 677 403 663 451 C 655 480 709 484 719 456 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    },
+    {
+      "index": 1,
+      "centerline": [
+        {
+          "x": 0.3701171875,
+          "y": 0.5244140625
+        },
+        {
+          "x": 0.4013671875,
+          "y": 0.5107421875
+        },
+        {
+          "x": 0.642578125,
+          "y": 0.466796875
+        },
+        {
+          "x": 0.693359375,
+          "y": 0.46484375
+        },
+        {
+          "x": 0.720703125,
+          "y": 0.4716796875
+        }
+      ],
+      "startAnchor": {
+        "x": 0.3701171875,
+        "y": 0.5244140625
+      },
+      "endAnchor": {
+        "x": 0.720703125,
+        "y": 0.4716796875
+      },
+      "outlinePath": "M 371 542 Q 392 548 406 545 Q 509 520 734 495 Q 747 494 748 483 Q 748 474 719 456 L 663 451 Q 662 450 660 451 Q 501 491 374 510 C 344 515 342 535 371 542 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    },
+    {
+      "index": 2,
+      "centerline": [
+        {
+          "x": 0.2998046875,
+          "y": 0.3056640625
+        },
+        {
+          "x": 0.33984375,
+          "y": 0.341796875
+        },
+        {
+          "x": 0.3447265625,
+          "y": 0.369140625
+        },
+        {
+          "x": 0.3310546875,
+          "y": 0.5625
+        },
+        {
+          "x": 0.3017578125,
+          "y": 0.70703125
+        },
+        {
+          "x": 0.2744140625,
+          "y": 0.77734375
+        },
+        {
+          "x": 0.2314453125,
+          "y": 0.8515625
+        },
+        {
+          "x": 0.1484375,
+          "y": 0.9384765625
+        },
+        {
+          "x": 0.083984375,
+          "y": 0.9814453125
+        }
+      ],
+      "startAnchor": {
+        "x": 0.2998046875,
+        "y": 0.3056640625
+      },
+      "endAnchor": {
+        "x": 0.083984375,
+        "y": 0.9814453125
+      },
+      "outlinePath": "M 378 325 Q 377 324 376 324 Q 324 296 306 298 Q 284 301 301 326 Q 320 363 320 411 Q 323 475 306 610 Q 296 701 246 807 Q 216 868 122 964 Q 89 988 77 1006 Q 76 1013 88 1014 Q 106 1014 129 999 Q 187 963 223 927 Q 322 825 353 655 Q 363 604 371 542 L 374 510 Q 380 455 384 393 Q 388 374 390 362 C 395 334 395 334 378 325 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    }
+  ],
+  "checksum": "sha256:e1fa5312a68d46a0355af4d0ac6d9693cf02cb693a8dee670811bf0606a9da76",
+  "assetPath": "/home/kronosss2002/Desktop/luyenvietchuhan/apps/api/public/strokes/CHINESE_SIMPLIFIED/尸/hanzi-writer-2.0.1/sha256:e1fa5312a68d46a0355af4d0ac6d9693cf02cb693a8dee670811bf0606a9da76.json",
+  "provenance": {
+    "name": "hanzi-writer-data",
+    "sourceUrl": "https://github.com/chanind/hanzi-writer-data",
+    "licenseName": "Arphic Public License (APL)",
+    "licenseUrl": "https://github.com/chanind/hanzi-writer-data/blob/master/ARPHICPL.TXT",
+    "copyrightNotice": "Copyright (C) 1999 Arphic Technology Co., Ltd. Stroke data extracted by Make Me A Hanzi.",
+    "version": "hanzi-writer-2.0.1",
+    "importedAt": "2026-12-17T03:03:07.182Z"
+  }
+}

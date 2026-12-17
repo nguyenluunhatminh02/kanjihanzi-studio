@@ -6,6 +6,10 @@ build/
 coverage/
 package-lock.json
 
+# Generated stroke assets (12k+ JSON files, content-addressed, must not be reformatted)
+apps/api/public/strokes/
+apps/web/public/hanzi-data/
+
 # Authoritative specification and local tooling state
 kanjihanzi-studio-prd-system-design.md
 .claude/

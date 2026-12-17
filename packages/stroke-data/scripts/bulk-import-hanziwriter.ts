@@ -28,10 +28,32 @@ import {
 
 const prisma = new PrismaClient();
 
-const HANZI_WRITER_SOURCE_ID = 'b45b0dc7-23fc-43f2-b8be-b7b8aabcff3a';
 const DATASET_VERSION = 'hanzi-writer-2.0.1';
 const WRITING_STANDARD_ZH = 'CHINESE_SIMPLIFIED_STANDARD';
 const WRITING_STANDARD_JA = 'JAPANESE_STANDARD';
+
+const HW_SOURCE_META = {
+  name: 'hanzi-writer-data',
+  sourceUrl: 'https://github.com/chanind/hanzi-writer-data',
+  licenseName: 'Arphic Public License (APL)',
+  licenseUrl: 'https://github.com/chanind/hanzi-writer-data/blob/master/ARPHICPL.TXT',
+  copyrightNotice:
+    'Copyright (C) 1999 Arphic Technology Co., Ltd. (original fonts). ' +
+    'Stroke data extracted by Make Me A Hanzi (https://github.com/skishore/makemeahanzi). ' +
+    'Packaged as hanzi-writer-data by https://github.com/chanind/hanzi-writer-data. ' +
+    'Licensed under the Arphic Public License. The Hanzi Writer application library is ' +
+    'separately licensed under the MIT License; that license does not apply to this stroke data.',
+  version: DATASET_VERSION,
+};
+
+async function upsertDatasetSource(meta: typeof HW_SOURCE_META): Promise<string> {
+  const existing = await prisma.datasetSource.findFirst({
+    where: { name: meta.name, version: meta.version },
+  });
+  if (existing) return existing.id;
+  const created = await prisma.datasetSource.create({ data: meta });
+  return created.id;
+}
 
 // hanzi-writer-data covers both Chinese and Japanese; default to Chinese Simplified
 // unless the glyph is a known Japanese-only kanji (we'll use a simple heuristic).
@@ -53,6 +75,10 @@ function glyphToUnicode(glyph: string): string {
 
 async function main() {
   console.log('[bulk-import] Starting hanzi-writer-data bulk import...');
+
+  // Resolve dataset source id by name+version (no hardcoded UUIDs)
+  const HANZI_WRITER_SOURCE_ID = await upsertDatasetSource(HW_SOURCE_META);
+  console.log(`[bulk-import] dataset source: ${HANZI_WRITER_SOURCE_ID}`);
 
   // Resolve from repo root (script may run from packages/stroke-data or root)
   const repoRoot = resolve(process.cwd().includes('packages/stroke-data')
@@ -118,6 +144,11 @@ async function main() {
         raw.scriptVariant = scriptVariant;
         raw.characterId = glyph;
         raw.datasetVersion = DATASET_VERSION;
+        // Set writingStandard explicitly so the adapter default (wrong standard)
+        // never wins — bulk-import must stamp the standard matching the script.
+        raw.writingStandard = scriptVariant === ScriptVariant.JAPANESE_KANJI
+          ? WRITING_STANDARD_JA
+          : WRITING_STANDARD_ZH;
         const parseResult = adapter.parse(JSON.stringify(raw));
 
         if (parseResult.records.length === 0) {
@@ -134,6 +165,7 @@ async function main() {
         sourceRecord.identity.languageCode = languageCode;
         sourceRecord.identity.scriptVariant = scriptVariant;
         sourceRecord.identity.characterId = glyph;
+        sourceRecord.identity.writingStandard = raw.writingStandard as string;
 
         // Validate source
         const sourceIssues = validateSourceRecord(sourceRecord);

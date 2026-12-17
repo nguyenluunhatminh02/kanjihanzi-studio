@@ -51,6 +51,20 @@ const DEFAULT_MAX_SIZE = 480;
 /** In-memory cache keyed by {scriptVariant}:{glyph} — avoids refetch and cross-variant collision. */
 const charDataCache = new Map<string, Promise<CharacterJson>>();
 
+/** Throttle identical 404 warnings so a missing glyph does not spam the console. */
+const lastWarnAt = new Map<string, number>();
+const WARN_THROTTLE_MS = 5_000;
+
+function warnLoadError(scriptVariant: string, glyph: string, err: unknown): void {
+  const key = `${scriptVariant}:${glyph}`;
+  const now = Date.now();
+  const last = lastWarnAt.get(key) ?? 0;
+  if (now - last < WARN_THROTTLE_MS) return;
+  lastWarnAt.set(key, now);
+  // eslint-disable-next-line no-console
+  console.warn('[hanzi-writer] load error:', scriptVariant, glyph, err);
+}
+
 /** Stable cache key: same glyph under two script variants must be two entries (F-04). */
 export function charDataCacheKey(scriptVariant: string, glyph: string): string {
   return `${scriptVariant}:${glyph}`;
@@ -201,8 +215,7 @@ export const HanziWriterAnimation = forwardRef<
       },
       onLoadCharDataError: (err) => {
         setLoadState('failed');
-        // eslint-disable-next-line no-console
-        console.warn('[hanzi-writer] load error:', scriptVariant, glyph, err);
+        warnLoadError(String(scriptVariant), glyph, err);
       },
     });
 

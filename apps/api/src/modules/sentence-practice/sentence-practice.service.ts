@@ -252,7 +252,17 @@ export class SentencePracticeService implements OnModuleInit, OnModuleDestroy {
   ): Promise<{ data: SentencePracticeSessionResponse }> {
     const analyzed = await this.analyze(dto, userId);
     // Guest sessions issue a secret; pass it so getSession can authorize the read.
-    return this.getSession(analyzed.data.sessionId, userId, analyzed.data.guestToken ?? null);
+    const response = await this.getSession(
+      analyzed.data.sessionId,
+      userId,
+      analyzed.data.guestToken ?? null,
+    );
+    // getSession can only see the stored SHA-256 hash — echo the raw secret
+    // issued by analyze so clients can persist it (mirrors analyze's contract).
+    const guestToken = analyzed.data.guestToken;
+    return {
+      data: guestToken ? { ...response.data, guestToken } : response.data,
+    };
   }
 
   // ---------------------------------------------------------------------------

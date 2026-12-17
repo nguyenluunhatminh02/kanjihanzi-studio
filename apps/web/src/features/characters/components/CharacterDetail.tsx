@@ -70,8 +70,12 @@ export function CharacterDetail({ characterId }: CharacterDetailProps) {
   }
 
   const readingGroups = groupReadings(character.readings);
+  const rawPrimaryMeaning =
+    character.meaningSummary ?? character.meanings[0]?.meaning;
   const primaryMeaning =
-    character.meaningSummary ?? character.meanings[0]?.meaning ?? character.glyph;
+    rawPrimaryMeaning && rawPrimaryMeaning !== character.glyph
+      ? rawPrimaryMeaning
+      : null;
   // Render at most three example sentences on the detail page.
   const sentences = (character.sentences ?? []).slice(0, 3);
 
@@ -85,7 +89,9 @@ export function CharacterDetail({ characterId }: CharacterDetailProps) {
         >
           {character.glyph}
         </div>
-        <h2 className="mt-6 text-2xl font-semibold md:text-3xl">{primaryMeaning}</h2>
+        <h2 className="mt-6 text-2xl font-semibold md:text-3xl">
+          {primaryMeaning ?? '—'}
+        </h2>
         {character.meanings.length > 1 && (
           <p className="mt-1 text-muted-foreground">
             {character.meanings

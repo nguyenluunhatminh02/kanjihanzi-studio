@@ -1,0 +1,144 @@
+{
+  "characterId": "川",
+  "scriptVariant": "CHINESE_SIMPLIFIED",
+  "writingStandard": "CHINESE_SIMPLIFIED_STANDARD",
+  "datasetVersion": "hanzi-writer-2.0.1",
+  "coordinateSystem": {
+    "width": 1024,
+    "height": 1024
+  },
+  "strokeCount": 3,
+  "strokes": [
+    {
+      "index": 0,
+      "centerline": [
+        {
+          "x": 0.2421875,
+          "y": 0.3671875
+        },
+        {
+          "x": 0.2607421875,
+          "y": 0.3759765625
+        },
+        {
+          "x": 0.2890625,
+          "y": 0.4052734375
+        },
+        {
+          "x": 0.291015625,
+          "y": 0.576171875
+        },
+        {
+          "x": 0.2783203125,
+          "y": 0.677734375
+        },
+        {
+          "x": 0.2587890625,
+          "y": 0.748046875
+        },
+        {
+          "x": 0.2255859375,
+          "y": 0.81640625
+        },
+        {
+          "x": 0.16796875,
+          "y": 0.88671875
+        },
+        {
+          "x": 0.1171875,
+          "y": 0.923828125
+        }
+      ],
+      "startAnchor": {
+        "x": 0.2421875,
+        "y": 0.3671875
+      },
+      "endAnchor": {
+        "x": 0.1171875,
+        "y": 0.923828125
+      },
+      "outlinePath": "M 243 390 Q 279 444 265 653 Q 258 708 235 773 Q 214 830 131 925 Q 115 940 112 947 Q 111 954 124 954 Q 164 951 233 875 Q 315 773 329 563 Q 332 448 336 415 Q 342 393 318 382 Q 263 357 246 361 Q 224 365 243 390 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    },
+    {
+      "index": 1,
+      "centerline": [
+        {
+          "x": 0.4619140625,
+          "y": 0.4013671875
+        },
+        {
+          "x": 0.4931640625,
+          "y": 0.4384765625
+        },
+        {
+          "x": 0.4853515625,
+          "y": 0.8359375
+        }
+      ],
+      "startAnchor": {
+        "x": 0.4619140625,
+        "y": 0.4013671875
+      },
+      "endAnchor": {
+        "x": 0.4853515625,
+        "y": 0.8359375
+      },
+      "outlinePath": "M 458 422 Q 500 522 462 773 Q 453 815 484 861 L 486 863 Q 496 875 508 862 Q 535 817 533 758 Q 524 604 536 496 Q 537 475 541 457 Q 548 432 526 419 Q 507 407 488 397 Q 475 393 464 398 Q 454 405 458 422 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    },
+    {
+      "index": 2,
+      "centerline": [
+        {
+          "x": 0.6650390625,
+          "y": 0.2421875
+        },
+        {
+          "x": 0.693359375,
+          "y": 0.263671875
+        },
+        {
+          "x": 0.716796875,
+          "y": 0.2939453125
+        },
+        {
+          "x": 0.7158203125,
+          "y": 0.7666015625
+        },
+        {
+          "x": 0.7060546875,
+          "y": 0.92578125
+        },
+        {
+          "x": 0.7099609375,
+          "y": 1
+        }
+      ],
+      "startAnchor": {
+        "x": 0.6650390625,
+        "y": 0.2421875
+      },
+      "endAnchor": {
+        "x": 0.7099609375,
+        "y": 1
+      },
+      "outlinePath": "M 688 928 Q 678 968 706 1034 Q 713 1052 721 1055 Q 728 1062 735 1054 Q 765 1033 762 968 Q 747 440 769 331 Q 770 322 773 314 Q 782 298 779 284 Q 772 274 713 240 Q 688 222 667 239 Q 661 245 669 260 Q 702 309 703 362 Q 721 779 690 919 Q 689 922 688 928 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    }
+  ],
+  "checksum": "sha256:c6bbe48095e54c2c97a962601133e083253d059d47e2ae61ec2d1e56d2fe6c39",
+  "assetPath": "/home/kronosss2002/Desktop/luyenvietchuhan/apps/api/public/strokes/CHINESE_SIMPLIFIED/川/hanzi-writer-2.0.1/sha256:c6bbe48095e54c2c97a962601133e083253d059d47e2ae61ec2d1e56d2fe6c39.json",
+  "provenance": {
+    "name": "hanzi-writer-data",
+    "sourceUrl": "https://github.com/chanind/hanzi-writer-data",
+    "licenseName": "Arphic Public License (APL)",
+    "licenseUrl": "https://github.com/chanind/hanzi-writer-data/blob/master/ARPHICPL.TXT",
+    "copyrightNotice": "Copyright (C) 1999 Arphic Technology Co., Ltd. Stroke data extracted by Make Me A Hanzi.",
+    "version": "hanzi-writer-2.0.1",
+    "importedAt": "2026-12-17T03:03:08.281Z"
+  }
+}

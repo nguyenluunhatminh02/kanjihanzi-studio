@@ -1,0 +1,72 @@
+{
+  "characterId": "亅",
+  "scriptVariant": "CHINESE_SIMPLIFIED",
+  "writingStandard": "CHINESE_SIMPLIFIED_STANDARD",
+  "datasetVersion": "hanzi-writer-2.0.1",
+  "coordinateSystem": {
+    "width": 1024,
+    "height": 1024
+  },
+  "strokeCount": 1,
+  "strokes": [
+    {
+      "index": 0,
+      "centerline": [
+        {
+          "x": 0.427734375,
+          "y": 0.224609375
+        },
+        {
+          "x": 0.4365234375,
+          "y": 0.224609375
+        },
+        {
+          "x": 0.462890625,
+          "y": 0.2451171875
+        },
+        {
+          "x": 0.484375,
+          "y": 0.2802734375
+        },
+        {
+          "x": 0.4775390625,
+          "y": 0.8828125
+        },
+        {
+          "x": 0.4716796875,
+          "y": 0.912109375
+        },
+        {
+          "x": 0.4560546875,
+          "y": 0.9423828125
+        },
+        {
+          "x": 0.32421875,
+          "y": 0.9072265625
+        }
+      ],
+      "startAnchor": {
+        "x": 0.427734375,
+        "y": 0.224609375
+      },
+      "endAnchor": {
+        "x": 0.32421875,
+        "y": 0.9072265625
+      },
+      "outlinePath": "M 461 329 Q 483 601 458 880 Q 455 911 443 919 Q 437 925 358 927 Q 321 920 327 930 Q 330 936 377 962.5 Q 424 989 444 1016.5 Q 464 1044 482 1042 Q 498 1040 509 1005 Q 528 952 521 838 Q 512 689 521 446 Q 526 311 538 289 Q 555 259 493 225 Q 484 219 438 214 Q 415 211 436 245 Q 457 280 461 329 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    }
+  ],
+  "checksum": "sha256:a6403616720c2249e72143f74e0f114082d778fa7b14403a1e92a0eb8d38dc01",
+  "assetPath": "/home/kronosss2002/Desktop/luyenvietchuhan/apps/api/public/strokes/CHINESE_SIMPLIFIED/亅/hanzi-writer-2.0.1/sha256:a6403616720c2249e72143f74e0f114082d778fa7b14403a1e92a0eb8d38dc01.json",
+  "provenance": {
+    "name": "hanzi-writer-data",
+    "sourceUrl": "https://github.com/chanind/hanzi-writer-data",
+    "licenseName": "Arphic Public License (APL)",
+    "licenseUrl": "https://github.com/chanind/hanzi-writer-data/blob/master/ARPHICPL.TXT",
+    "copyrightNotice": "Copyright (C) 1999 Arphic Technology Co., Ltd. Stroke data extracted by Make Me A Hanzi.",
+    "version": "hanzi-writer-2.0.1",
+    "importedAt": "2026-12-17T03:02:50.637Z"
+  }
+}

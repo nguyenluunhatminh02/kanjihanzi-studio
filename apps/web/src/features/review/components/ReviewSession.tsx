@@ -179,11 +179,42 @@ export function ReviewSession({ session, onExit }: ReviewSessionProps) {
         </div>
       </div>
 
-      {strokeQuery.isPending ? (
+      {/*
+        Stroke-asset states: pending → skeleton; missing characterId →
+        static notice; fetch failure (404/corrupt) → error card with retry.
+        Never mount WritingCanvas with null strokeData on error — its
+        "Loading character…" overlay would spin forever and block input.
+      */}
+      {!current.characterId ? (
+        <p
+          className="mx-auto max-w-[500px] rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground"
+          role="status"
+        >
+          No stroke data available for this character — write from memory.
+        </p>
+      ) : strokeQuery.isPending ? (
         <Skeleton
           className="mx-auto aspect-square w-full max-w-[500px] rounded-lg"
           aria-label="Loading stroke data"
         />
+      ) : strokeQuery.isError || !strokeData ? (
+        <div
+          role="alert"
+          className="mx-auto max-w-[500px] rounded-lg border border-destructive/30 bg-destructive/10 p-6 text-sm text-destructive"
+        >
+          <p className="font-semibold">Stroke guide unavailable</p>
+          <p className="mt-1 text-muted-foreground">
+            The stroke asset for this character failed to load (missing or corrupt).
+            You can retry, or rate the review from memory below.
+          </p>
+          <button
+            type="button"
+            onClick={() => void strokeQuery.refetch()}
+            className="mt-3 inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+          >
+            Retry
+          </button>
+        </div>
       ) : (
         <div data-canvas-root>
           <WritingCanvas
@@ -194,12 +225,6 @@ export function ReviewSession({ session, onExit }: ReviewSessionProps) {
           />
         </div>
       )}
-
-      {strokeQuery.isError ? (
-        <p className="mt-2 text-sm text-muted-foreground" role="status">
-          Stroke guide unavailable for this character — write from memory.
-        </p>
-      ) : null}
 
       {/* Outcome self-assessment (PRD 24.3 interval table) */}
       <div className="mt-6" role="group" aria-label="Rate this review">

@@ -14,6 +14,7 @@
 
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import type { LanguageCode, ScriptVariant } from '@kanjihanzi/shared';
 import { Input } from '@/components/ui/input';
 import {
@@ -68,8 +69,53 @@ function getLevelOptions(language: LanguageCode | undefined) {
   return [...JAPANESE_LEVELS, ...CHINESE_LEVELS];
 }
 
+const SEARCH_DEBOUNCE_MS = 300;
+
 export function DictionaryFilters({ query, onQueryChange }: DictionaryFiltersProps) {
   const levelOptions = getLevelOptions(query.language);
+
+  // Local search state: fires the query only after 300ms of quiet typing.
+  // IME composition (Vietnamese / Japanese input) is skipped until compositionend.
+  const [searchText, setSearchText] = useState(query.q ?? '');
+  const composingRef = useRef(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Sync when the parent query changes externally (e.g. reset).
+  useEffect(() => {
+    setSearchText(query.q ?? '');
+  }, [query.q]);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const commitSearch = (value: string) => {
+    onQueryChange({ ...query, q: value || undefined });
+  };
+
+  const handleSearchChange = (raw: string) => {
+    setSearchText(raw);
+    if (composingRef.current) return; // wait for IME to finish
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
+      commitSearch(raw);
+    }, SEARCH_DEBOUNCE_MS);
+  };
+
+  const handleCompositionStart = () => {
+    composingRef.current = true;
+  };
+
+  const handleCompositionEnd = (raw: string) => {
+    composingRef.current = false;
+    setSearchText(raw);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
+      commitSearch(raw);
+    }, SEARCH_DEBOUNCE_MS);
+  };
 
   return (
     <div className="space-y-4">
@@ -82,8 +128,10 @@ export function DictionaryFilters({ query, onQueryChange }: DictionaryFiltersPro
           id="character-search"
           type="search"
           placeholder="Search by glyph, meaning, or reading…"
-          value={query.q ?? ''}
-          onChange={(e) => onQueryChange({ ...query, q: e.target.value || undefined })}
+          value={searchText}
+          onChange={(e) => handleSearchChange(e.target.value)}
+          onCompositionStart={handleCompositionStart}
+          onCompositionEnd={(e) => handleCompositionEnd(e.currentTarget.value)}
           className="h-11"
           autoComplete="off"
         />

@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { Prisma, PracticeMode, PracticeResult, ProgressStatus } from '@prisma/client';
+import { Prisma, PracticeMode, PracticeResult, ProgressStatus, ScriptVariant } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 
 /** Opaque cursor payload for attempt history pagination. */
@@ -34,11 +34,18 @@ export class PracticeRepository {
     });
   }
 
-  /** Character must exist and be published; lesson (when provided) must exist and be published. */
-  async validateReferences(characterId: string, lessonId?: string): Promise<void> {
+  /**
+   * Character must exist and be published; lesson (when provided) must exist
+   * and be published. Returns the character's scriptVariant so callers can
+   * resolve stroke-geometry identity without a second lookup.
+   */
+  async validateReferences(
+    characterId: string,
+    lessonId?: string,
+  ): Promise<{ id: string; scriptVariant: ScriptVariant }> {
     const character = await this.prisma.character.findUnique({
       where: { id: characterId },
-      select: { id: true, status: true },
+      select: { id: true, status: true, scriptVariant: true },
     });
     if (!character) {
       throw new NotFoundException('Character not found');
@@ -60,6 +67,8 @@ export class PracticeRepository {
         throw new NotFoundException('Lesson is not published');
       }
     }
+
+    return { id: character.id, scriptVariant: character.scriptVariant };
   }
 
   /**
@@ -240,6 +249,40 @@ export class PracticeRepository {
           masteryScore: outcome.masteryScore,
         },
       });
+
+      // FR-041: seed the review schedule so due counts / completeReview can
+      // find this character. Same initial-interval policy as the guest-sync
+      // merge path (progress.repository.ts): interval from success rate.
+      const schedule = await tx.reviewSchedule.findUnique({
+        where: {
+          userId_characterId: {
+            userId: input.userId,
+            characterId: input.characterId,
+          },
+        },
+        select: { id: true },
+      });
+      if (!schedule) {
+        const practiceCount = incremented?.practiceCount ?? 1;
+        const successfulCount = incremented?.successfulCount ?? 0;
+        const successRate = practiceCount > 0 ? successfulCount / practiceCount : 0;
+        const intervalDays = successRate >= 0.8 ? 3 : successRate >= 0.5 ? 1 : 0;
+        const nextReviewAt = new Date(input.lastPracticedAt);
+        if (intervalDays === 0) {
+          // Same day: schedule for 4 hours from now (guest-sync parity).
+          nextReviewAt.setHours(nextReviewAt.getHours() + 4);
+        } else {
+          nextReviewAt.setDate(nextReviewAt.getDate() + intervalDays);
+        }
+        await tx.reviewSchedule.create({
+          data: {
+            userId: input.userId,
+            characterId: input.characterId,
+            nextReviewAt,
+            intervalDays,
+          },
+        });
+      }
 
       return created;
     });

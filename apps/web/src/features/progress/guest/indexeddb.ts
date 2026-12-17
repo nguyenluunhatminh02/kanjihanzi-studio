@@ -93,6 +93,21 @@ async function withStore<T>(
 }
 
 /**
+ * Wrap an IDBRequest in a promise.
+ *
+ * IDBRequest is NOT thenable — `await store.get(...)` resolves to the
+ * request object itself (not its result), which is how updateSyncStates
+ * used to write garbage records and throw DataError. Always go through
+ * this helper (or withStore's built-in request path) instead.
+ */
+function requestToPromise<T>(request: IDBRequest<T>): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error ?? new Error('IndexedDB request failed'));
+  });
+}
+
+/**
  * Generate a stable UUID for a guest progress record.
  */
 export function generateRecordId(): string {
@@ -199,17 +214,24 @@ export async function updateSyncState(recordId: string, syncState: SyncState): P
  * Update sync states for multiple records.
  */
 export async function updateSyncStates(recordIds: string[], syncState: SyncState): Promise<void> {
+  if (recordIds.length === 0) return;
+
   await withStore('readwrite', async (store) => {
     const now = new Date().toISOString();
     for (const recordId of recordIds) {
-      const record = await store.get(recordId);
+      // IDBRequest is not thenable — await store.get() would resolve to the
+      // request object itself. Wrap it so we get the actual record value.
+      const record = await requestToPromise<GuestProgressRecordWithSync | undefined>(
+        store.get(recordId),
+      );
       if (record) {
-        const updated = {
-          ...record,
-          syncState,
-          updatedAt: now,
-        };
-        store.put(updated);
+        await requestToPromise(
+          store.put({
+            ...record,
+            syncState,
+            updatedAt: now,
+          }),
+        );
       }
     }
   });

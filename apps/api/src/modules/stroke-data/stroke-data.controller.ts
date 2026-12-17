@@ -1,4 +1,4 @@
-import { Controller, Get, Header, Param, NotFoundException, Req, Res } from '@nestjs/common';
+import { Controller, Get, Param, NotFoundException, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import type { StrokeDataResponse } from '@kanjihanzi/shared';
@@ -23,7 +23,6 @@ export class StrokeDataController {
    * Get published stroke data for a character (public).
    */
   @Get('characters/:id/stroke-data')
-  @Header('Cache-Control', 'public, max-age=31536000, immutable')
   @ApiOperation({ summary: 'Get published stroke data for character' })
   @ApiResponse({ status: 200, description: 'Stroke data retrieved' })
   @ApiResponse({ status: 404, description: 'No published stroke data found' })
@@ -32,6 +31,12 @@ export class StrokeDataController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ): Promise<{ data: StrokeDataResponse }> {
+    // Cache policy is set per outcome, never via @Header: Nest applies @Header
+    // metadata before the handler runs, so a thrown NotFoundException would
+    // inherit the immutable 1-year cache and poison CDN/browser caches with
+    // "no such character" responses. Start with no-store, upgrade only on 200.
+    res.setHeader('Cache-Control', 'no-store');
+
     const strokeData = await this.strokeDataService.getPublishedStrokeDataForCharacter(
       characterId,
       this.resolveRequestOrigin(req),
@@ -40,6 +45,10 @@ export class StrokeDataController {
     if (!strokeData) {
       throw new NotFoundException('No published stroke data found for this character');
     }
+
+    // Published stroke payloads are immutable (PRD 26.4): a new dataset
+    // version produces a new asset URL, so clients may cache until then.
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
 
     // ETag from the immutable asset checksum enables cheap revalidation.
     if (strokeData.checksum) {

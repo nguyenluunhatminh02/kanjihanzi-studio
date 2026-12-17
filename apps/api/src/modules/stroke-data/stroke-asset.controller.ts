@@ -1,4 +1,4 @@
-import { Controller, Get, Header, Req, NotFoundException, Res } from '@nestjs/common';
+import { Controller, Get, Req, NotFoundException, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { isAbsolute, normalize, resolve, sep } from 'node:path';
@@ -27,8 +27,14 @@ export class StrokeAssetController {
 
   @Get('*path')
   @ApiExcludeEndpoint()
-  @Header('Cache-Control', 'public, max-age=31536000, immutable')
   async serveAsset(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<void> {
+    // Cache policy is applied per outcome, never via @Header: Nest sets @Header
+    // metadata before the handler runs, so the NotFoundException paths below
+    // would otherwise respond 404 with `max-age=31536000, immutable` and CDN/
+    // browsers would cache the miss for a year. Default to no-store; the
+    // immutable policy is only applied once the file is known to exist.
+    res.setHeader('Cache-Control', 'no-store');
+
     // Express 5 / Nest param shape for wildcards is unreliable across segment
     // counts; parse the path from the request URL after the controller prefix.
     const original = req.originalUrl || req.url || '';
@@ -60,6 +66,9 @@ export class StrokeAssetController {
       throw new NotFoundException('Asset not found');
     }
 
+    // Stroke assets are versioned + immutable (PRD 26.4): a new dataset
+    // version yields a new URL, so a long-lived public cache is safe here.
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     const stream = createReadStream(absolute);
     await new Promise<void>((resolveStream, rejectStream) => {

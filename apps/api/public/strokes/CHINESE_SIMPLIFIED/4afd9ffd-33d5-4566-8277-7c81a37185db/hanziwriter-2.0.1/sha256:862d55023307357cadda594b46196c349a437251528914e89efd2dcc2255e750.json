@@ -1,0 +1,222 @@
+{
+  "characterId": "5d694d17-caeb-51c0-8c3c-f5b2c0c1477b",
+  "glyph": "目",
+  "unicodeSequence": "U+76EE",
+  "languageCode": "zh",
+  "scriptVariant": "CHINESE_SIMPLIFIED",
+  "writingStandard": "GB_standard",
+  "datasetVersion": "hanziwriter-2.0.1",
+  "coordinateSystem": {
+    "width": 1024,
+    "height": 1024
+  },
+  "strokeCount": 5,
+  "strokes": [
+    {
+      "index": 0,
+      "centerline": [
+        {
+          "x": 0.2744,
+          "y": 0.7061
+        },
+        {
+          "x": 0.3018,
+          "y": 0.6768
+        },
+        {
+          "x": 0.3125,
+          "y": 0.6514
+        },
+        {
+          "x": 0.3135,
+          "y": 0.6299
+        },
+        {
+          "x": 0.3096,
+          "y": 0.2793
+        },
+        {
+          "x": 0.2949,
+          "y": 0.1436
+        },
+        {
+          "x": 0.3008,
+          "y": 0.0742
+        }
+      ],
+      "startAnchor": {
+        "x": 0.2744,
+        "y": 0.7061
+      },
+      "endAnchor": {
+        "x": 0.3008,
+        "y": 0.0742
+      },
+      "outlinePath": "M 329 714 Q 320 723 298 731 Q 286 737 273 732 Q 266 726 272 712 Q 275 699 281 685 Q 309 624 291 287 Q 285 239 271 184 Q 256 121 295 70 Q 308 54 320 69 Q 335 87 334 115 L 338 152 Q 339 180 340 216 Q 341 280 342 336 L 342 369 Q 343 439 345 493 L 346 525 Q 349 646 351 660 Q 352 670 352 677 C 353 698 353 698 329 714 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    },
+    {
+      "index": 1,
+      "centerline": [
+        {
+          "x": 0.3301,
+          "y": 0.6943
+        },
+        {
+          "x": 0.3564,
+          "y": 0.6816
+        },
+        {
+          "x": 0.376,
+          "y": 0.6836
+        },
+        {
+          "x": 0.6211,
+          "y": 0.7295
+        },
+        {
+          "x": 0.6494,
+          "y": 0.7129
+        },
+        {
+          "x": 0.6709,
+          "y": 0.6895
+        },
+        {
+          "x": 0.6807,
+          "y": 0.1484
+        },
+        {
+          "x": 0.667,
+          "y": 0.1074
+        },
+        {
+          "x": 0.5908,
+          "y": 0.1289
+        }
+      ],
+      "startAnchor": {
+        "x": 0.3301,
+        "y": 0.6943
+      },
+      "endAnchor": {
+        "x": 0.5908,
+        "y": 0.1289
+      },
+      "outlinePath": "M 597 135 Q 637 86 665 43 Q 675 22 688 23 Q 707 24 724 63 Q 743 108 739 161 Q 726 329 717 637 Q 716 674 735 699 Q 745 714 735 725 Q 713 747 653 775 Q 632 785 614 775 Q 494 727 329 714 C 299 711 322 673 352 677 Q 361 677 586 717 Q 620 723 636 710 Q 676 667 660 203 Q 657 181 656 163 Q 652 144 633 149 C 608 132 591 142 597 135 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    },
+    {
+      "index": 2,
+      "centerline": [
+        {
+          "x": 0.3398,
+          "y": 0.4863
+        },
+        {
+          "x": 0.3594,
+          "y": 0.498
+        },
+        {
+          "x": 0.5039,
+          "y": 0.5195
+        },
+        {
+          "x": 0.5645,
+          "y": 0.5195
+        }
+      ],
+      "startAnchor": {
+        "x": 0.3398,
+        "y": 0.4863
+      },
+      "endAnchor": {
+        "x": 0.5645,
+        "y": 0.5195
+      },
+      "outlinePath": "M 345 493 Q 369 486 539 511 Q 542 512 548 512 Q 581 518 586 522 Q 593 529 590 537 Q 584 549 558 556 Q 530 563 503 553 Q 466 543 426 535 Q 389 529 346 525 C 316 522 315 498 345 493 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    },
+    {
+      "index": 3,
+      "centerline": [
+        {
+          "x": 0.3379,
+          "y": 0.334
+        },
+        {
+          "x": 0.3564,
+          "y": 0.3447
+        },
+        {
+          "x": 0.4512,
+          "y": 0.3506
+        },
+        {
+          "x": 0.5273,
+          "y": 0.3633
+        },
+        {
+          "x": 0.5674,
+          "y": 0.3604
+        }
+      ],
+      "startAnchor": {
+        "x": 0.3379,
+        "y": 0.334
+      },
+      "endAnchor": {
+        "x": 0.5674,
+        "y": 0.3604
+      },
+      "outlinePath": "M 342 336 Q 382 329 540 348 Q 544 349 550 349 Q 584 353 589 358 Q 598 365 594 373 Q 588 385 562 393 Q 535 400 507 392 Q 470 382 428 376 Q 388 370 342 369 C 312 368 312 340 342 336 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    },
+    {
+      "index": 4,
+      "centerline": [
+        {
+          "x": 0.3271,
+          "y": 0.1182
+        },
+        {
+          "x": 0.3525,
+          "y": 0.1357
+        },
+        {
+          "x": 0.4717,
+          "y": 0.1484
+        },
+        {
+          "x": 0.5625,
+          "y": 0.1563
+        },
+        {
+          "x": 0.6113,
+          "y": 0.1465
+        }
+      ],
+      "startAnchor": {
+        "x": 0.3271,
+        "y": 0.1182
+      },
+      "endAnchor": {
+        "x": 0.6113,
+        "y": 0.1465
+      },
+      "outlinePath": "M 334 115 Q 376 130 597 135 C 627 136 641 136 633 149 Q 630 159 604 178 Q 588 188 554 183 Q 436 161 338 152 C 308 149 305 107 334 115 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    }
+  ],
+  "source": {
+    "name": "hanzi-writer-data",
+    "url": "https://github.com/chanind/hanzi-writer-data",
+    "license": "Arphic Public License (APL)",
+    "notes": "Stroke data extracted from Arphic Technology fonts by the Make Me A Hanzi project. Medians are directional centerlines authored in stroke order. See packages/stroke-data/sources/hanziwriter/SOURCES.md and NOTICE for full attribution."
+  }
+}

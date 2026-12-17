@@ -138,6 +138,13 @@ export interface SentencePracticeSessionResponse {
   characters: SentencePracticeCharacterDto[];
   attempts: SentencePracticeAttemptDto[];
   progress: SentencePracticeProgress;
+  /**
+   * Present only on POST /sentence-practice/sessions for guest sessions —
+   * the raw secret issued at create time (never returned by GET, which only
+   * sees the stored SHA-256 hash). Clients must persist it for subsequent
+   * X-Sentence-Guest-Token calls.
+   */
+  guestToken?: string;
 }
 
 /** GET /sentence-practice/sessions list item (summary without characters). */

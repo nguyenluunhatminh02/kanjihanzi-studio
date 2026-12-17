@@ -3,11 +3,14 @@
  * Bulk import Jōyō kanji as JAPANESE_KANJI with stroke data.
  *
  * Sources (in priority order):
- *  1. hanzi-writer-data (node_modules) — 2,263 Jōyō chars
- *  2. KanjiVG zip — 2,476 Jōyō chars (covers Japanese-only glyphs)
+ *  1. KanjiVG zip — Japanese stroke order, direction verified
+ *  2. hanzi-writer-data (node_modules) — fallback only; Chinese order,
+ *     stored with directionVerified: false (unverified for Japanese)
  *
  * Combined coverage ≈ 99.7% of the Jōyō list.
  * Idempotent: existing characters/stroke sets are updated in place.
+ * Skips only when an existing stroke set already carries the correct
+ * writingStandard (JAPANESE_STANDARD); wrong-standard rows are replaced.
  */
 
 import { PrismaClient, ScriptVariant, QualityStatus, ContentStatus } from '@prisma/client';
@@ -27,11 +30,40 @@ import {
 
 const prisma = new PrismaClient();
 
-const HW_SOURCE_ID = 'b45b0dc7-23fc-43f2-b8be-b7b8aabcff3a'; // hanzi-writer-data
-const KV_SOURCE_ID = '86dc8a4e-01e5-4539-bff8-aae25226f001'; // KanjiVG
 const DATASET_VERSION_HW = 'hanzi-writer-2.0.1';
 const DATASET_VERSION_KV = 'kanjivg-r20260714';
 const WRITING_STANDARD = 'JAPANESE_STANDARD';
+
+const HW_SOURCE_META = {
+  name: 'hanzi-writer-data',
+  sourceUrl: 'https://github.com/chanind/hanzi-writer-data',
+  licenseName: 'Arphic Public License (APL)',
+  licenseUrl: 'https://github.com/chanind/hanzi-writer-data/blob/master/ARPHICPL.TXT',
+  copyrightNotice:
+    'Copyright (C) 1999 Arphic Technology Co., Ltd. Stroke data by Make Me A Hanzi.',
+  version: DATASET_VERSION_HW,
+};
+
+const KV_SOURCE_META = {
+  name: 'KanjiVG',
+  sourceUrl: 'https://github.com/KanjiVG/kanjivg',
+  licenseName: 'CC BY-SA 3.0',
+  licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
+  copyrightNotice:
+    'Copyright (C) 2009-2011 Ulrich Apel. KanjiVG by Ulrich Apel.',
+  version: DATASET_VERSION_KV,
+};
+
+async function upsertDatasetSource(
+  meta: typeof HW_SOURCE_META,
+): Promise<string> {
+  const existing = await prisma.datasetSource.findFirst({
+    where: { name: meta.name, version: meta.version },
+  });
+  if (existing) return existing.id;
+  const created = await prisma.datasetSource.create({ data: meta });
+  return created.id;
+}
 
 function glyphToUnicode(glyph: string): string {
   const cp = glyph.codePointAt(0);
@@ -41,6 +73,11 @@ function glyphToUnicode(glyph: string): string {
 
 async function main() {
   console.log('[joyo-import] Starting Jōyō kanji bulk import...');
+
+  // Resolve dataset source ids by name+version (no hardcoded UUIDs)
+  const HW_SOURCE_ID = await upsertDatasetSource(HW_SOURCE_META);
+  const KV_SOURCE_ID = await upsertDatasetSource(KV_SOURCE_META);
+  console.log(`[joyo-import] dataset sources: HW=${HW_SOURCE_ID} KV=${KV_SOURCE_ID}`);
 
   const repoRoot = resolve(
     process.cwd().includes('packages/stroke-data')
@@ -96,7 +133,9 @@ async function main() {
       try {
         const unicode = glyphToUnicode(glyph);
 
-        // Skip existing published JA chars that already have a stroke set
+        // Skip only when an existing stroke set already has the CORRECT
+        // writingStandard. Wrong-standard rows (e.g. GB_standard written by
+        // an earlier bulk import) must be updated in place, not skipped.
         const existingChar = await prisma.character.findFirst({
           where: {
             languageCode: 'ja',
@@ -105,37 +144,25 @@ async function main() {
           },
         });
         if (existingChar) {
-          const hasStrokeSet = await prisma.characterStrokeSet.findFirst({
-            where: { characterId: existingChar.id },
+          const correctSS = await prisma.characterStrokeSet.findFirst({
+            where: {
+              characterId: existingChar.id,
+              writingStandard: WRITING_STANDARD,
+            },
           });
-          if (hasStrokeSet) {
+          if (correctSS) {
             skipped++;
             continue;
           }
         }
 
         let sourceRecord = null as any;
-        let sourceId = HW_SOURCE_ID;
-        let datasetVersion = DATASET_VERSION_HW;
+        let sourceId = KV_SOURCE_ID;
+        let datasetVersion = DATASET_VERSION_KV;
+        let directionVerified = false;
 
-        // Priority 1: hanzi-writer-data
-        if (hwFiles.has(glyph)) {
-          const raw = JSON.parse(await readFile(join(hwDir, `${glyph}.json`), 'utf-8')) as Record<string, unknown>;
-          raw.glyph = glyph;
-          raw.unicode = unicode;
-          raw.languageCode = 'ja';
-          raw.scriptVariant = 'JAPANESE_KANJI';
-          raw.characterId = glyph;
-          raw.writingStandard = WRITING_STANDARD;
-          raw.datasetVersion = DATASET_VERSION_HW;
-          const parseResult = hwAdapter.parse(JSON.stringify(raw));
-          if (parseResult.records.length > 0) {
-            sourceRecord = parseResult.records[0];
-          }
-        }
-
-        // Priority 2: KanjiVG
-        if (!sourceRecord && kvChars.has(glyph)) {
+        // Priority 1: KanjiVG (Japanese stroke order, direction verified)
+        if (kvChars.has(glyph)) {
           // KanjiVG zip names use 5-digit lowercase hex (e.g. 04e00.svg)
           const cpHex = glyph.codePointAt(0)!.toString(16).padStart(5, '0');
           const svgPath = `kanji/${cpHex}.svg`;
@@ -149,9 +176,29 @@ async function main() {
               sourceRecord = parseResult.records[0];
               sourceId = KV_SOURCE_ID;
               datasetVersion = DATASET_VERSION_KV;
+              directionVerified = true;
             }
           } catch {
             // SVG missing or parse failed — fall through
+          }
+        }
+
+        // Priority 2: hanzi-writer-data (Chinese order — unverified for JA)
+        if (!sourceRecord && hwFiles.has(glyph)) {
+          const raw = JSON.parse(await readFile(join(hwDir, `${glyph}.json`), 'utf-8')) as Record<string, unknown>;
+          raw.glyph = glyph;
+          raw.unicode = unicode;
+          raw.languageCode = 'ja';
+          raw.scriptVariant = 'JAPANESE_KANJI';
+          raw.characterId = glyph;
+          raw.writingStandard = WRITING_STANDARD;
+          raw.datasetVersion = DATASET_VERSION_HW;
+          const parseResult = hwAdapter.parse(JSON.stringify(raw));
+          if (parseResult.records.length > 0) {
+            sourceRecord = parseResult.records[0];
+            sourceId = HW_SOURCE_ID;
+            datasetVersion = DATASET_VERSION_HW;
+            directionVerified = false;
           }
         }
 
@@ -261,9 +308,11 @@ async function main() {
           characterId = newChar.id;
         }
 
-        // Upsert stroke set (findFirst + update/create — no composite unique)
+        // Upsert stroke set: replace any wrong-standard row for this
+        // character; only create when none exists. directionVerified is true
+        // only for KanjiVG (Japanese order); hanzi-writer fallback is false.
         const existingSS = await prisma.characterStrokeSet.findFirst({
-          where: { characterId, writingStandard: WRITING_STANDARD },
+          where: { characterId },
           orderBy: { createdAt: 'asc' },
         });
         const ssData = {
@@ -273,12 +322,15 @@ async function main() {
           coordinateSystem: normalized.coordinateSystem as any,
           assetKey,
           checksum,
-          directionVerified: true,
+          directionVerified,
           qualityStatus: QualityStatus.VERIFIED,
           strokes: normalized.strokes as any,
         };
         if (existingSS) {
-          await prisma.characterStrokeSet.update({ where: { id: existingSS.id }, data: ssData });
+          await prisma.characterStrokeSet.update({
+            where: { id: existingSS.id },
+            data: { ...ssData, writingStandard: WRITING_STANDARD },
+          });
         } else {
           await prisma.characterStrokeSet.create({
             data: { characterId, writingStandard: WRITING_STANDARD, ...ssData },

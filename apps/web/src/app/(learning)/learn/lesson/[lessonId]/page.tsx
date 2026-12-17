@@ -10,6 +10,9 @@
 import { use } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { useCompleteLesson } from '@/lib/api/hooks/useLearning';
+import { useLessonCompletions } from '@/lib/api/hooks/useProgress';
+import { useMe } from '@/lib/api/hooks/useAuth';
 import { useLessonDetail } from '@/features/learning/api/queries';
 import { CharacterSequenceGridContainer } from '@/features/learning/components/CharacterSequenceGrid';
 import { LearningBreadcrumb } from '@/features/learning/components/LearningBreadcrumb';
@@ -23,6 +26,14 @@ export default function LessonDetailPage({ params }: LessonPageProps) {
   const { lessonId } = use(params);
 
   const { data: lesson, isLoading, isError, error, refetch } = useLessonDetail(lessonId);
+  const { data: me } = useMe();
+  const { data: completions } = useLessonCompletions();
+  const completeLesson = useCompleteLesson();
+
+  const isCompleted = Boolean(
+    completions?.some((c) => c.lessonId === lessonId),
+  );
+  const canComplete = Boolean(me) && Boolean(lesson) && !isCompleted;
 
   return (
     <div className="container mx-auto px-4 py-8 md:py-12">
@@ -74,6 +85,31 @@ export default function LessonDetailPage({ params }: LessonPageProps) {
               <Link href="/practice">
                 <Button size="sm">Start Practice</Button>
               </Link>
+              {isCompleted ? (
+                <span
+                  className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground"
+                  data-testid="lesson-completed-badge"
+                >
+                  Completed
+                </span>
+              ) : canComplete ? (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={completeLesson.isPending}
+                  onClick={() => completeLesson.mutate(lessonId)}
+                  data-testid="complete-lesson-button"
+                >
+                  {completeLesson.isPending ? 'Completing…' : 'Complete lesson'}
+                </Button>
+              ) : null}
+              {completeLesson.isError ? (
+                <p className="w-full text-sm text-destructive" role="alert">
+                  {completeLesson.error instanceof Error
+                    ? completeLesson.error.message
+                    : 'Could not mark the lesson complete.'}
+                </p>
+              ) : null}
             </div>
           </header>
 

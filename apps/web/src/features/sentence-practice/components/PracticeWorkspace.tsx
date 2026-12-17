@@ -79,6 +79,13 @@ export interface PracticeWorkspaceProps {
   isUnsupported: boolean;
   /** Stroke geometry for the current character. */
   strokeData: CharacterStrokeData | null;
+  /**
+   * True when the stroke asset fetch failed (404/corrupt) — the canvas must
+   * NOT spin forever on a null strokeData in this case.
+   */
+  strokeDataError?: boolean;
+  /** Retry the failed stroke asset fetch. */
+  onRetryStrokeData?: () => void;
   /** Loading state. */
   isLoading: boolean;
   /** Error message. */
@@ -163,6 +170,8 @@ export function PracticeWorkspace({
   characterId,
   isUnsupported,
   strokeData,
+  strokeDataError,
+  onRetryStrokeData,
   isLoading,
   errorMessage,
   mode,
@@ -327,6 +336,51 @@ export function PracticeWorkspace({
               Back to Sentence
             </Link>
           )}
+        </div>
+      </div>
+    );
+  }
+
+  // Stroke asset failed to load (404 / corrupt JSON). Without this the canvas
+  // sits on its "Loading character…" overlay forever — show a real error with
+  // retry instead.
+  if (strokeDataError && !strokeData) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div
+          role="alert"
+          className="mx-auto max-w-2xl rounded-lg border border-destructive/30 bg-destructive/10 p-6 text-sm text-destructive"
+        >
+          <h2 className="mb-2 text-base font-semibold">Stroke data unavailable</h2>
+          <p>
+            We couldn&apos;t load the stroke guide for “
+            {currentCharacter.character}”. The asset may be missing or corrupt.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => onRetryStrokeData?.()}
+              className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+            >
+              Retry
+            </button>
+            {nextPosition !== null ? (
+              <button
+                type="button"
+                onClick={handleSkip}
+                className="inline-flex items-center justify-center rounded-md border border-border bg-background px-4 py-2 text-sm font-medium hover:bg-muted"
+              >
+                Skip to Next Character
+              </button>
+            ) : (
+              <Link
+                href={`/practice/sentence?session=${sessionId}`}
+                className="inline-flex items-center justify-center rounded-md border border-border bg-background px-4 py-2 text-sm font-medium hover:bg-muted"
+              >
+                Back to Sentence
+              </Link>
+            )}
+          </div>
         </div>
       </div>
     );

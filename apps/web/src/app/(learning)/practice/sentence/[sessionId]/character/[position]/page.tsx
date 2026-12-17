@@ -53,6 +53,8 @@ export default function SentencePracticeCharacterPage() {
       characterId={session.characterId}
       isUnsupported={session.isUnsupported}
       strokeData={session.strokeData}
+      strokeDataError={session.strokeDataQuery.isError}
+      onRetryStrokeData={() => void session.strokeDataQuery.refetch()}
       isLoading={session.isLoading}
       errorMessage={session.error}
       mode={session.mode}

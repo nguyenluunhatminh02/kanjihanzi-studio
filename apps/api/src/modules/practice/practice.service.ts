@@ -84,7 +84,7 @@ export class PracticeService {
     }
 
     // 3. Validate references (character PUBLISHED, lesson published if provided)
-    await this.repository.validateReferences(dto.characterId, dto.lessonId);
+    const character = await this.repository.validateReferences(dto.characterId, dto.lessonId);
 
     // 4. Dataset version must be known (PRD 20.6)
     const versionKnown = await this.repository.isDatasetVersionKnown(
@@ -116,7 +116,7 @@ export class PracticeService {
     // 6. F-01: server-side evaluation BEFORE any DB write (fail closed).
     let evaluationSource: 'SERVER' | 'CLIENT_LOCAL' = 'CLIENT_LOCAL';
     if (serverEvalEnabled()) {
-      this.verifyEvaluationOrFailClosed(dto, strokeSet);
+      this.verifyEvaluationOrFailClosed(dto, strokeSet, character.scriptVariant);
       evaluationSource = 'SERVER';
     }
 
@@ -209,6 +209,7 @@ export class PracticeService {
   private verifyEvaluationOrFailClosed(
     dto: CreateAttemptDto,
     strokeSet: Awaited<ReturnType<PracticeRepository['findStrokeSetForEvaluation']>>,
+    scriptVariant: CharacterStrokeData['scriptVariant'],
   ): void {
     if (!dto.userStrokes?.length) {
       throw new BadRequestException({
@@ -226,7 +227,7 @@ export class PracticeService {
       });
     }
 
-    const reference = this.loadReferenceGeometry(strokeSet);
+    const reference = this.loadReferenceGeometry(strokeSet, scriptVariant);
     if (!reference) {
       throw new BadRequestException({
         code: 'EVALUATION_UNAVAILABLE',
@@ -303,16 +304,19 @@ export class PracticeService {
    * endpoint), so fall back to the asset file when the column is empty.
    * Returns null when neither source has usable geometry.
    */
-  private loadReferenceGeometry(strokeSet: {
-    characterId: string;
-    strokeCount: number;
-    writingStandard: string;
-    datasetVersion: string;
-    coordinateSystem: unknown;
-    strokes: unknown;
-    assetKey?: string | null;
-    directionVerified: boolean;
-  }): {
+  private loadReferenceGeometry(
+    strokeSet: {
+      characterId: string;
+      strokeCount: number;
+      writingStandard: string;
+      datasetVersion: string;
+      coordinateSystem: unknown;
+      strokes: unknown;
+      assetKey?: string | null;
+      directionVerified: boolean;
+    },
+    scriptVariant: CharacterStrokeData['scriptVariant'],
+  ): {
     scriptVariant: CharacterStrokeData['scriptVariant'];
     coordinateSystem: CharacterStrokeData['coordinateSystem'];
     strokeCount: number;
@@ -321,7 +325,7 @@ export class PracticeService {
     const fromColumn = Array.isArray(strokeSet.strokes) ? strokeSet.strokes : [];
     if (fromColumn.length > 0) {
       return {
-        scriptVariant: 'JAPANESE_KANJI', // TODO: resolve from character record
+        scriptVariant,
         coordinateSystem: strokeSet.coordinateSystem as CharacterStrokeData['coordinateSystem'],
         strokeCount: strokeSet.strokeCount,
         strokes: fromColumn as CharacterStrokeData['strokes'],
@@ -333,8 +337,7 @@ export class PracticeService {
       return null;
     }
     return {
-      scriptVariant: (asset.scriptVariant ??
-        'JAPANESE_KANJI') as CharacterStrokeData['scriptVariant'],
+      scriptVariant: (asset.scriptVariant ?? scriptVariant) as CharacterStrokeData['scriptVariant'],
       coordinateSystem: (asset.coordinateSystem ??
         strokeSet.coordinateSystem ??
         { width: 109, height: 109 }) as CharacterStrokeData['coordinateSystem'],

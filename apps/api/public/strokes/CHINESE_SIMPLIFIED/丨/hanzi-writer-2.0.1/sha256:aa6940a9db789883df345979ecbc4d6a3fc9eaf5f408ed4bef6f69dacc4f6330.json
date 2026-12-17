@@ -1,0 +1,68 @@
+{
+  "characterId": "丨",
+  "scriptVariant": "CHINESE_SIMPLIFIED",
+  "writingStandard": "CHINESE_SIMPLIFIED_STANDARD",
+  "datasetVersion": "hanzi-writer-2.0.1",
+  "coordinateSystem": {
+    "width": 1024,
+    "height": 1024
+  },
+  "strokeCount": 1,
+  "strokes": [
+    {
+      "index": 0,
+      "centerline": [
+        {
+          "x": 0.43359375,
+          "y": 0.2216796875
+        },
+        {
+          "x": 0.4619140625,
+          "y": 0.2431640625
+        },
+        {
+          "x": 0.4853515625,
+          "y": 0.2734375
+        },
+        {
+          "x": 0.484375,
+          "y": 0.6298828125
+        },
+        {
+          "x": 0.478515625,
+          "y": 0.8125
+        },
+        {
+          "x": 0.46875,
+          "y": 0.9189453125
+        },
+        {
+          "x": 0.470703125,
+          "y": 1
+        }
+      ],
+      "startAnchor": {
+        "x": 0.43359375,
+        "y": 0.2216796875
+      },
+      "endAnchor": {
+        "x": 0.470703125,
+        "y": 1
+      },
+      "outlinePath": "M 445 920 Q 435 962 462 1025 Q 469 1044 477 1047 Q 484 1054 491 1045 Q 500 1041 510 1019 Q 520 992 519 960 Q 518 911 519 453 Q 519 359 536 294 Q 546 278 542 264 Q 535 254 477 219 Q 452 203 431 218 Q 425 224 432 240 Q 465 286 466 343 Q 482 779 445 920 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    }
+  ],
+  "checksum": "sha256:aa6940a9db789883df345979ecbc4d6a3fc9eaf5f408ed4bef6f69dacc4f6330",
+  "assetPath": "/home/kronosss2002/Desktop/luyenvietchuhan/apps/api/public/strokes/CHINESE_SIMPLIFIED/丨/hanzi-writer-2.0.1/sha256:aa6940a9db789883df345979ecbc4d6a3fc9eaf5f408ed4bef6f69dacc4f6330.json",
+  "provenance": {
+    "name": "hanzi-writer-data",
+    "sourceUrl": "https://github.com/chanind/hanzi-writer-data",
+    "licenseName": "Arphic Public License (APL)",
+    "licenseUrl": "https://github.com/chanind/hanzi-writer-data/blob/master/ARPHICPL.TXT",
+    "copyrightNotice": "Copyright (C) 1999 Arphic Technology Co., Ltd. Stroke data extracted by Make Me A Hanzi.",
+    "version": "hanzi-writer-2.0.1",
+    "importedAt": "2026-12-17T03:02:50.087Z"
+  }
+}

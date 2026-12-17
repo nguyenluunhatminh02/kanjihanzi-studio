@@ -68,12 +68,14 @@ describe('HanziWriterAdapter', () => {
     expect(record.strokes).toHaveLength(1);
     expect(record.strokes[0]!.directionVerified).toBe(true);
     expect(record.strokes[0]!.qualityStatus).toBe('REVIEWED');
+    // Y-up source coordinates are flipped to Y-down at parse time:
+    // y' = 1024 - y (source y=200 → 824).
     expect(record.strokes[0]!.centerline).toEqual([
-      { x: 100, y: 200 },
-      { x: 500, y: 200 },
-      { x: 900, y: 200 },
+      { x: 100, y: 824 },
+      { x: 500, y: 824 },
+      { x: 900, y: 824 },
     ]);
-    expect(record.strokes[0]!.outlinePath).toBe('M 100 200 L 900 200');
+    expect(record.strokes[0]!.outlinePath).toBe('M 100 824 L 900 824');
   });
 
   it('applies identity defaults from constructor options', () => {

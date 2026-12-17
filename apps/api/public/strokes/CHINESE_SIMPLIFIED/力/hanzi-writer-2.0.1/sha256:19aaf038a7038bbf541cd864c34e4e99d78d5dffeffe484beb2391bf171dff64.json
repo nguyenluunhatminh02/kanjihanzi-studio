@@ -1,0 +1,144 @@
+{
+  "characterId": "力",
+  "scriptVariant": "CHINESE_SIMPLIFIED",
+  "writingStandard": "CHINESE_SIMPLIFIED_STANDARD",
+  "datasetVersion": "hanzi-writer-2.0.1",
+  "coordinateSystem": {
+    "width": 1024,
+    "height": 1024
+  },
+  "strokeCount": 2,
+  "strokes": [
+    {
+      "index": 0,
+      "centerline": [
+        {
+          "x": 0.22265625,
+          "y": 0.4912109375
+        },
+        {
+          "x": 0.2626953125,
+          "y": 0.5068359375
+        },
+        {
+          "x": 0.2958984375,
+          "y": 0.505859375
+        },
+        {
+          "x": 0.6923828125,
+          "y": 0.4365234375
+        },
+        {
+          "x": 0.70703125,
+          "y": 0.439453125
+        },
+        {
+          "x": 0.7392578125,
+          "y": 0.466796875
+        },
+        {
+          "x": 0.703125,
+          "y": 0.701171875
+        },
+        {
+          "x": 0.6728515625,
+          "y": 0.81640625
+        },
+        {
+          "x": 0.638671875,
+          "y": 0.8935546875
+        },
+        {
+          "x": 0.6123046875,
+          "y": 0.921875
+        },
+        {
+          "x": 0.58984375,
+          "y": 0.9306640625
+        },
+        {
+          "x": 0.486328125,
+          "y": 0.865234375
+        }
+      ],
+      "startAnchor": {
+        "x": 0.22265625,
+        "y": 0.4912109375
+      },
+      "endAnchor": {
+        "x": 0.486328125,
+        "y": 0.865234375
+      },
+      "outlinePath": "M 521 499 Q 600 484 679 476 Q 704 475 709 487 Q 718 506 712 554 Q 693 731 656 824 Q 637 882 617 900 Q 604 913 576 904 Q 539 892 505 880 Q 480 873 497 895 Q 546 950 573 991 Q 583 1015 606 1008 Q 628 1007 654 977 Q 732 902 767 603 Q 774 536 801 498 Q 820 473 810 461 Q 792 439 751 421 Q 723 405 691 419 Q 621 444 527 463 L 468 474 Q 303 493 241 492 Q 216 488 216 502 Q 215 514 240 532 Q 271 556 303 546 Q 382 525 461 510 L 521 499 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    },
+    {
+      "index": 1,
+      "centerline": [
+        {
+          "x": 0.466796875,
+          "y": 0.2236328125
+        },
+        {
+          "x": 0.4990234375,
+          "y": 0.25
+        },
+        {
+          "x": 0.51171875,
+          "y": 0.275390625
+        },
+        {
+          "x": 0.478515625,
+          "y": 0.4990234375
+        },
+        {
+          "x": 0.45703125,
+          "y": 0.5751953125
+        },
+        {
+          "x": 0.42578125,
+          "y": 0.6533203125
+        },
+        {
+          "x": 0.373046875,
+          "y": 0.74609375
+        },
+        {
+          "x": 0.3115234375,
+          "y": 0.8203125
+        },
+        {
+          "x": 0.23828125,
+          "y": 0.8828125
+        },
+        {
+          "x": 0.1240234375,
+          "y": 0.9482421875
+        }
+      ],
+      "startAnchor": {
+        "x": 0.466796875,
+        "y": 0.2236328125
+      },
+      "endAnchor": {
+        "x": 0.1240234375,
+        "y": 0.9482421875
+      },
+      "outlinePath": "M 461 510 Q 392 793 161 936 Q 142 949 123 964 Q 107 976 123 978 Q 139 979 182 962 Q 267 923 330 863 Q 402 800 449 706 Q 507 579 521 499 L 527 463 Q 558 307 573 279 Q 585 257 565 246 Q 507 204 474 214 Q 458 220 466 238 Q 496 301 468 474 L 461 510 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    }
+  ],
+  "checksum": "sha256:19aaf038a7038bbf541cd864c34e4e99d78d5dffeffe484beb2391bf171dff64",
+  "assetPath": "/home/kronosss2002/Desktop/luyenvietchuhan/apps/api/public/strokes/CHINESE_SIMPLIFIED/力/hanzi-writer-2.0.1/sha256:19aaf038a7038bbf541cd864c34e4e99d78d5dffeffe484beb2391bf171dff64.json",
+  "provenance": {
+    "name": "hanzi-writer-data",
+    "sourceUrl": "https://github.com/chanind/hanzi-writer-data",
+    "licenseName": "Arphic Public License (APL)",
+    "licenseUrl": "https://github.com/chanind/hanzi-writer-data/blob/master/ARPHICPL.TXT",
+    "copyrightNotice": "Copyright (C) 1999 Arphic Technology Co., Ltd. Stroke data extracted by Make Me A Hanzi.",
+    "version": "hanzi-writer-2.0.1",
+    "importedAt": "2026-12-17T03:02:54.989Z"
+  }
+}

@@ -1,4 +1,10 @@
-import { Injectable, Logger, NotFoundException, ConflictException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+  ConflictException,
+} from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import type {
   AdminCharacterResponse,
@@ -25,6 +31,23 @@ import type { PaginatedApiSuccess, CharacterSentence } from '@kanjihanzi/shared'
 
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
+
+/** Escape LIKE/ILIKE wildcards so the search term matches literally. */
+function escapeLike(term: string): string {
+  return term.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+}
+
+/** Coerce/validate `limit` before it reaches Prisma `take` (400 on invalid). */
+function resolveLimit(raw: unknown): number {
+  const value = raw === undefined || raw === null || raw === '' ? DEFAULT_LIMIT : Number(raw);
+  if (!Number.isInteger(value) || value < 1 || value > MAX_LIMIT) {
+    throw new BadRequestException({
+      code: 'INVALID_LIMIT',
+      message: 'limit must be an integer between 1 and 100',
+    });
+  }
+  return value;
+}
 
 /**
  * Parse the characters.sentences JSONB column into the shared sentence shape.
@@ -116,8 +139,21 @@ export class AdminService {
             strokeCount: dto.strokeCount,
             meaningSummary: dto.meaningSummary ?? '',
             radical: dto.radical,
+            status: dto.status ?? 'DRAFT',
             // Example sentences JSONB (optional; [] when not provided).
             sentences: (dto.sentences ?? []) as unknown as Prisma.InputJsonValue,
+            ...(dto.curriculumMappings && dto.curriculumMappings.length > 0
+              ? {
+                  curriculumMappings: {
+                    create: dto.curriculumMappings.map((m) => ({
+                      trackId: m.trackId,
+                      levelId: m.levelId,
+                      curriculumVersion: m.curriculumVersion,
+                      classification: m.classification,
+                    })),
+                  },
+                }
+              : {}),
           },
         });
 
@@ -206,6 +242,7 @@ export class AdminService {
         if (dto.strokeCount !== undefined) updateData.strokeCount = dto.strokeCount;
         if (dto.meaningSummary !== undefined) updateData.meaningSummary = dto.meaningSummary;
         if (dto.radical !== undefined) updateData.radical = dto.radical;
+        if (dto.status !== undefined) updateData.status = dto.status;
         // Replace the sentences JSONB set when the collection is present
         // (empty array clears it); absent leaves existing sentences intact.
         if (dto.sentences !== undefined) {
@@ -251,6 +288,25 @@ export class AdminService {
                 meaning: m.meaning,
                 language: m.language,
                 sortOrder: m.sortOrder ?? idx,
+              })),
+            });
+          }
+        }
+
+        // Replace curriculum mappings when present (empty array clears; absent leaves intact)
+        if (dto.curriculumMappings !== undefined) {
+          await tx.curriculumCharacterMapping.deleteMany({
+            where: { characterId },
+          });
+
+          if (dto.curriculumMappings.length > 0) {
+            await tx.curriculumCharacterMapping.createMany({
+              data: dto.curriculumMappings.map((m) => ({
+                characterId,
+                trackId: m.trackId,
+                levelId: m.levelId,
+                curriculumVersion: m.curriculumVersion,
+                classification: m.classification,
               })),
             });
           }
@@ -481,37 +537,42 @@ export class AdminService {
   async listCharacters(
     query: ListAdminCharactersQueryDto,
   ): Promise<PaginatedApiSuccess<AdminCharacterSummary>> {
-    const limit = Math.min(Math.max(query.limit ?? DEFAULT_LIMIT, 1), MAX_LIMIT);
+    const limit = resolveLimit(query.limit);
     const cursor = query.cursor ? this.decodeCharacterCursor(query.cursor) : undefined;
+    const search = query.q ? escapeLike(query.q) : undefined;
+
+    // q and cursor both need OR clauses — nest under AND so page 2+ keeps the search filter.
+    const and: Record<string, unknown>[] = [];
+    if (search) {
+      and.push({
+        OR: [
+          { glyph: { contains: search, mode: 'insensitive' as const } },
+          { meaningSummary: { contains: search, mode: 'insensitive' as const } },
+        ],
+      });
+    }
+    if (cursor) {
+      and.push({
+        OR: [
+          { languageCode: { gt: cursor.languageCode } },
+          {
+            languageCode: cursor.languageCode,
+            unicodeSequence: { gt: cursor.unicodeSequence },
+          },
+          {
+            languageCode: cursor.languageCode,
+            unicodeSequence: cursor.unicodeSequence,
+            id: { gt: cursor.id },
+          },
+        ],
+      });
+    }
 
     const where = {
       ...(query.language ? { languageCode: query.language } : {}),
       ...(query.scriptVariant ? { scriptVariant: query.scriptVariant } : {}),
       ...(query.status ? { status: query.status } : {}),
-      ...(query.q
-        ? {
-            OR: [
-              { glyph: { contains: query.q, mode: 'insensitive' as const } },
-              { meaningSummary: { contains: query.q, mode: 'insensitive' as const } },
-            ],
-          }
-        : {}),
-      ...(cursor
-        ? {
-            OR: [
-              { languageCode: { gt: cursor.languageCode } },
-              {
-                languageCode: cursor.languageCode,
-                unicodeSequence: { gt: cursor.unicodeSequence },
-              },
-              {
-                languageCode: cursor.languageCode,
-                unicodeSequence: cursor.unicodeSequence,
-                id: { gt: cursor.id },
-              },
-            ],
-          }
-        : {}),
+      ...(and.length > 0 ? { AND: and } : {}),
     };
 
     const rows = await this.prisma.character.findMany({
@@ -625,30 +686,36 @@ export class AdminService {
   async listLessons(
     query: ListAdminLessonsQueryDto,
   ): Promise<PaginatedApiSuccess<AdminLessonSummary>> {
-    const limit = Math.min(Math.max(query.limit ?? DEFAULT_LIMIT, 1), MAX_LIMIT);
+    const limit = resolveLimit(query.limit);
     const cursor = query.cursor ? this.decodeLessonCursor(query.cursor) : undefined;
+    const search = query.q ? escapeLike(query.q) : undefined;
+
+    const and: Record<string, unknown>[] = [];
+    if (search) {
+      and.push({ title: { contains: search, mode: 'insensitive' as const } });
+    }
+    if (cursor) {
+      and.push({
+        OR: [
+          { levelId: { gt: cursor.levelId } },
+          {
+            levelId: cursor.levelId,
+            sortOrder: { gt: cursor.sortOrder },
+          },
+          {
+            levelId: cursor.levelId,
+            sortOrder: cursor.sortOrder,
+            id: { gt: cursor.id },
+          },
+        ],
+      });
+    }
 
     const where = {
       ...(query.levelId ? { levelId: query.levelId } : {}),
       ...(query.trackId ? { level: { trackId: query.trackId } } : {}),
       ...(query.status ? { status: query.status } : {}),
-      ...(query.q ? { title: { contains: query.q, mode: 'insensitive' as const } } : {}),
-      ...(cursor
-        ? {
-            OR: [
-              { levelId: { gt: cursor.levelId } },
-              {
-                levelId: cursor.levelId,
-                sortOrder: { gt: cursor.sortOrder },
-              },
-              {
-                levelId: cursor.levelId,
-                sortOrder: cursor.sortOrder,
-                id: { gt: cursor.id },
-              },
-            ],
-          }
-        : {}),
+      ...(and.length > 0 ? { AND: and } : {}),
     };
 
     const rows = await this.prisma.lesson.findMany({
@@ -747,28 +814,33 @@ export class AdminService {
   async listStrokeData(
     query: ListAdminStrokeDataQueryDto,
   ): Promise<PaginatedApiSuccess<AdminStrokeDataSetSummary>> {
-    const limit = Math.min(Math.max(query.limit ?? DEFAULT_LIMIT, 1), MAX_LIMIT);
+    const limit = resolveLimit(query.limit);
     const cursor = query.cursor ? this.decodeStrokeDataCursor(query.cursor) : undefined;
+    const search = query.q ? escapeLike(query.q) : undefined;
+
+    // q and cursor both need OR clauses — nest under AND so page 2+ keeps the search filter.
+    const and: Record<string, unknown>[] = [];
+    if (search) {
+      and.push({
+        OR: [
+          { character: { glyph: { contains: search, mode: 'insensitive' as const } } },
+          { datasetVersion: { contains: search, mode: 'insensitive' as const } },
+        ],
+      });
+    }
+    if (cursor) {
+      and.push({
+        OR: [
+          { createdAt: { lt: new Date(cursor.createdAt) } },
+          { createdAt: new Date(cursor.createdAt), id: { lt: cursor.id } },
+        ],
+      });
+    }
 
     const where = {
       ...(query.status ? { qualityStatus: this.mapPipelineStatusToQuality(query.status) } : {}),
       ...(query.scriptVariant ? { character: { scriptVariant: query.scriptVariant } } : {}),
-      ...(query.q
-        ? {
-            OR: [
-              { character: { glyph: { contains: query.q, mode: 'insensitive' as const } } },
-              { datasetVersion: { contains: query.q, mode: 'insensitive' as const } },
-            ],
-          }
-        : {}),
-      ...(cursor
-        ? {
-            OR: [
-              { createdAt: { lt: new Date(cursor.createdAt) } },
-              { createdAt: new Date(cursor.createdAt), id: { lt: cursor.id } },
-            ],
-          }
-        : {}),
+      ...(and.length > 0 ? { AND: and } : {}),
     };
 
     const rows = await this.prisma.characterStrokeSet.findMany({
@@ -819,28 +891,33 @@ export class AdminService {
    * GET /admin/users — cursor-paginated user account list.
    */
   async listUsers(query: ListAdminUsersQueryDto): Promise<PaginatedApiSuccess<AdminUserSummary>> {
-    const limit = Math.min(Math.max(query.limit ?? DEFAULT_LIMIT, 1), MAX_LIMIT);
+    const limit = resolveLimit(query.limit);
     const cursor = query.cursor ? this.decodeUserCursor(query.cursor) : undefined;
+    const search = query.q ? escapeLike(query.q) : undefined;
+
+    // q and cursor both need OR clauses — nest under AND so page 2+ keeps the search filter.
+    const and: Record<string, unknown>[] = [];
+    if (search) {
+      and.push({
+        OR: [
+          { email: { contains: search, mode: 'insensitive' as const } },
+          { displayName: { contains: search, mode: 'insensitive' as const } },
+        ],
+      });
+    }
+    if (cursor) {
+      and.push({
+        OR: [
+          { createdAt: { lt: new Date(cursor.createdAt) } },
+          { createdAt: new Date(cursor.createdAt), id: { lt: cursor.id } },
+        ],
+      });
+    }
 
     const where = {
       ...(query.role ? { role: query.role } : {}),
       ...(query.status ? { status: query.status } : {}),
-      ...(query.q
-        ? {
-            OR: [
-              { email: { contains: query.q, mode: 'insensitive' as const } },
-              { displayName: { contains: query.q, mode: 'insensitive' as const } },
-            ],
-          }
-        : {}),
-      ...(cursor
-        ? {
-            OR: [
-              { createdAt: { lt: new Date(cursor.createdAt) } },
-              { createdAt: new Date(cursor.createdAt), id: { lt: cursor.id } },
-            ],
-          }
-        : {}),
+      ...(and.length > 0 ? { AND: and } : {}),
     };
 
     const rows = await this.prisma.user.findMany({
@@ -977,7 +1054,10 @@ export class AdminService {
       }
       return parsed;
     } catch {
-      throw new Error('Invalid cursor');
+      throw new BadRequestException({
+        code: 'INVALID_CURSOR',
+        message: 'Malformed cursor',
+      });
     }
   }
 
@@ -999,7 +1079,10 @@ export class AdminService {
       }
       return parsed;
     } catch {
-      throw new Error('Invalid cursor');
+      throw new BadRequestException({
+        code: 'INVALID_CURSOR',
+        message: 'Malformed cursor',
+      });
     }
   }
 
@@ -1020,7 +1103,10 @@ export class AdminService {
       }
       return parsed;
     } catch {
-      throw new Error('Invalid cursor');
+      throw new BadRequestException({
+        code: 'INVALID_CURSOR',
+        message: 'Malformed cursor',
+      });
     }
   }
 
@@ -1041,7 +1127,10 @@ export class AdminService {
       }
       return parsed;
     } catch {
-      throw new Error('Invalid cursor');
+      throw new BadRequestException({
+        code: 'INVALID_CURSOR',
+        message: 'Malformed cursor',
+      });
     }
   }
 

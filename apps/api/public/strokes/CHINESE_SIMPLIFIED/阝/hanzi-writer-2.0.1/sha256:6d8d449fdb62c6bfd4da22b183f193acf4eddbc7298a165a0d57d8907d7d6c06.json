@@ -1,0 +1,148 @@
+{
+  "characterId": "阝",
+  "scriptVariant": "CHINESE_SIMPLIFIED",
+  "writingStandard": "CHINESE_SIMPLIFIED_STANDARD",
+  "datasetVersion": "hanzi-writer-2.0.1",
+  "coordinateSystem": {
+    "width": 1024,
+    "height": 1024
+  },
+  "strokeCount": 2,
+  "strokes": [
+    {
+      "index": 0,
+      "centerline": [
+        {
+          "x": 0.4267578125,
+          "y": 0.333984375
+        },
+        {
+          "x": 0.4521484375,
+          "y": 0.34375
+        },
+        {
+          "x": 0.5478515625,
+          "y": 0.3095703125
+        },
+        {
+          "x": 0.572265625,
+          "y": 0.3095703125
+        },
+        {
+          "x": 0.5888671875,
+          "y": 0.3232421875
+        },
+        {
+          "x": 0.5830078125,
+          "y": 0.34765625
+        },
+        {
+          "x": 0.546875,
+          "y": 0.4150390625
+        },
+        {
+          "x": 0.5341796875,
+          "y": 0.453125
+        },
+        {
+          "x": 0.541015625,
+          "y": 0.48828125
+        },
+        {
+          "x": 0.5703125,
+          "y": 0.53125
+        },
+        {
+          "x": 0.58984375,
+          "y": 0.5771484375
+        },
+        {
+          "x": 0.5927734375,
+          "y": 0.603515625
+        },
+        {
+          "x": 0.5869140625,
+          "y": 0.630859375
+        },
+        {
+          "x": 0.583984375,
+          "y": 0.6357421875
+        },
+        {
+          "x": 0.5517578125,
+          "y": 0.6328125
+        },
+        {
+          "x": 0.4736328125,
+          "y": 0.6044921875
+        }
+      ],
+      "startAnchor": {
+        "x": 0.4267578125,
+        "y": 0.333984375
+      },
+      "endAnchor": {
+        "x": 0.4736328125,
+        "y": 0.6044921875
+      },
+      "outlinePath": "M 480 628 Q 538 662 589 702 Q 604 717 618 703 Q 634 693 642 666 Q 657 609 597 523 Q 548 466 587 427 Q 627 367 651 353 Q 675 338 663 323 Q 647 301 604 278 Q 579 268 563 281 Q 506 324 428 339 C 399 345 417 381 446 375 Q 488 368 532 349 Q 550 339 560 350 Q 566 356 558 374 Q 542 411 530 449 Q 514 477 531 499 Q 588 590 571 613 Q 564 623 540 619 Q 510 613 477 613 Q 450 610 480 628 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    },
+    {
+      "index": 1,
+      "centerline": [
+        {
+          "x": 0.3603515625,
+          "y": 0.3173828125
+        },
+        {
+          "x": 0.39453125,
+          "y": 0.3505859375
+        },
+        {
+          "x": 0.3994140625,
+          "y": 0.3623046875
+        },
+        {
+          "x": 0.4072265625,
+          "y": 0.4443359375
+        },
+        {
+          "x": 0.40625,
+          "y": 0.7197265625
+        },
+        {
+          "x": 0.3837890625,
+          "y": 0.90234375
+        },
+        {
+          "x": 0.384765625,
+          "y": 0.9658203125
+        }
+      ],
+      "startAnchor": {
+        "x": 0.3603515625,
+        "y": 0.3173828125
+      },
+      "endAnchor": {
+        "x": 0.384765625,
+        "y": 0.9658203125
+      },
+      "outlinePath": "M 428 339 Q 403 320 376 313 Q 366 310 358 320 Q 354 327 363 339 Q 390 399 392 474 Q 404 748 362 891 Q 353 921 359 942 Q 369 981 382 995 Q 395 1010 406 994 Q 439 957 439 751 Q 439 421 446 375 C 448 352 448 352 428 339 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    }
+  ],
+  "checksum": "sha256:6d8d449fdb62c6bfd4da22b183f193acf4eddbc7298a165a0d57d8907d7d6c06",
+  "assetPath": "/home/kronosss2002/Desktop/luyenvietchuhan/apps/api/public/strokes/CHINESE_SIMPLIFIED/阝/hanzi-writer-2.0.1/sha256:6d8d449fdb62c6bfd4da22b183f193acf4eddbc7298a165a0d57d8907d7d6c06.json",
+  "provenance": {
+    "name": "hanzi-writer-data",
+    "sourceUrl": "https://github.com/chanind/hanzi-writer-data",
+    "licenseName": "Arphic Public License (APL)",
+    "licenseUrl": "https://github.com/chanind/hanzi-writer-data/blob/master/ARPHICPL.TXT",
+    "copyrightNotice": "Copyright (C) 1999 Arphic Technology Co., Ltd. Stroke data extracted by Make Me A Hanzi.",
+    "version": "hanzi-writer-2.0.1",
+    "importedAt": "2026-12-17T03:04:09.975Z"
+  }
+}

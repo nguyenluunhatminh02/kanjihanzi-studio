@@ -1,0 +1,60 @@
+{
+  "characterId": "一",
+  "scriptVariant": "CHINESE_SIMPLIFIED",
+  "writingStandard": "CHINESE_SIMPLIFIED_STANDARD",
+  "datasetVersion": "hanzi-writer-2.0.1",
+  "coordinateSystem": {
+    "width": 1024,
+    "height": 1024
+  },
+  "strokeCount": 1,
+  "strokes": [
+    {
+      "index": 0,
+      "centerline": [
+        {
+          "x": 0.1181640625,
+          "y": 0.6162109375
+        },
+        {
+          "x": 0.1884765625,
+          "y": 0.63671875
+        },
+        {
+          "x": 0.4072265625,
+          "y": 0.607421875
+        },
+        {
+          "x": 0.8076171875,
+          "y": 0.576171875
+        },
+        {
+          "x": 0.8984375,
+          "y": 0.6083984375
+        }
+      ],
+      "startAnchor": {
+        "x": 0.1181640625,
+        "y": 0.6162109375
+      },
+      "endAnchor": {
+        "x": 0.8984375,
+        "y": 0.6083984375
+      },
+      "outlinePath": "M 518 642 Q 572 639 623 635 Q 758 625 900 641 Q 928 645 935 634 Q 944 619 930 605 Q 896 572 845 549 Q 829 542 798 551 Q 723 564 480 590 Q 180 615 137 616 Q 130 616 124 616 Q 108 616 106 629 Q 105 644 127 661 Q 146 676 183 690 Q 195 694 216 686 Q 232 680 306 670 Q 400 651 518 642 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    }
+  ],
+  "checksum": "sha256:73816ed6730b33ac6dfa08760b3481fc9c8530e36ac8f3ac91fd177aaa3140bd",
+  "assetPath": "/home/kronosss2002/Desktop/luyenvietchuhan/apps/api/public/strokes/CHINESE_SIMPLIFIED/一/hanzi-writer-2.0.1/sha256:73816ed6730b33ac6dfa08760b3481fc9c8530e36ac8f3ac91fd177aaa3140bd.json",
+  "provenance": {
+    "name": "hanzi-writer-data",
+    "sourceUrl": "https://github.com/chanind/hanzi-writer-data",
+    "licenseName": "Arphic Public License (APL)",
+    "licenseUrl": "https://github.com/chanind/hanzi-writer-data/blob/master/ARPHICPL.TXT",
+    "copyrightNotice": "Copyright (C) 1999 Arphic Technology Co., Ltd. Stroke data extracted by Make Me A Hanzi.",
+    "version": "hanzi-writer-2.0.1",
+    "importedAt": "2026-12-17T03:02:49.854Z"
+  }
+}

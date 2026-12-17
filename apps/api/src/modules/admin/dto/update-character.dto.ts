@@ -10,11 +10,12 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
-import type { LanguageCode, ScriptVariant } from '@kanjihanzi/shared';
+import type { LanguageCode, ScriptVariant, ContentStatus } from '@kanjihanzi/shared';
 import {
   CharacterMeaningDto,
   CharacterReadingDto,
   CharacterSentenceDto,
+  CurriculumMappingDto,
 } from './create-character.dto';
 
 /**
@@ -87,6 +88,14 @@ export class UpdateCharacterDto {
   writingStandard?: string;
 
   @ApiPropertyOptional({
+    description: 'Content publication status (DRAFT | PUBLISHED | ARCHIVED)',
+    enum: ['DRAFT', 'PUBLISHED', 'ARCHIVED'],
+  })
+  @IsOptional()
+  @IsIn(['DRAFT', 'PUBLISHED', 'ARCHIVED'])
+  status?: ContentStatus;
+
+  @ApiPropertyOptional({
     description: 'Full replacement set of readings; empty array clears all readings',
     type: [CharacterReadingDto],
   })
@@ -113,6 +122,16 @@ export class UpdateCharacterDto {
   @IsArray()
   @ValidateNested({ each: true })
   sentences?: CharacterSentenceDto[];
+
+  @ApiPropertyOptional({
+    description:
+      'Full replacement set of curriculum mappings; empty array clears all mappings',
+    type: [CurriculumMappingDto],
+  })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  curriculumMappings?: CurriculumMappingDto[];
 
   @ApiPropertyOptional({
     description: 'Optional change note recorded in the audit log (PRD 29.3)',

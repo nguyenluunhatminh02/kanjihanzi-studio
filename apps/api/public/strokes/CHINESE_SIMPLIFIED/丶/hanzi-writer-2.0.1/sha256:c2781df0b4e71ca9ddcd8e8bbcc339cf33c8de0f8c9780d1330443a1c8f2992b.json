@@ -1,0 +1,56 @@
+{
+  "characterId": "丶",
+  "scriptVariant": "CHINESE_SIMPLIFIED",
+  "writingStandard": "CHINESE_SIMPLIFIED_STANDARD",
+  "datasetVersion": "hanzi-writer-2.0.1",
+  "coordinateSystem": {
+    "width": 1024,
+    "height": 1024
+  },
+  "strokeCount": 1,
+  "strokes": [
+    {
+      "index": 0,
+      "centerline": [
+        {
+          "x": 0.3818359375,
+          "y": 0.3154296875
+        },
+        {
+          "x": 0.529296875,
+          "y": 0.458984375
+        },
+        {
+          "x": 0.5576171875,
+          "y": 0.5
+        },
+        {
+          "x": 0.572265625,
+          "y": 0.55078125
+        }
+      ],
+      "startAnchor": {
+        "x": 0.3818359375,
+        "y": 0.3154296875
+      },
+      "endAnchor": {
+        "x": 0.572265625,
+        "y": 0.55078125
+      },
+      "outlinePath": "M 387 344 Q 463 429 550 549 Q 566 574 582 581 Q 592 584 601 573 Q 617 560 609 509 Q 600 437 393 309 Q 383 302 379 316 Q 376 331 387 344 Z",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    }
+  ],
+  "checksum": "sha256:c2781df0b4e71ca9ddcd8e8bbcc339cf33c8de0f8c9780d1330443a1c8f2992b",
+  "assetPath": "/home/kronosss2002/Desktop/luyenvietchuhan/apps/api/public/strokes/CHINESE_SIMPLIFIED/丶/hanzi-writer-2.0.1/sha256:c2781df0b4e71ca9ddcd8e8bbcc339cf33c8de0f8c9780d1330443a1c8f2992b.json",
+  "provenance": {
+    "name": "hanzi-writer-data",
+    "sourceUrl": "https://github.com/chanind/hanzi-writer-data",
+    "licenseName": "Arphic Public License (APL)",
+    "licenseUrl": "https://github.com/chanind/hanzi-writer-data/blob/master/ARPHICPL.TXT",
+    "copyrightNotice": "Copyright (C) 1999 Arphic Technology Co., Ltd. Stroke data extracted by Make Me A Hanzi.",
+    "version": "hanzi-writer-2.0.1",
+    "importedAt": "2026-12-17T03:02:50.160Z"
+  }
+}

@@ -72,6 +72,12 @@ COPY --from=build --chown=app:app /app/package-lock.json ./package-lock.json
 COPY --from=build --chown=app:app /app/node_modules ./node_modules
 COPY --from=build --chown=app:app /app/apps/api/dist ./apps/api/dist
 COPY --from=build --chown=app:app /app/apps/api/package.json ./apps/api/package.json
+# Stroke assets (apps/api/public/strokes, ~270MB) are required at runtime:
+# StrokeAssetController and PracticeService read them from
+# <cwd>/apps/api/public/strokes. They are NOT in .dockerignore, so `COPY . .`
+# in the build stage carries them; copy them into the runner explicitly or
+# the production image serves 404 for every stroke asset.
+COPY --from=build --chown=app:app /app/apps/api/public ./apps/api/public
 COPY --from=build --chown=app:app /app/packages ./packages
 
 USER app

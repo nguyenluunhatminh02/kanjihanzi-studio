@@ -1,0 +1,108 @@
+{
+  "characterId": "丶",
+  "scriptVariant": "JAPANESE_KANJI",
+  "writingStandard": "JAPANESE_STANDARD",
+  "datasetVersion": "kanjivg-r20260714",
+  "coordinateSystem": {
+    "width": 109,
+    "height": 109
+  },
+  "strokeCount": 1,
+  "strokes": [
+    {
+      "index": 0,
+      "centerline": [
+        {
+          "x": 0.4105504587155963,
+          "y": 0.39908256880733944
+        },
+        {
+          "x": 0.42858416356077983,
+          "y": 0.4134651394065367
+        },
+        {
+          "x": 0.44564865252293573,
+          "y": 0.427940438646789
+        },
+        {
+          "x": 0.46176811568233944,
+          "y": 0.44248723301318804
+        },
+        {
+          "x": 0.476966743119266,
+          "y": 0.45708428899082565
+        },
+        {
+          "x": 0.4912687249139908,
+          "y": 0.47171037306479363
+        },
+        {
+          "x": 0.504698251146789,
+          "y": 0.48634425172018353
+        },
+        {
+          "x": 0.5172795118979358,
+          "y": 0.5009646914420872
+        },
+        {
+          "x": 0.5290366972477064,
+          "y": 0.5155504587155963
+        },
+        {
+          "x": 0.5399939972763762,
+          "y": 0.5300803200258027
+        },
+        {
+          "x": 0.5501756020642202,
+          "y": 0.5445330418577982
+        },
+        {
+          "x": 0.5596057016915137,
+          "y": 0.5588873906966743
+        },
+        {
+          "x": 0.5683084862385321,
+          "y": 0.5731221330275229
+        },
+        {
+          "x": 0.5763081457855505,
+          "y": 0.5872160353354358
+        },
+        {
+          "x": 0.5836288704128441,
+          "y": 0.6011478641055046
+        },
+        {
+          "x": 0.5902948502006882,
+          "y": 0.614896385822821
+        },
+        {
+          "x": 0.5963302752293578,
+          "y": 0.6284403669724771
+        }
+      ],
+      "startAnchor": {
+        "x": 0.4105504587155963,
+        "y": 0.39908256880733944
+      },
+      "endAnchor": {
+        "x": 0.5963302752293578,
+        "y": 0.6284403669724771
+      },
+      "outlinePath": "M44.75,43.5c10.77,8.33,16.92,17.19,20.25,25",
+      "directionVerified": true,
+      "qualityStatus": "REVIEWED"
+    }
+  ],
+  "checksum": "sha256:f6e9cdb97c5c7811ad4354aec6c28642b78c9533ae16c2cc898c177eb242ecfe",
+  "assetPath": "/home/kronosss2002/Desktop/luyenvietchuhan/apps/api/public/strokes/JAPANESE_KANJI/丶/kanjivg-r20260714/sha256:f6e9cdb97c5c7811ad4354aec6c28642b78c9533ae16c2cc898c177eb242ecfe.json",
+  "provenance": {
+    "name": "KanjiVG",
+    "sourceUrl": "https://github.com/KanjiVG/kanjivg",
+    "licenseName": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "copyrightNotice": "Copyright (C) 2009-2011 Ulrich Apel. KanjiVG by Ulrich Apel.",
+    "version": "kanjivg-r20260714",
+    "importedAt": "2026-12-17T03:04:38.690Z"
+  }
+}

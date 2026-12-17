@@ -1,4 +1,4 @@
-`# Keep Docker build contexts small and prevent host artifacts from
+# Keep Docker build contexts small and prevent host artifacts from
 # leaking into images (Dockerfiles COPY . . after installing deps).
 #
 # Docker ignore patterns are anchored to the context root and '*' does not
@@ -39,7 +39,20 @@ coverage
 **/*.log
 logs
 
+# Heavy test/browser artifacts — not needed to build or run the API.
+# NOTE: apps/api/public/strokes (stroke geometry assets) must NOT be
+# excluded: the runner image copies them from the build stage and serves
+# them via StrokeAssetController / PracticeService. packages/stroke-data
+# sources are raw import archives (zips) never referenced by `npm run build`.
+test-results
+**/test-results
+playwright-report
+**/playwright-report
+.playwright-mcp
+**/.playwright-mcp
+packages/stroke-data/sources
+**/packages/stroke-data/sources
+
 # Docs and specs not needed at runtime
 *.md
 kanjihanzi-studio-prd-system-design.md
-`
