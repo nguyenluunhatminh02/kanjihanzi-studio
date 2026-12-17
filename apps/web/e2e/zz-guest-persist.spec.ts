@@ -6,7 +6,7 @@ import {
   waitForPageLoad,
 } from './helpers/fixtures';
 
-const SINGLE_STROKE_ID = 'adf34c05-219d-441a-a7e0-95283d86bafd';
+const SINGLE_STROKE_ID = '9b482800-b2c2-48b2-87bc-1e8328b3a0e6';
 
 test('guest practice progress persists locally across reload (PRD 30.11 gate 8)', async ({
   page,

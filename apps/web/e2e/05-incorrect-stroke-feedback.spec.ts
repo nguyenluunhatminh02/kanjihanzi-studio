@@ -7,7 +7,7 @@ import {
 } from './helpers/fixtures';
 
 // Single-stroke 一: one wrong stroke → NEEDS_IMPROVEMENT (not INCOMPLETE).
-const SINGLE_STROKE_ID = 'adf34c05-219d-441a-a7e0-95283d86bafd';
+const SINGLE_STROKE_ID = '9b482800-b2c2-48b2-87bc-1e8328b3a0e6';
 
 test.describe('PRD 28.4 Scenario 5: Result feedback identifies incorrect stroke', () => {
   test('guest draws wrong stroke and sees error feedback', async ({ page }) => {

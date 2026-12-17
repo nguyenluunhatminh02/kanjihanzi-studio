@@ -8,7 +8,7 @@ import {
 } from './helpers/fixtures';
 
 // Single-stroke 一: one stroke → non-INCOMPLETE attempt so guest save runs.
-const SINGLE_STROKE_ID = 'adf34c05-219d-441a-a7e0-95283d86bafd';
+const SINGLE_STROKE_ID = '9b482800-b2c2-48b2-87bc-1e8328b3a0e6';
 
 test.describe('PRD 28.4 Scenario 6: Guest registers and synchronizes progress', () => {
   test('guest practices, registers, and sees sync confirmation', async ({ page }) => {
